@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\{Carbon, Str};
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -27,12 +28,12 @@ use Database\Factories\UserFactory;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'is_active', 'role', 'password'])]
+#[Fillable(['name', 'email', 'is_active','department_id', 'role', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, TwoFactorAuthenticatable,HasRoles;
+    use HasFactory, Notifiable, TwoFactorAuthenticatable, HasRoles;
 
     /**
      * Get the attributes that should be cast.
@@ -46,6 +47,20 @@ class User extends Authenticatable
             'is_active' => 'boolean',
             'password' => 'hashed',
         ];
+    }
+    public function departmentRelation(): BelongsTo
+    {
+    return $this->belongsTo(Department::class, 'department_id');
+    }
+
+    public function canViewAllComplaints(): bool
+    {
+        if (! $this->is_active) {
+            return false;
+        }
+
+        return $this->hasRole(['Super Admin', 'Administrator', 'super-admin', 'admin'])
+            || $this->can('complaints.view-all');
     }
 
     /**

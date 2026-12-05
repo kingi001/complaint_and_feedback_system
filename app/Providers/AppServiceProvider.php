@@ -23,9 +23,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        foreach (['users.manage', 'reports.view', 'complaints.manage', 'feedback.manage'] as $permission) {
-            Gate::define($permission, fn (User $user): bool => $user->hasPermission($permission));
-        }
+        Gate::before(function (User $user, string $ability): ?bool {
+            if (! $user->is_active) {
+                return false;
+            }
+
+            if ($user->hasRole(['Super Admin', 'super-admin'])) {
+                return true;
+            }
+
+            return null; // Let Spatie Laravel Permission handle the check
+        });
     }
 
     /**

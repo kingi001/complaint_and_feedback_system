@@ -3,6 +3,7 @@
 namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Feedback extends Model
 {
@@ -18,6 +19,7 @@ class Feedback extends Model
         'submitter_email',
         'feedback_type',
         'department',
+        'department_id',
         'rating',
         'subject',
         'message',
@@ -56,5 +58,9 @@ class Feedback extends Model
                 $feedback->status = 'new';
             }
         });
+    }
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
     }
 }

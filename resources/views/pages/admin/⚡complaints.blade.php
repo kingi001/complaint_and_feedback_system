@@ -1,15 +1,17 @@
 <?php
 
+use App\Mail\ComplaintStatusMail;
 use App\Models\Complaint;
+use App\Models\Department;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
-use App\Mail\ComplaintStatusMail;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 
 new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Academy')] class extends Component
 {
@@ -24,6 +26,9 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
     #[Url]
     public string $categoryFilter = '';
 
+    #[Url]
+    public string $departmentFilter = '';
+
     // Slide-Over Case Inspector State
     public ?int $selectedComplaintId = null;
     public string $editStatus = 'submitted';
@@ -32,9 +37,19 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
 
     public function mount(): void
     {
-        // Auto-open inspector if ?search= matches an exact reference number
+        $user = Auth::user();
+
+        if (! $user) {
+            return;
+        }
+
+        // Auto-open inspector if ?search= matches an exact reference number visible to the user
         if (filled($this->search)) {
-            $exact = Complaint::whereRaw('UPPER(reference_number) = ?', [strtoupper(trim($this->search))])->first();
+            $exact = Complaint::query()
+                ->visibleTo($user)
+                ->whereRaw('UPPER(reference_number) = ?', [strtoupper(trim($this->search))])
+                ->first();
+
             if ($exact) {
                 $this->openComplaint($exact->id);
             }
@@ -56,30 +71,74 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
         $this->resetPage();
     }
 
+    public function updatedDepartmentFilter(): void
+    {
+        $this->resetPage();
+    }
+
     public function resetFilters(): void
     {
-        $this->reset(['search', 'statusFilter', 'categoryFilter']);
+        $this->reset(['search', 'statusFilter', 'categoryFilter', 'departmentFilter']);
         $this->resetPage();
+    }
+
+    #[Computed]
+    public function canViewAllDepartments(): bool
+    {
+        return (bool) Auth::user()?->canViewAllComplaints();
+    }
+
+    #[Computed]
+    public function departments()
+    {
+        return Department::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
     }
 
     #[Computed]
     public function complaints()
     {
+        $user = Auth::user();
+
         return Complaint::query()
+            ->visibleTo($user)
+            ->with(['attachments', 'departmentRelation'])
             ->withCount('attachments')
             ->when(filled($this->search), function ($query) {
-                $term = '%' . trim($this->search) . '%';
+                $term = '%'.trim($this->search).'%';
                 $query->where(function ($q) use ($term) {
                     $q->where('reference_number', 'like', $term)
                         ->orWhere('subject', 'like', $term)
                         ->orWhere('submitter_name', 'like', $term)
                         ->orWhere('submitter_email', 'like', $term)
                         ->orWhere('student_or_staff_id', 'like', $term)
-                        ->orWhere('department', 'like', $term);
+                        ->orWhere('department', 'like', $term)
+                        ->orWhereHas('departmentRelation', fn ($dq) => $dq->where('name', 'like', $term));
                 });
             })
             ->when(filled($this->statusFilter), fn ($q) => $q->where('status', $this->statusFilter))
             ->when(filled($this->categoryFilter), fn ($q) => $q->where('category', $this->categoryFilter))
+            ->when(
+                $this->canViewAllDepartments && filled($this->departmentFilter),
+                function ($q) {
+                    if ($this->departmentFilter === 'unassigned') {
+                        $q->whereNull('department_id')->where(function ($sub) {
+                            $sub->whereNull('department')->orWhere('department', '');
+                        });
+                    } else {
+                        $deptId = (int) $this->departmentFilter;
+                        $q->where(function ($sub) use ($deptId) {
+                            $sub->where('department_id', $deptId);
+                            $deptName = Department::find($deptId)?->name;
+                            if ($deptName) {
+                                $sub->orWhere('department', $deptName);
+                            }
+                        });
+                    }
+                }
+            )
             ->latest()
             ->paginate(12);
     }
@@ -87,16 +146,21 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
     #[Computed]
     public function selectedComplaint(): ?Complaint
     {
-        if (! $this->selectedComplaintId) {
+        if (! $this->selectedComplaintId || ! Auth::user()) {
             return null;
         }
 
-        return Complaint::with('attachments')->find($this->selectedComplaintId);
+        return Complaint::query()
+            ->visibleTo(Auth::user())
+            ->with(['attachments', 'departmentRelation'])
+            ->find($this->selectedComplaintId);
     }
 
     public function openComplaint(int $id): void
     {
-        $complaint = Complaint::findOrFail($id);
+        $complaint = Complaint::query()
+            ->visibleTo(Auth::user())
+            ->findOrFail($id);
 
         $this->selectedComplaintId = $complaint->id;
         $this->editStatus = $complaint->status;
@@ -122,7 +186,9 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
             'resolutionNotes' => ['nullable', 'string', 'max:5000'],
         ]);
 
-        $complaint = Complaint::findOrFail($this->selectedComplaintId);
+        $complaint = Complaint::query()
+            ->visibleTo(Auth::user())
+            ->findOrFail($this->selectedComplaintId);
 
         $isClosingOrResolving = in_array($validated['editStatus'], ['resolved', 'closed'], true);
         $resolvedAt = $isClosingOrResolving
@@ -136,25 +202,23 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
                 : null,
             'resolved_at'      => $resolvedAt,
         ]);
-        
+
         $complaint->refresh();
 
         if (! $complaint->is_anonymous && filled($complaint->submitter_email)) {
-        try {
-        Mail::to($complaint->submitter_email)->send(
-            new ComplaintStatusMail($complaint, 'updated')
-        );
-         } catch (\Throwable $e) {
-        Log::warning('Failed to send complaint status update email.', [
-            'reference_number' => $complaint->reference_number,
-            'error'            => $e->getMessage(),
-        ]);
-    }
-            session()->flash('status', "Complaint {$complaint->reference_number} updated successfully.");
-            // Close the Case Dossier slide-over
-            $this->selectedComplaintId = null;
-            $this->inspectorOpen = false;
+            try {
+                Mail::to($complaint->submitter_email)->send(
+                    new ComplaintStatusMail($complaint, 'updated')
+                );
+            } catch (\Throwable $e) {
+                Log::warning('Failed to send complaint status update email.', [
+                    'reference_number' => $complaint->reference_number,
+                    'error'            => $e->getMessage(),
+                ]);
+            }
 
+            session()->flash('status', "Complaint {$complaint->reference_number} updated successfully.");
+            $this->selectedComplaintId = null;
         }
 
         unset($this->complaints, $this->selectedComplaint);
@@ -214,8 +278,6 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
             <div class="flex min-w-0 items-center gap-4">
 
                 <!-- Logo container -->
-                <!-- Logo container -->
-                <!-- Logo container -->
                 <div
                     class="group relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-gradient-to-br from-white via-white to-sky-50 p-1.5 shadow-md shadow-[#04233d]/30 ring-2 ring-white/15 transition-all duration-300 hover:scale-105 hover:ring-white/25 sm:h-16 sm:w-16">
                     <img src="{{ asset('images/BMA_Logo.png') }}" alt="Bandari Maritime Academy Logo"
@@ -242,7 +304,6 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
                 </div>
             </div>
 
-            <!-- Right side message -->
             <!-- Right side: Promise & Admin Login -->
             <div class="hidden md:flex items-center gap-3">
 
@@ -286,23 +347,39 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
             </div>
         </div>
     </header>
+
     <!-- Header Bar -->
     <div
         class="flex flex-col gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:px-7">
         <div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <a href="/admin"
                     class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:text-[#019ed5]">
                     &larr; Overview
                 </a>
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Case Management</span>
+                @if ($this->canViewAllDepartments)
+                    <span class="rounded-full bg-[#073B65] px-2.5 py-0.5 text-[10px] font-bold text-[#F4C542]">
+                        All Departments Access
+                    </span>
+                @else
+                    @php
+                        $officerDept = auth()->user()?->departmentRelation?->name ?? auth()->user()?->department;
+                    @endphp
+                    <span class="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold text-[#075985]">
+                        {{ $officerDept ? 'Department: '.$officerDept : 'No Department Assigned' }}
+                    </span>
+                @endif
             </div>
             <h1 class="mt-2 text-xl font-extrabold tracking-tight text-[#073B65] sm:text-2xl">
                 Complaints Register &amp; Resolution
             </h1>
             <p class="mt-0.5 text-xs text-slate-500 sm:text-sm">
-                Filter submitted grievances, inspect evidence attachments, update progress stages, and publish
-                resolution notes.
+                @if ($this->canViewAllDepartments)
+                    Filter submitted grievances across all departments, inspect evidence attachments, update progress stages, and publish resolution notes.
+                @else
+                    Review and resolve complaints assigned to your department, inspect evidence attachments, and publish resolution notes.
+                @endif
             </p>
         </div>
 
@@ -315,9 +392,9 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
 
     <!-- Search & Filter Bar -->
     <div class="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs sm:p-5">
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-12">
+        <div class="grid grid-cols-1 gap-3 {{ $this->canViewAllDepartments ? 'sm:grid-cols-12' : 'sm:grid-cols-12' }}">
             <!-- Search Input -->
-            <div class="sm:col-span-5">
+            <div class="{{ $this->canViewAllDepartments ? 'sm:col-span-4' : 'sm:col-span-5' }}">
                 <label for="search" class="sr-only">Search complaints</label>
                 <div class="relative">
                     <input id="search" type="text" wire:model.live.debounce.300ms="search"
@@ -332,7 +409,7 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
             </div>
 
             <!-- Status Filter -->
-            <div class="sm:col-span-3">
+            <div class="{{ $this->canViewAllDepartments ? 'sm:col-span-2' : 'sm:col-span-3' }}">
                 <label for="statusFilter" class="sr-only">Filter by status</label>
                 <select id="statusFilter" wire:model.live="statusFilter"
                     class="block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-sky-100 sm:text-sm">
@@ -344,7 +421,7 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
             </div>
 
             <!-- Category Filter -->
-            <div class="sm:col-span-3">
+            <div class="{{ $this->canViewAllDepartments ? 'sm:col-span-3' : 'sm:col-span-3' }}">
                 <label for="categoryFilter" class="sr-only">Filter by category</label>
                 <select id="categoryFilter" wire:model.live="categoryFilter"
                     class="block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-sky-100 sm:text-sm">
@@ -354,6 +431,21 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
                     @endforeach
                 </select>
             </div>
+
+            <!-- Department Filter (Super Admin & Administrator only) -->
+            @if ($this->canViewAllDepartments)
+            <div class="sm:col-span-2">
+                <label for="departmentFilter" class="sr-only">Filter by department</label>
+                <select id="departmentFilter" wire:model.live="departmentFilter"
+                    class="block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-sky-100 sm:text-sm">
+                    <option value="">All Departments</option>
+                    @foreach ($this->departments as $dept)
+                    <option value="{{ $dept->id }}">{{ $dept->name }}</option>
+                    @endforeach
+                    <option value="unassigned">Unassigned</option>
+                </select>
+            </div>
+            @endif
 
             <!-- Reset Button -->
             <div class="sm:col-span-1">
@@ -393,6 +485,7 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
                     @forelse ($this->complaints as $complaint)
                     @php
                     $badge = $this->getStatusBadge($complaint->status);
+                    $deptLabel = $complaint->departmentRelation?->name ?? $complaint->department;
                     @endphp
                     <tr wire:key="complaint-row-{{ $complaint->id }}"
                         class="transition hover:bg-sky-50/40 {{ $selectedComplaintId === $complaint->id ? 'bg-sky-50/70' : '' }}">
@@ -411,8 +504,10 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
                             </p>
                             <div class="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
                                 <span>{{ $this->categories[$complaint->category] ?? $complaint->category }}</span>
-                                @if ($complaint->department)
-                                <span>• {{ $complaint->department }}</span>
+                                @if ($deptLabel)
+                                <span class="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-[#073B65]">
+                                    {{ $deptLabel }}
+                                </span>
                                 @endif
                                 @if ($complaint->attachments_count > 0)
                                 <span class="rounded bg-sky-50 px-1.5 py-0.5 font-bold text-[#075985]">
@@ -451,9 +546,13 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
                     @empty
                     <tr>
                         <td colspan="5" class="px-6 py-12 text-center">
-                            <p class="text-sm font-bold text-[#073B65]">No complaints match your current filters</p>
-                            <p class="mt-1 text-xs text-slate-500">Try clearing the search box or resetting
-                                status/category filters.</p>
+                            @if (! $this->canViewAllDepartments && blank(auth()->user()?->department_id) && blank(auth()->user()?->department))
+                                <p class="text-sm font-bold text-[#073B65]">No department assigned to your account</p>
+                                <p class="mt-1 text-xs text-slate-500">Ask an Administrator to assign your department in User Account Management to view department complaints.</p>
+                            @else
+                                <p class="text-sm font-bold text-[#073B65]">No complaints match your current filters</p>
+                                <p class="mt-1 text-xs text-slate-500">Try clearing the search box or resetting status, category, or department filters.</p>
+                            @endif
                         </td>
                     </tr>
                     @endforelse
@@ -474,6 +573,7 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
     @if ($this->selectedComplaint)
     @php
     $case = $this->selectedComplaint;
+    $caseDept = $case->departmentRelation?->name ?? $case->department;
     @endphp
 
     <div class="fixed inset-0 z-50 overflow-hidden" aria-labelledby="inspector-title" role="dialog" aria-modal="true">
@@ -552,8 +652,8 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
                             <span class="rounded-md bg-sky-50 px-2.5 py-1 font-bold text-[#075985]">
                                 {{ $this->categories[$case->category] ?? $case->category }}
                             </span>
-                            @if ($case->department)
-                            <span>• Dept: <strong class="text-slate-700">{{ $case->department }}</strong></span>
+                            @if ($caseDept)
+                            <span>• Dept: <strong class="text-slate-700">{{ $caseDept }}</strong></span>
                             @endif
                             @if ($case->incident_date)
                             <span>• Incident Date: <strong class="text-slate-700">{{ $case->incident_date->format('M d,
@@ -639,19 +739,12 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
 
                         <div class="flex items-center justify-end gap-3 pt-1">
                             <button type="button" wire:click="closeInspector"
-                                class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                                class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50">
                                 Cancel
                             </button>
-                            <button type="submit" wire:loading.attr="disabled" wire:target="saveResolution"
-                                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#073B65] px-5 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-[#052e50] disabled:cursor-not-allowed disabled:opacity-60">
-                                <svg wire:loading wire:target="saveResolution"
-                                    class="h-3.5 w-3.5 animate-spin text-[#F4C542]" fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                                        stroke-width="4"></circle>
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                                </svg>
-                                <span wire:loading.remove wire:target="saveResolution">Save Update</span>
-                                <span wire:loading wire:target="saveResolution">Updating Status...</span>
+                            <button type="submit"
+                                class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:from-[#052e50] hover:to-[#073B65]">
+                                <span>Save Resolution</span>
                             </button>
                         </div>
                     </form>

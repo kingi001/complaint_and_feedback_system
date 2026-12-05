@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Department;
 use App\Models\User;
 use Flux\Flux;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -20,6 +21,7 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
     public string $search = '';
     public string $statusFilter = 'all'; // all | active | inactive
     public string $roleFilter = 'all'; // all | <role name> | unassigned
+    public string $departmentFilter = 'all'; // all | <department id> | unassigned
 
     public bool $showAccountModal = false;
     public ?int $editingUserId = null;
@@ -27,6 +29,7 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
     public string $name = '';
     public string $email = '';
     public string $role = '';
+    public ?int $department_id = null;
     public string $password = '';
     public string $password_confirmation = '';
     public bool $is_active = true;
@@ -51,11 +54,17 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
         $this->resetPage();
     }
 
+    public function updatedDepartmentFilter(): void
+    {
+        $this->resetPage();
+    }
+
     public function resetFilters(): void
     {
         $this->search = '';
         $this->statusFilter = 'all';
         $this->roleFilter = 'all';
+        $this->departmentFilter = 'all';
         $this->resetPage();
     }
 
@@ -71,13 +80,25 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
             ->get();
     }
 
+    /**
+     * @return Collection<int, Department>
+     */
+    #[Computed]
+    public function departments(): Collection
+    {
+        return Department::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+    }
+
     #[Computed]
     public function users(): LengthAwarePaginator
     {
         $search = trim($this->search);
 
         return User::query()
-            ->with('roles')
+            ->with(['roles', 'departmentRelation'])
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($sub) use ($search) {
                     $sub->where('name', 'like', '%'.$search.'%')
@@ -91,6 +112,13 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                     $query->doesntHave('roles');
                 } else {
                     $query->role($this->roleFilter);
+                }
+            })
+            ->when($this->departmentFilter !== 'all', function ($query) {
+                if ($this->departmentFilter === 'unassigned') {
+                    $query->whereNull('department_id');
+                } else {
+                    $query->where('department_id', (int) $this->departmentFilter);
                 }
             })
             ->orderByDesc('is_active')
@@ -123,6 +151,7 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
         $this->name = '';
         $this->email = '';
         $this->role = $this->defaultRoleName();
+        $this->department_id = null;
         $this->password = '';
         $this->password_confirmation = '';
         $this->is_active = true;
@@ -138,6 +167,7 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
         $this->name = $user->name;
         $this->email = $user->email;
         $this->role = $user->roles->first()?->name ?? $this->defaultRoleName();
+        $this->department_id = $user->department_id;
         $this->password = '';
         $this->password_confirmation = '';
         $this->is_active = (bool) $user->is_active;
@@ -182,6 +212,9 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
             $roleRules = ['required', 'string', Rule::exists('roles', 'name')->where('guard_name', 'web')];
         }
 
+        $departmentId = $this->department_id !== null && $this->department_id !== '' ? (int) $this->department_id : null;
+        $this->department_id = $departmentId;
+
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => [
@@ -192,14 +225,21 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
             'role' => $roleRules,
+            'department_id' => ['nullable', 'integer', Rule::exists('departments', 'id')],
             'is_active' => ['boolean'],
             'password' => $isEditing
                 ? ['nullable', 'string', 'confirmed', Password::defaults()]
                 : ['required', 'string', 'confirmed', Password::defaults()],
         ]);
 
+        $department = ! empty($validated['department_id'])
+            ? Department::find($validated['department_id'])
+            : null;
+
         $user->name = $validated['name'];
         $user->email = $validated['email'];
+        $user->department_id = $department?->id;
+        $user->department = $department?->name;
         $user->is_active = (bool) $validated['is_active'];
 
         if ($user->exists && $user->isDirty('email')) {
@@ -219,12 +259,12 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
         }
 
         $this->showAccountModal = false;
-        $this->reset(['editingUserId', 'name', 'email', 'password', 'password_confirmation', 'is_active']);
+        $this->reset(['editingUserId', 'name', 'email', 'department_id', 'password', 'password_confirmation', 'is_active']);
         $this->role = $this->defaultRoleName();
 
         Flux::toast(
             variant: 'success',
-            text: $isEditing ? __('Staff account and role updated.') : __('Staff account created with assigned role.')
+            text: $isEditing ? __('Staff account, role, and department updated.') : __('Staff account created with role and department.')
         );
     }
 
@@ -336,6 +376,11 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
             </a>
 
             <div class="flex shrink-0 items-center gap-2.5">
+                <a href="{{ route('admin.departments') }}" wire:navigate
+                    class="hidden items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-sm transition-all duration-150 hover:bg-white/20 sm:inline-flex">
+                    <span>Departments</span>
+                </a>
+
                 <a href="{{ route('admin.dashboard') }}" wire:navigate
                     class="hidden items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-sm transition-all duration-150 hover:bg-white/20 sm:inline-flex">
                     <svg class="h-3.5 w-3.5 text-[#F4C542]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
@@ -379,11 +424,16 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                         User Account Management
                     </h2>
                     <p class="mt-1 text-xs leading-relaxed text-slate-500 sm:text-sm">
-                        Create staff accounts, assign RBAC roles, update contact credentials, and control active portal access.
+                        Create staff accounts, assign RBAC roles and departments, and control active portal access.
                     </p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2.5">
+                    <a href="{{ route('admin.departments') }}" wire:navigate
+                        class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-xs font-bold text-[#073B65] transition-all duration-150 hover:border-[#019ed5] hover:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                        <span>Departments</span>
+                    </a>
+
                     <a href="{{ route('admin.dashboard') }}" wire:navigate
                         class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-xs font-bold text-[#073B65] transition-all duration-150 hover:border-[#019ed5] hover:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
                         <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
@@ -467,7 +517,7 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                         class="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-xs font-medium text-slate-800 placeholder-slate-400 shadow-2xs transition-all duration-150 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15" />
                 </div>
 
-                <!-- Role Filter & Status Filter Pills -->
+                <!-- Role, Department & Status Filters -->
                 <div class="flex flex-wrap items-center gap-2">
                     <select wire:model.live="roleFilter" aria-label="Filter by role"
                         class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#073B65] shadow-2xs transition focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
@@ -476,6 +526,15 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                             <option value="{{ $roleItem->name }}">{{ Str::headline($roleItem->name) }}</option>
                         @endforeach
                         <option value="unassigned">Unassigned</option>
+                    </select>
+
+                    <select wire:model.live="departmentFilter" aria-label="Filter by department"
+                        class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#073B65] shadow-2xs transition focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                        <option value="all">All Departments</option>
+                        @foreach ($this->departments as $deptItem)
+                            <option value="{{ $deptItem->id }}">{{ $deptItem->name }}</option>
+                        @endforeach
+                        <option value="unassigned">No Department</option>
                     </select>
 
                     <div class="flex flex-wrap items-center gap-1.5">
@@ -487,7 +546,7 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                         @endforeach
                     </div>
 
-                    @if ($search !== '' || $statusFilter !== 'all' || $roleFilter !== 'all')
+                    @if ($search !== '' || $statusFilter !== 'all' || $roleFilter !== 'all' || $departmentFilter !== 'all')
                         <button type="button" wire:click="resetFilters"
                             class="ml-0.5 inline-flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-2 text-xs font-bold text-[#019ed5] transition hover:bg-sky-50 hover:text-[#073B65]">
                             <span>Reset</span>
@@ -503,6 +562,7 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                         <tr>
                             <th class="px-5 py-3.5 sm:px-6">User &amp; Type</th>
                             <th class="px-4 py-3.5">Role</th>
+                            <th class="px-4 py-3.5">Department</th>
                             <th class="px-4 py-3.5">Status</th>
                             <th class="px-4 py-3.5">2FA</th>
                             <th class="px-5 py-3.5 text-right sm:px-6">Actions</th>
@@ -513,6 +573,7 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                             @php
                                 $primaryRole = $account->roles->first()?->name;
                                 $userType = $this->userTypeLabel($primaryRole);
+                                $deptName = $account->departmentRelation?->name ?? $account->department;
                             @endphp
                             <tr wire:key="user-row-{{ $account->id }}" class="transition-colors duration-150 hover:bg-sky-50/50">
                                 <td class="px-5 py-3.5 sm:px-6">
@@ -542,6 +603,17 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                                     <span class="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold {{ $this->roleBadgeClasses($primaryRole) }}">
                                         {{ $primaryRole ? Str::headline($primaryRole) : 'Unassigned' }}
                                     </span>
+                                </td>
+                                <td class="px-4 py-3.5">
+                                    @if ($deptName)
+                                        <span class="inline-flex items-center rounded-lg border border-sky-200/70 bg-sky-50/60 px-2.5 py-1 text-[11px] font-bold text-[#073B65]">
+                                            {{ $deptName }}
+                                        </span>
+                                    @else
+                                        <span class="text-[11px] font-medium text-slate-400">
+                                            {{ $this->isSuperAdminRole($primaryRole) ? 'All Departments' : 'Unassigned' }}
+                                        </span>
+                                    @endif
                                 </td>
                                 <td class="px-4 py-3.5">
                                     @if ($account->is_active)
@@ -588,11 +660,11 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="px-6 py-12 text-center">
+                                <td colspan="6" class="px-6 py-12 text-center">
                                     <div class="mx-auto max-w-xs">
                                         <p class="text-xs font-bold text-[#073B65]">No matching user accounts</p>
                                         <p class="mt-1 text-[11px] text-slate-400">
-                                            Try adjusting your search query, role filter, or status filter.
+                                            Try adjusting your search query, role filter, department filter, or status filter.
                                         </p>
                                     </div>
                                 </td>
@@ -616,13 +688,13 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
             <div>
                 <span class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#075985]">
                     <span class="h-1.5 w-1.5 rounded-full bg-[#019ed5]"></span>
-                    BMA Staff Directory &bull; RBAC
+                    BMA Staff Directory &bull; RBAC &amp; Departments
                 </span>
                 <flux:heading size="lg" class="mt-2 font-extrabold text-[#073B65]">
                     {{ $editingUserId ? __('Edit Staff Account') : __('Create Staff Account') }}
                 </flux:heading>
                 <flux:subheading class="text-xs text-slate-500">
-                    {{ $editingUserId ? __('Update account details, role assignment, or password.') : __('Provision credentials and assign a Spatie role for this account.') }}
+                    {{ $editingUserId ? __('Update account details, role assignment, department, or password.') : __('Provision credentials and assign a Spatie role and department.') }}
                 </flux:subheading>
             </div>
 
@@ -630,22 +702,39 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
 
             <flux:input wire:model="email" :label="__('Institutional Email')" type="email" required placeholder="staff@bma.ac.ke" />
 
-            <div>
-                <flux:select wire:model="role" :label="__('Assign Role')" :required="$this->roles->isNotEmpty()">
-                    @if ($this->roles->isEmpty())
-                        <option value="">{{ __('No roles configured yet') }}</option>
-                    @else
-                        @foreach ($this->roles as $roleItem)
-                            <option value="{{ $roleItem->name }}">{{ Str::headline($roleItem->name) }}</option>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                    <flux:select wire:model="role" :label="__('Assign Role')" :required="$this->roles->isNotEmpty()">
+                        @if ($this->roles->isEmpty())
+                            <option value="">{{ __('No roles configured yet') }}</option>
+                        @else
+                            @foreach ($this->roles as $roleItem)
+                                <option value="{{ $roleItem->name }}">{{ Str::headline($roleItem->name) }}</option>
+                            @endforeach
+                        @endif
+                    </flux:select>
+                    <p class="mt-1 text-[11px] font-medium text-slate-500">
+                        {{ __('User Type:') }} <span class="font-bold text-[#073B65]">{{ $this->userTypeLabel($role) }}</span>
+                    </p>
+                    @error('role')
+                        <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <flux:select wire:model="department_id" :label="__('Department')">
+                        <option value="">{{ __('Unassigned / Global') }}</option>
+                        @foreach ($this->departments as $deptItem)
+                            <option value="{{ $deptItem->id }}">{{ $deptItem->name }}</option>
                         @endforeach
-                    @endif
-                </flux:select>
-                <p class="mt-1 text-[11px] font-medium text-slate-500">
-                    {{ __('User Type:') }} <span class="font-bold text-[#073B65]">{{ $this->userTypeLabel($role) }}</span>
-                </p>
-                @error('role')
-                    <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
-                @enderror
+                    </flux:select>
+                    <p class="mt-1 text-[11px] font-medium text-slate-500">
+                        {{ __('Scoped officers only see their department.') }}
+                    </p>
+                    @error('department_id')
+                        <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
+                    @enderror
+                </div>
             </div>
 
             <div class="space-y-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4">

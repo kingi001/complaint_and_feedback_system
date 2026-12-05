@@ -9,9 +9,13 @@ Route::view('/', 'welcome')->name('home');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('/admin/users', 'pages::admin.users.index')->middleware('permission:users.view')->name('admin.users');
     
-    Route::livewire('/admin/roles', 'pages::admin.roles.index')->name('admin.roles');
-    // ->middleware('permission:roles.view')
+    Route::livewire('/admin/roles', 'pages::admin.roles.index')->name('admin.roles')
+    ->middleware('permission:roles.view');
     
+    Route::livewire('/admin/departments', 'pages::admin.departments.index')
+    ->middleware('can:users.manage')
+    ->name('admin.departments');
+
     Route::livewire('/admin', 'pages::admin.dashboard')->name('admin.dashboard');
     Route::livewire('/admin/complaints', 'pages::admin.complaints')->name('admin.complaints');
     Route::get('/admin/attachments/{attachment}/download', function (ComplaintAttachment $attachment) {

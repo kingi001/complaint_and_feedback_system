@@ -1,9 +1,13 @@
 <?php
 
-use App\Models\Feedback;
-use Illuminate\Support\Facades\Http;
+use App\Mail\FeedbackSubmittedMail;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use App\Models\Department;
+use App\Models\Feedback;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
+use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 new class extends Component
@@ -16,7 +20,7 @@ new class extends Component
 
     // Feedback Details
     public string $feedback_type = 'suggestion';
-    public string $department = '';
+    public string $department_id = '';
     public ?int $rating = 5;
     public string $subject = '';
     public string $message = '';
@@ -26,6 +30,18 @@ new class extends Component
 
     // Confirmation State
     public ?string $submittedReference = null;
+
+    #[Computed]
+    public function departments()
+    {
+        return Department::query()
+            ->when(
+                Schema::hasColumn((new Department)->getTable(), 'is_active'),
+                fn ($query) => $query->where('is_active', true)
+            )
+            ->orderBy('name')
+            ->get();
+    }
 
     public function getFeedbackTypesProperty(): array
     {
@@ -79,7 +95,7 @@ new class extends Component
             'is_anonymous'   => ['boolean'],
             'role_type'      => ['nullable', 'string', 'in:' . implode(',', array_keys($this->roles))],
             'feedback_type'  => ['required', 'string', 'in:' . implode(',', array_keys($this->feedbackTypes))],
-            'department'     => ['nullable', 'string', 'max:120'],
+            'department_id'  => ['nullable', 'integer', 'exists:departments,id'],
             'rating'         => ['nullable', 'integer', 'min:1', 'max:5'],
             'subject'        => ['nullable', 'string', 'max:200'],
             'message'        => ['required', 'string', 'min:10', 'max:3000'],
@@ -92,6 +108,7 @@ new class extends Component
         return [
             'submitter_name.required'  => 'Please enter your name, or toggle "Submit Anonymously".',
             'submitter_email.required' => 'Please enter your email address, or toggle "Submit Anonymously".',
+            'department_id.exists'     => 'Please select a valid department.',
             'message.required'         => 'Please share your feedback before submitting.',
             'message.min'              => 'Please enter at least 10 characters.',
             'turnstileToken.required'  => 'Please complete the security check before submitting.',
@@ -121,7 +138,7 @@ new class extends Component
         return (bool) data_get($response->json(), 'success', false);
     }
 
-    public function submit(): void
+   public function submit(): void
     {
         $validated = $this->validate();
 
@@ -133,22 +150,42 @@ new class extends Component
             return;
         }
 
+        $selectedDept = filled($validated['department_id'] ?? null)
+            ? Department::find($validated['department_id'])
+            : null;
+
         $feedback = Feedback::create([
             'is_anonymous'    => $this->is_anonymous,
             'role_type'       => $validated['role_type'] ?: null,
             'submitter_name'  => $this->is_anonymous ? null : ($validated['submitter_name'] ?: null),
             'submitter_email' => $this->is_anonymous ? null : ($validated['submitter_email'] ?: null),
             'feedback_type'   => $validated['feedback_type'],
-            'department'      => $validated['department'] ?: null,
+            'department_id'   => $selectedDept?->id,
+            'department'      => $selectedDept?->name,
             'rating'          => $validated['rating'] ?? null,
             'subject'         => $validated['subject'] ?: null,
             'message'         => $validated['message'],
             'status'          => 'new',
         ]);
 
+        if (! $feedback->is_anonymous && filled($feedback->submitter_email)) {
+            try {
+                Mail::to($feedback->submitter_email)->send(
+                    new FeedbackSubmittedMail($feedback)
+                );
+            } catch (\Throwable $e) {
+                Log::warning('Failed to send feedback confirmation email.', [
+                    'reference_number' => $feedback->reference_number,
+                    'email'            => $feedback->submitter_email,
+                    'error'            => $e->getMessage(),
+                ]);
+            }
+        }
+
         $reference = $feedback->reference_number;
 
         $this->reset();
+        unset($this->departments);
         $this->feedback_type = 'suggestion';
         $this->rating = 5;
         $this->submittedReference = $reference;
@@ -158,12 +195,12 @@ new class extends Component
     public function submitAnother(): void
     {
         $this->reset();
+        unset($this->departments);
         $this->feedback_type = 'suggestion';
         $this->rating = 5;
         $this->dispatch('reset-feedback-turnstile');
     }
 };
-
 ?>
 
 <div class="min-h-screen bg-gradient-to-b from-slate-100/80 via-slate-50 to-slate-100/60 pb-16">
@@ -410,7 +447,7 @@ new class extends Component
                     <!-- Department & Subject -->
                     <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
                         <div>
-                            <label for="department"
+                            <label for="department_id"
                                 class="flex items-center justify-between text-xs font-bold text-[#073B65]">
                                 <span>Department / Service Area</span>
                                 <span class="font-medium text-slate-400">Optional</span>
@@ -424,10 +461,31 @@ new class extends Component
                                             d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                                     </svg>
                                 </div>
-                                <input id="department" type="text" wire:model="department"
-                                    placeholder="e.g. Library, ICT, Admissions, Dining"
-                                    class="block w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-3.5 text-sm text-slate-800 placeholder:text-slate-400 transition-all duration-150 hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15" />
+                                <select id="department_id" wire:model="department_id"
+                                    class="block w-full appearance-none rounded-xl border @error('department_id') border-rose-400 bg-rose-50/40 @else border-slate-200 bg-slate-50/50 hover:border-slate-300 @enderror py-2.5 pl-10 pr-10 text-sm text-slate-800 transition-all duration-150 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                                    <option value="">Select department...</option>
+                                    @foreach ($this->departments as $dept)
+                                    <option value="{{ $dept->id }}">{{ $dept->name }}</option>
+                                    @endforeach
+                                </select>
+                                <div
+                                    class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </div>
                             </div>
+                            @error('department_id')
+                            <p class="mt-1.5 flex items-center gap-1 text-xs font-semibold text-rose-600">
+                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd"
+                                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                                        clip-rule="evenodd" />
+                                </svg>
+                                {{ $message }}
+                            </p>
+                            @enderror
                         </div>
 
                         <div>
@@ -459,7 +517,7 @@ new class extends Component
                                 </label>
                                 <span
                                     class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
-                                    {{ strlen($message) }} / 3,000 chars
+                                    {{ mb_strlen($this->message ?? '') }} / 3,000 chars
                                 </span>
                             </div>
                             <textarea id="message" rows="4" wire:model.live.debounce.300ms="message"
@@ -630,52 +688,22 @@ new class extends Component
                             }
                         }" x-init="initWidget()" @reset-feedback-turnstile.window="resetWidget()"
                     class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-                    <div class="flex items-center gap-3">
-                        <div
-                            class="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#019ed5] ring-1 ring-sky-100 sm:flex">
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    <div>
+                        <div x-ref="container"></div>
+                        @error('turnstileToken')
+                        <p class="mt-1.5 flex items-center gap-1 text-xs font-semibold text-rose-600">
+                            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd"
+                                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                                    clip-rule="evenodd" />
                             </svg>
-                        </div>
-                        <div>
-                            <p class="text-xs font-bold text-[#073B65]">
-                                Security Check <span class="text-rose-500">*</span>
-                            </p>
-                            <p class="text-[11px] text-slate-500">
-                                Protected by Cloudflare Turnstile.
-                            </p>
-                        </div>
+                            {{ $message }}
+                        </p>
+                        @enderror
                     </div>
 
-                    <div x-ref="container"></div>
-                </div>
-
-                @error('turnstileToken')
-                <p class="mt-2 flex items-center gap-1 text-xs font-semibold text-rose-600">
-                    <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd"
-                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                            clip-rule="evenodd" />
-                    </svg>
-                    {{ $message }}
-                </p>
-                @enderror
-
-                <div class="mt-5 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
-                    <a href="/"
-                        class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3 text-xs font-bold text-slate-700 transition-all duration-150 hover:border-slate-300 hover:bg-slate-100 sm:text-sm">
-                        Cancel
-                    </a>
-
-                    <button type="submit" wire:loading.attr="disabled" wire:target="submit"
-                        class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-6 py-3 text-xs font-bold text-white shadow-md shadow-[#073B65]/20 transition-all duration-150 hover:from-[#052e50] hover:to-[#073B65] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/20 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm">
-                        <svg wire:loading wire:target="submit" class="h-4 w-4 animate-spin text-white" fill="none"
-                            viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
-                            </circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                        </svg>
+                    <button type="submit" wire:loading.attr="disabled"
+                        class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-6 py-3 text-sm font-bold text-white shadow-md shadow-[#073B65]/20 transition-all duration-150 hover:from-[#052e50] hover:to-[#073B65] disabled:opacity-60 sm:w-auto">
                         <span wire:loading.remove wire:target="submit">Submit Feedback</span>
                         <span wire:loading wire:target="submit">Submitting...</span>
                     </button>

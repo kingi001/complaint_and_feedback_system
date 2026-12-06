@@ -37,6 +37,8 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
 
     public function mount(): void
     {
+        $this->authorize('complaints.view');
+
         $user = Auth::user();
 
         if (! $user) {
@@ -44,7 +46,7 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
         }
 
         // Auto-open inspector if ?search= matches an exact reference number visible to the user
-        if (filled($this->search)) {
+        if (filled($this->search) && $user->can('complaints.inspect')) {
             $exact = Complaint::query()
                 ->visibleTo($user)
                 ->whereRaw('UPPER(reference_number) = ?', [strtoupper(trim($this->search))])
@@ -85,7 +87,26 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
     #[Computed]
     public function canViewAllDepartments(): bool
     {
-        return (bool) Auth::user()?->canViewAllComplaints();
+        $user = Auth::user();
+
+        if (! $user) {
+            return false;
+        }
+
+        return $user->can('complaints.view-all')
+            || (method_exists($user, 'canViewAllComplaints') && $user->canViewAllComplaints());
+    }
+
+    #[Computed]
+    public function canInspectComplaints(): bool
+    {
+        return (bool) Auth::user()?->can('complaints.inspect');
+    }
+
+    #[Computed]
+    public function canUpdateStatus(): bool
+    {
+        return (bool) Auth::user()?->can('complaints.update-status');
     }
 
     #[Computed]
@@ -158,6 +179,8 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
 
     public function openComplaint(int $id): void
     {
+        $this->authorize('complaints.inspect');
+
         $complaint = Complaint::query()
             ->visibleTo(Auth::user())
             ->findOrFail($id);
@@ -177,6 +200,8 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
 
     public function saveResolution(): void
     {
+        $this->authorize('complaints.update-status');
+
         if (! $this->selectedComplaintId) {
             return;
         }
@@ -265,7 +290,7 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
 ?>
 <div class="mx-auto w-full">
     <header
-        class="sticky top-0 z-50 relative w-full overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#073B65] via-[#075985] to-[#019ed5] shadow-md">
+        class="sticky top-0 z-50 w-full overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#073B65] via-[#075985] to-[#019ed5] shadow-md">
         <!-- Decorative background -->
         <div class="pointer-events-none absolute inset-0 opacity-10">
             <div class="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[30px] border-white"></div>
@@ -276,15 +301,12 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
 
             <!-- Logo and branding -->
             <div class="flex min-w-0 items-center gap-4">
-
-                <!-- Logo container -->
                 <div
                     class="group relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-gradient-to-br from-white via-white to-sky-50 p-1.5 shadow-md shadow-[#04233d]/30 ring-2 ring-white/15 transition-all duration-300 hover:scale-105 hover:ring-white/25 sm:h-16 sm:w-16">
                     <img src="{{ asset('images/BMA_Logo.png') }}" alt="Bandari Maritime Academy Logo"
                         class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" />
                 </div>
 
-                <!-- Academy information -->
                 <div class="min-w-0">
                     <h1 class="text-sm font-extrabold leading-tight tracking-wide text-white sm:text-xl md:text-2xl">
                         BANDARI MARITIME ACADEMY
@@ -294,7 +316,7 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
                         <div class="h-[2px] w-8 rounded-full bg-[#F4C542]"></div>
 
                         <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/80 sm:text-xs">
-                            Feedback Management Portal
+                            Complaint &amp; Feedback Management Portal
                         </p>
                     </div>
 
@@ -304,10 +326,8 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
                 </div>
             </div>
 
-            <!-- Right side: Promise & Admin Login -->
-            <div class="hidden md:flex items-center gap-3">
-
-                <!-- Your voice matters card -->
+            <!-- Right side: Promise & Logout -->
+            <div class="hidden items-center gap-3 md:flex">
                 <div
                     class="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 backdrop-blur-sm transition hover:bg-white/15">
                     <div
@@ -329,7 +349,6 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
                     </div>
                 </div>
 
-                <!-- Admin Logout CTA -->
                 <form method="POST" action="{{ route('logout') }}" class="inline">
                     @csrf
                     <button type="submit"
@@ -343,7 +362,6 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
                         <span>Log Out</span>
                     </button>
                 </form>
-
             </div>
         </div>
     </header>
@@ -353,10 +371,12 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
         class="flex flex-col gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:px-7">
         <div>
             <div class="flex flex-wrap items-center gap-2">
-                <a href="/admin"
-                    class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:text-[#019ed5]">
-                    &larr; Overview
-                </a>
+                @can('dashboard.view')
+                    <a href="/admin"
+                        class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:text-[#019ed5]">
+                        &larr; Overview
+                    </a>
+                @endcan
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Case Management</span>
                 @if ($this->canViewAllDepartments)
                     <span class="rounded-full bg-[#073B65] px-2.5 py-0.5 text-[10px] font-bold text-[#F4C542]">
@@ -371,9 +391,9 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
                     </span>
                 @endif
             </div>
-            <h1 class="mt-2 text-xl font-extrabold tracking-tight text-[#073B65] sm:text-2xl">
+            <h2 class="mt-2 text-xl font-extrabold tracking-tight text-[#073B65] sm:text-2xl">
                 Complaints Register &amp; Resolution
-            </h1>
+            </h2>
             <p class="mt-0.5 text-xs text-slate-500 sm:text-sm">
                 @if ($this->canViewAllDepartments)
                     Filter submitted grievances across all departments, inspect evidence attachments, update progress stages, and publish resolution notes.
@@ -383,16 +403,18 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
             </p>
         </div>
 
-        <a href="/admin/feedback"
-            class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-white">
-            <span>Feedback Inbox</span>
-            <span>&rarr;</span>
-        </a>
+        @can('feedback.view')
+            <a href="/admin/feedback"
+                class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-white">
+                <span>Feedback Inbox</span>
+                <span>&rarr;</span>
+            </a>
+        @endcan
     </div>
 
     <!-- Search & Filter Bar -->
     <div class="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs sm:p-5">
-        <div class="grid grid-cols-1 gap-3 {{ $this->canViewAllDepartments ? 'sm:grid-cols-12' : 'sm:grid-cols-12' }}">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-12">
             <!-- Search Input -->
             <div class="{{ $this->canViewAllDepartments ? 'sm:col-span-4' : 'sm:col-span-5' }}">
                 <label for="search" class="sr-only">Search complaints</label>
@@ -421,7 +443,7 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
             </div>
 
             <!-- Category Filter -->
-            <div class="{{ $this->canViewAllDepartments ? 'sm:col-span-3' : 'sm:col-span-3' }}">
+            <div class="sm:col-span-3">
                 <label for="categoryFilter" class="sr-only">Filter by category</label>
                 <select id="categoryFilter" wire:model.live="categoryFilter"
                     class="block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-sky-100 sm:text-sm">
@@ -432,7 +454,7 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
                 </select>
             </div>
 
-            <!-- Department Filter (Super Admin & Administrator only) -->
+            <!-- Department Filter (complaints.view-all only) -->
             @if ($this->canViewAllDepartments)
             <div class="sm:col-span-2">
                 <label for="departmentFilter" class="sr-only">Filter by department</label>
@@ -470,6 +492,7 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
             </div>
         </div>
         @endif
+
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200 text-left text-xs sm:text-sm">
                 <thead class="bg-slate-50/90 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
@@ -478,7 +501,9 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
                         <th class="px-5 py-3.5">Subject &amp; Category</th>
                         <th class="px-5 py-3.5">Submitter</th>
                         <th class="px-5 py-3.5">Status</th>
+                        @can('complaints.inspect')
                         <th class="px-5 py-3.5 text-right">Action</th>
+                        @endcan
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 bg-white">
@@ -536,16 +561,18 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
                             </span>
                         </td>
 
+                        @can('complaints.inspect')
                         <td class="whitespace-nowrap px-5 py-4 text-right align-top">
                             <button type="button" wire:click="openComplaint({{ $complaint->id }})"
                                 class="inline-flex items-center gap-1 rounded-xl bg-[#073B65] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#052e50]">
                                 <span>Inspect &amp; Resolve</span>
                             </button>
                         </td>
+                        @endcan
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="px-6 py-12 text-center">
+                        <td colspan="{{ $this->canInspectComplaints ? 5 : 4 }}" class="px-6 py-12 text-center">
                             @if (! $this->canViewAllDepartments && blank(auth()->user()?->department_id) && blank(auth()->user()?->department))
                                 <p class="text-sm font-bold text-[#073B65]">No department assigned to your account</p>
                                 <p class="mt-1 text-xs text-slate-500">Ask an Administrator to assign your department in User Account Management to view department complaints.</p>
@@ -570,10 +597,11 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
     <!-- ========================================================= -->
     <!-- SLIDE-OVER CASE INSPECTOR & RESOLUTION PANEL              -->
     <!-- ========================================================= -->
-    @if ($this->selectedComplaint)
+    @if ($this->selectedComplaint && $this->canInspectComplaints)
     @php
     $case = $this->selectedComplaint;
     $caseDept = $case->departmentRelation?->name ?? $case->department;
+    $caseBadge = $this->getStatusBadge($case->status);
     @endphp
 
     <div class="fixed inset-0 z-50 overflow-hidden" aria-labelledby="inspector-title" role="dialog" aria-modal="true">
@@ -590,9 +618,9 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
                         <p class="text-[11px] font-bold uppercase tracking-widest text-[#019ed5]">
                             Case Dossier
                         </p>
-                        <h2 id="inspector-title" class="font-mono text-lg font-extrabold text-[#073B65]">
+                        <h3 id="inspector-title" class="font-mono text-lg font-extrabold text-[#073B65]">
                             {{ $case->reference_number }}
-                        </h2>
+                        </h3>
                     </div>
 
                     <button type="button" wire:click="closeInspector"
@@ -619,8 +647,7 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
                         <p class="mt-1.5 text-xs font-bold text-slate-700">
                             Submitted Anonymously
                             @if ($case->role_type)
-                            <span class="font-normal text-slate-500">({{ ucfirst(str_replace('_', ' ',
-                                $case->role_type)) }})</span>
+                            <span class="font-normal text-slate-500">({{ ucfirst(str_replace('_', ' ', $case->role_type)) }})</span>
                             @endif
                         </p>
                         @else
@@ -639,81 +666,72 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
                             </div>
                             <div>
                                 <span class="text-slate-400">Admission / Staff ID:</span>
-                                <span class="font-semibold text-slate-700">{{ $case->student_or_staff_id ?: 'N/A'
-                                    }}</span>
+                                <span class="font-semibold text-slate-700">{{ $case->student_or_staff_id ?: 'N/A' }}</span>
                             </div>
                         </div>
                         @endif
                     </div>
 
                     <!-- Complaint Details -->
-                    <div class="space-y-3">
-                        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                            <span class="rounded-md bg-sky-50 px-2.5 py-1 font-bold text-[#075985]">
-                                {{ $this->categories[$case->category] ?? $case->category }}
+                    <div class="space-y-3 rounded-xl border border-slate-200/80 bg-white p-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                                <span class="rounded-md bg-sky-50 px-2.5 py-1 font-bold text-[#075985]">
+                                    {{ $this->categories[$case->category] ?? $case->category }}
+                                </span>
+                                @if ($caseDept)
+                                <span class="rounded-md bg-slate-100 px-2.5 py-1 font-semibold text-[#073B65]">
+                                    {{ $caseDept }}
+                                </span>
+                                @endif
+                            </div>
+                            <span class="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 {{ $caseBadge['classes'] }}">
+                                {{ $caseBadge['label'] }}
                             </span>
-                            @if ($caseDept)
-                            <span>• Dept: <strong class="text-slate-700">{{ $caseDept }}</strong></span>
-                            @endif
-                            @if ($case->incident_date)
-                            <span>• Incident Date: <strong class="text-slate-700">{{ $case->incident_date->format('M d,
-                                    Y') }}</strong></span>
-                            @endif
                         </div>
 
-                        <h3 class="text-base font-extrabold text-[#073B65]">
+                        <h4 class="text-base font-extrabold text-[#073B65]">
                             {{ $case->subject }}
-                        </h3>
-
-                        <div
-                            class="rounded-xl border border-slate-200/80 bg-white p-4 text-sm leading-relaxed text-slate-700 whitespace-pre-line">
+                        </h4>
+                        <p class="whitespace-pre-line text-xs leading-relaxed text-slate-600 sm:text-sm">
                             {{ $case->description }}
-                        </div>
-                    </div>
-
-                    <!-- Supporting Attachments -->
-                    <div>
-                        <p class="text-xs font-extrabold uppercase tracking-wider text-[#073B65]">
-                            Supporting Attachments ({{ $case->attachments->count() }})
                         </p>
 
-                        @if ($case->attachments->isEmpty())
-                        <p class="mt-1.5 text-xs text-slate-400">No files were attached to this complaint.</p>
-                        @else
-                        <ul class="mt-2 space-y-2">
-                            @foreach ($case->attachments as $attachment)
-                            <li
-                                class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs">
-                                <div class="min-w-0">
-                                    <p class="truncate font-bold text-slate-700">{{ $attachment->original_name }}</p>
-                                    <p class="text-[11px] text-slate-400">
-                                        {{ $attachment->mime_type }} • {{ $attachment->file_size }} KB
-                                    </p>
-                                </div>
-
-                                <a href="{{ route('admin.attachments.download', $attachment) }}"
-                                    class="shrink-0 rounded-lg bg-[#019ed5] px-3 py-1.5 font-bold text-white transition hover:bg-[#073B65]">
-                                    Download
-                                </a>
-                            </li>
-                            @endforeach
-                        </ul>
+                        @if ($case->attachments->isNotEmpty())
+                        <div class="border-t border-slate-100 pt-3">
+                            <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                                Attachments ({{ $case->attachments->count() }})
+                            </p>
+                            <ul class="mt-2 space-y-1.5">
+                                @foreach ($case->attachments as $attachment)
+                                <li class="flex items-center justify-between rounded-lg border border-slate-200/80 bg-slate-50/70 px-3 py-2 text-xs">
+                                    <span class="truncate font-semibold text-slate-700">
+                                        {{ $attachment->original_name ?? basename($attachment->file_path) }}
+                                    </span>
+                                    <a href="{{ route('admin.attachments.download', $attachment) }}"
+                                        class="ml-3 shrink-0 font-bold text-[#019ed5] hover:underline">
+                                        Download
+                                    </a>
+                                </li>
+                                @endforeach
+                            </ul>
+                        </div>
                         @endif
                     </div>
 
-                    <!-- Resolution & Status Update Form -->
-                    <form wire:submit="saveResolution"
-                        class="space-y-4 rounded-2xl border border-sky-200 bg-sky-50/40 p-5">
-                        <h3 class="text-sm font-extrabold text-[#073B65]">
-                            Update Case Status &amp; Official Resolution
-                        </h3>
+                    <!-- Status & Resolution Form (complaints.update-status only) -->
+                    @can('complaints.update-status')
+                    <form wire:submit="saveResolution" class="space-y-4 rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                        <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#073B65]">
+                            Update Status &amp; Official Resolution
+                        </p>
 
                         <div>
                             <label for="editStatus" class="block text-xs font-bold text-[#073B65]">
-                                Workflow Stage
+                                Case Status <span class="text-rose-600">*</span>
                             </label>
                             <select id="editStatus" wire:model="editStatus"
-                                class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-sky-100">
+                                class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-sky-100 sm:text-sm">
                                 @foreach ($this->statuses as $value => $label)
                                 <option value="{{ $value }}">{{ $label }}</option>
                                 @endforeach
@@ -725,29 +743,33 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
 
                         <div>
                             <label for="resolutionNotes" class="block text-xs font-bold text-[#073B65]">
-                                Official Response / Resolution Notes
-                                <span class="font-normal text-slate-500">(Visible to the submitter on
-                                    /complaints/track)</span>
+                                Resolution / Update Notes
                             </label>
                             <textarea id="resolutionNotes" rows="4" wire:model="resolutionNotes"
-                                placeholder="Write clear findings, actions taken, or next steps for the complainant..."
-                                class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-sky-100"></textarea>
+                                placeholder="Enter official update or resolution details visible to the submitter..."
+                                class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-sky-100 sm:text-sm"></textarea>
                             @error('resolutionNotes')
                             <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
                             @enderror
                         </div>
 
-                        <div class="flex items-center justify-end gap-3 pt-1">
+                        <div class="flex items-center justify-end gap-2.5 pt-1">
                             <button type="button" wire:click="closeInspector"
-                                class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50">
+                                class="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-100">
                                 Cancel
                             </button>
-                            <button type="submit"
-                                class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:from-[#052e50] hover:to-[#073B65]">
-                                <span>Save Resolution</span>
+                            <button type="submit" wire:loading.attr="disabled" wire:target="saveResolution"
+                                class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:from-[#052e50] hover:to-[#073B65] disabled:opacity-60">
+                                <span wire:loading.remove wire:target="saveResolution">Save Resolution</span>
+                                <span wire:loading wire:target="saveResolution">Saving...</span>
                             </button>
                         </div>
                     </form>
+                    @else
+                    <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-500">
+                        You have read-only inspection access to this case. Status and resolution updates require the <code class="font-mono font-semibold text-slate-700">complaints.update-status</code> permission.
+                    </div>
+                    @endcan
                 </div>
             </div>
         </div>

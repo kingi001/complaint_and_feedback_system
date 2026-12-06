@@ -92,7 +92,6 @@
                         </a>
                     @endif
 
-                    @can('roles.create')
                         <button
                             type="button"
                             wire:click="createRole"
@@ -103,7 +102,6 @@
                             </svg>
                             <span>Create New Role</span>
                         </button>
-                    @endcan
                 </div>
             </div>
         </div>
@@ -192,7 +190,6 @@
 
                             <div class="flex shrink-0 items-center gap-1.5">
                                 @if (! $isSystemSuperAdmin)
-                                    @can('roles.edit')
                                         <button
                                             type="button"
                                             wire:click="editRole({{ $role->id }})"
@@ -200,9 +197,7 @@
                                         >
                                             Edit
                                         </button>
-                                    @endcan
 
-                                    @can('roles.delete')
                                         <button
                                             type="button"
                                             wire:click="deleteRole({{ $role->id }})"
@@ -211,7 +206,6 @@
                                         >
                                             Delete
                                         </button>
-                                    @endcan
                                 @else
                                     <span class="rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                                         Locked
@@ -443,7 +437,6 @@
                             Select an existing role from the left directory to adjust its permissions, or create a new role to govern access across system modules.
                         </p>
 
-                        @can('roles.create')
                             <button
                                 type="button"
                                 wire:click="createRole"
@@ -454,7 +447,6 @@
                                 </svg>
                                 <span>Create New Role</span>
                             </button>
-                        @endcan
                     </div>
                 @endif
             </div>

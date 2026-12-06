@@ -36,6 +36,7 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
 
     public function mount(): void
     {
+        $this->authorize('users.view');
         $this->role = $this->defaultRoleName();
     }
 
@@ -66,6 +67,42 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
         $this->roleFilter = 'all';
         $this->departmentFilter = 'all';
         $this->resetPage();
+    }
+
+    #[Computed]
+    public function canCreateUsers(): bool
+    {
+        return (bool) Auth::user()?->can('users.create');
+    }
+
+    #[Computed]
+    public function canEditUsers(): bool
+    {
+        return (bool) Auth::user()?->can('users.edit');
+    }
+
+    #[Computed]
+    public function canAssignRoles(): bool
+    {
+        return (bool) Auth::user()?->can('users.assign-roles');
+    }
+
+    #[Computed]
+    public function canAssignDepartment(): bool
+    {
+        return (bool) Auth::user()?->can('users.assigndepartment');
+    }
+
+    #[Computed]
+    public function canDeactivateUsers(): bool
+    {
+        return (bool) Auth::user()?->can('users.deactivate');
+    }
+
+    #[Computed]
+    public function canManageRowActions(): bool
+    {
+        return $this->canEditUsers || $this->canDeactivateUsers;
     }
 
     /**
@@ -146,11 +183,13 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
 
     public function openCreateModal(): void
     {
+        $this->authorize('users.create');
+
         $this->resetValidation();
         $this->editingUserId = null;
         $this->name = '';
         $this->email = '';
-        $this->role = $this->defaultRoleName();
+        $this->role = $this->canAssignRoles ? $this->defaultRoleName() : '';
         $this->department_id = null;
         $this->password = '';
         $this->password_confirmation = '';
@@ -160,13 +199,15 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
 
     public function openEditModal(int $userId): void
     {
+        $this->authorize('users.edit');
+
         $user = User::with('roles')->findOrFail($userId);
 
         $this->resetValidation();
         $this->editingUserId = $user->id;
         $this->name = $user->name;
         $this->email = $user->email;
-        $this->role = $user->roles->first()?->name ?? $this->defaultRoleName();
+        $this->role = $user->roles->first()?->name ?? '';
         $this->department_id = $user->department_id;
         $this->password = '';
         $this->password_confirmation = '';
@@ -183,14 +224,43 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
 
     public function saveAccount(): void
     {
+        $isEditing = $this->editingUserId !== null;
+        $this->authorize($isEditing ? 'users.edit' : 'users.create');
+
         if (config('fortify.lowercase_usernames')) {
             $this->email = Str::lower(trim($this->email));
         } else {
             $this->email = trim($this->email);
         }
 
-        $isEditing = $this->editingUserId !== null;
         $user = $isEditing ? User::with('roles')->findOrFail($this->editingUserId) : new User();
+        $currentRoleName = $user->roles->first()?->name;
+
+        $wantsStatusChange = $isEditing ? ((bool) $user->is_active !== (bool) $this->is_active) : false;
+        if ($wantsStatusChange) {
+            $this->authorize('users.deactivate');
+        }
+
+        $effectiveRole = $this->canAssignRoles ? $this->role : (string) ($currentRoleName ?? '');
+        $wantsRoleChange = $isEditing
+            ? ($this->canAssignRoles && $effectiveRole !== (string) ($currentRoleName ?? ''))
+            : ($this->canAssignRoles && $effectiveRole !== '');
+
+        if ($wantsRoleChange) {
+            $this->authorize('users.assign-roles');
+        }
+
+        $departmentId = $this->department_id !== null && $this->department_id !== '' ? (int) $this->department_id : null;
+        $this->department_id = $departmentId;
+
+        $effectiveDepartmentId = $this->canAssignDepartment ? $departmentId : $user->department_id;
+        $wantsDepartmentChange = $isEditing
+            ? ($this->canAssignDepartment && $effectiveDepartmentId !== $user->department_id)
+            : ($this->canAssignDepartment && $effectiveDepartmentId !== null);
+
+        if ($wantsDepartmentChange) {
+            $this->authorize('users.assigndepartment');
+        }
 
         // Prevent an admin from deactivating their own account while editing
         if ($isEditing && Auth::id() === $user->id && ! $this->is_active) {
@@ -200,20 +270,16 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
         }
 
         // Prevent a Super Admin from removing their own Super Admin role
-        $currentRoleName = $user->roles->first()?->name;
-        if ($isEditing && Auth::id() === $user->id && $this->isSuperAdminRole($currentRoleName) && ! $this->isSuperAdminRole($this->role)) {
+        if ($isEditing && Auth::id() === $user->id && $this->isSuperAdminRole($currentRoleName) && ! $this->isSuperAdminRole($effectiveRole)) {
             $this->addError('role', __('You cannot remove your own Super Admin role.'));
 
             return;
         }
 
         $roleRules = ['nullable', 'string', Rule::exists('roles', 'name')->where('guard_name', 'web')];
-        if ($this->roles->isNotEmpty()) {
+        if ($this->canAssignRoles && $this->roles->isNotEmpty()) {
             $roleRules = ['required', 'string', Rule::exists('roles', 'name')->where('guard_name', 'web')];
         }
-
-        $departmentId = $this->department_id !== null && $this->department_id !== '' ? (int) $this->department_id : null;
-        $this->department_id = $departmentId;
 
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -232,15 +298,21 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                 : ['required', 'string', 'confirmed', Password::defaults()],
         ]);
 
-        $department = ! empty($validated['department_id'])
-            ? Department::find($validated['department_id'])
+        $department = ! empty($effectiveDepartmentId)
+            ? Department::find($effectiveDepartmentId)
             : null;
 
         $user->name = $validated['name'];
         $user->email = $validated['email'];
-        $user->department_id = $department?->id;
-        $user->department = $department?->name;
-        $user->is_active = (bool) $validated['is_active'];
+
+        if ($this->canAssignDepartment || ! $isEditing) {
+            $user->department_id = $department?->id;
+            $user->department = $department?->name;
+        }
+
+        if ($this->canDeactivateUsers || ! $isEditing) {
+            $user->is_active = $isEditing ? (bool) $validated['is_active'] : true;
+        }
 
         if ($user->exists && $user->isDirty('email')) {
             $user->email_verified_at = null;
@@ -252,10 +324,12 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
 
         $user->save();
 
-        if (! empty($validated['role'])) {
-            $user->syncRoles([$validated['role']]);
-        } else {
-            $user->syncRoles([]);
+        if ($this->canAssignRoles) {
+            if (! empty($validated['role'])) {
+                $user->syncRoles([$validated['role']]);
+            } else {
+                $user->syncRoles([]);
+            }
         }
 
         $this->showAccountModal = false;
@@ -264,12 +338,14 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
 
         Flux::toast(
             variant: 'success',
-            text: $isEditing ? __('Staff account, role, and department updated.') : __('Staff account created with role and department.')
+            text: $isEditing ? __('Staff account updated.') : __('Staff account created.')
         );
     }
 
     public function toggleActive(int $userId): void
     {
+        $this->authorize('users.deactivate');
+
         $user = User::findOrFail($userId);
 
         if ($user->is_active && Auth::id() === $user->id) {
@@ -326,7 +402,7 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
     {
         $names = $this->roles->pluck('name');
 
-        foreach (['Case Officer', 'Officer', 'case-officer', 'officer'] as $preferred) {
+        foreach (['Case Officer', 'Officer', 'case-officer', 'officer', 'department-officer'] as $preferred) {
             if ($names->contains($preferred)) {
                 return $preferred;
             }
@@ -376,11 +452,14 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
             </a>
 
             <div class="flex shrink-0 items-center gap-2.5">
+                @can('department.view')
                 <a href="{{ route('admin.departments') }}" wire:navigate
                     class="hidden items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-sm transition-all duration-150 hover:bg-white/20 sm:inline-flex">
                     <span>Departments</span>
                 </a>
+                @endcan
 
+                @can('dashboard.view')
                 <a href="{{ route('admin.dashboard') }}" wire:navigate
                     class="hidden items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-sm transition-all duration-150 hover:bg-white/20 sm:inline-flex">
                     <svg class="h-3.5 w-3.5 text-[#F4C542]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
@@ -388,6 +467,7 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                     </svg>
                     <span>Console</span>
                 </a>
+                @endcan
 
                 <form method="POST" action="{{ route('logout') }}" class="inline">
                     @csrf
@@ -405,7 +485,6 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
             </div>
         </div>
 
-        <!-- Subtle Tricolor Accent Line -->
         <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
     </header>
 
@@ -429,19 +508,21 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2.5">
+                    @can('department.view')
                     <a href="{{ route('admin.departments') }}" wire:navigate
                         class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-xs font-bold text-[#073B65] transition-all duration-150 hover:border-[#019ed5] hover:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
                         <span>Departments</span>
                     </a>
+                    @endcan
 
+                    @can('dashboard.view')
                     <a href="{{ route('admin.dashboard') }}" wire:navigate
                         class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-xs font-bold text-[#073B65] transition-all duration-150 hover:border-[#019ed5] hover:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
-                        <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                        </svg>
                         <span>Overview</span>
                     </a>
+                    @endcan
 
+                    @can('users.create')
                     <button type="button" wire:click="openCreateModal"
                         class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-[#073B65]/20 transition-all duration-150 hover:from-[#052e50] hover:to-[#073B65] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/20">
                         <svg class="h-4 w-4 text-[#F4C542]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.4">
@@ -449,63 +530,33 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                         </svg>
                         <span>New Staff Account</span>
                     </button>
+                    @endcan
                 </div>
             </div>
         </div>
 
         <!-- Summary Metrics Row -->
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <!-- Total Accounts -->
-            <div class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/40 transition-all duration-200 hover:border-slate-300/80">
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Accounts</p>
-                        <p class="mt-1.5 text-2xl font-extrabold tracking-tight text-[#073B65] sm:text-3xl">{{ $this->totalCount }}</p>
-                    </div>
-                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-[#073B65] ring-1 ring-sky-100">
-                        <svg class="h-5 w-5 text-[#019ed5]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                        </svg>
-                    </div>
-                </div>
+            <div class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/40">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Accounts</p>
+                <p class="mt-1.5 text-2xl font-extrabold tracking-tight text-[#073B65] sm:text-3xl">{{ $this->totalCount }}</p>
             </div>
 
-            <!-- Active Accounts -->
-            <div class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/40 transition-all duration-200 hover:border-slate-300/80">
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Active Accounts</p>
-                        <p class="mt-1.5 text-2xl font-extrabold tracking-tight text-emerald-700 sm:text-3xl">{{ $this->activeCount }}</p>
-                    </div>
-                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/70">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                    </div>
-                </div>
+            <div class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/40">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Active Accounts</p>
+                <p class="mt-1.5 text-2xl font-extrabold tracking-tight text-emerald-700 sm:text-3xl">{{ $this->activeCount }}</p>
             </div>
 
-            <!-- Inactive Accounts -->
-            <div class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/40 transition-all duration-200 hover:border-slate-300/80">
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Inactive Accounts</p>
-                        <p class="mt-1.5 text-2xl font-extrabold tracking-tight text-amber-700 sm:text-3xl">{{ $this->inactiveCount }}</p>
-                    </div>
-                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 ring-1 ring-amber-200/70">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                        </svg>
-                    </div>
-                </div>
+            <div class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/40">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Inactive Accounts</p>
+                <p class="mt-1.5 text-2xl font-extrabold tracking-tight text-amber-700 sm:text-3xl">{{ $this->inactiveCount }}</p>
             </div>
         </div>
 
         <!-- Filter & Accounts Table Card -->
-        <div class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50 transition-all duration-300 hover:border-slate-300/80">
+        <div class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50">
             <!-- Toolbar -->
             <div class="flex flex-col gap-3.5 border-b border-slate-100 bg-slate-50/70 p-4 lg:flex-row lg:items-center lg:justify-between lg:px-6">
-                <!-- Search Input -->
                 <div class="relative w-full lg:max-w-xs">
                     <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -517,7 +568,6 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                         class="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-xs font-medium text-slate-800 placeholder-slate-400 shadow-2xs transition-all duration-150 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15" />
                 </div>
 
-                <!-- Role, Department & Status Filters -->
                 <div class="flex flex-wrap items-center gap-2">
                     <select wire:model.live="roleFilter" aria-label="Filter by role"
                         class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#073B65] shadow-2xs transition focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
@@ -565,7 +615,9 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                             <th class="px-4 py-3.5">Department</th>
                             <th class="px-4 py-3.5">Status</th>
                             <th class="px-4 py-3.5">2FA</th>
+                            @if ($this->canManageRowActions)
                             <th class="px-5 py-3.5 text-right sm:px-6">Actions</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 bg-white">
@@ -574,6 +626,9 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                                 $primaryRole = $account->roles->first()?->name;
                                 $userType = $this->userTypeLabel($primaryRole);
                                 $deptName = $account->departmentRelation?->name ?? $account->department;
+                                $hasTwoFactor = method_exists($account, 'hasEnabledTwoFactorAuthentication')
+                                    ? $account->hasEnabledTwoFactorAuthentication()
+                                    : ! empty($account->two_factor_secret);
                             @endphp
                             <tr wire:key="user-row-{{ $account->id }}" class="transition-colors duration-150 hover:bg-sky-50/50">
                                 <td class="px-5 py-3.5 sm:px-6">
@@ -629,44 +684,41 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                                     @endif
                                 </td>
                                 <td class="px-4 py-3.5">
-                                    @if ($account->hasEnabledTwoFactorAuthentication())
-                                        <span class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-[#075985] ring-1 ring-sky-200/70">
-                                            <svg class="h-3 w-3 text-[#019ed5]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                                            </svg>
+                                    @if ($hasTwoFactor)
+                                        <span class="inline-flex items-center rounded-full bg-emerald-50/80 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200/70">
                                             Enabled
                                         </span>
                                     @else
-                                        <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-400">
+                                        <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-500">
                                             Off
                                         </span>
                                     @endif
                                 </td>
+                                @if ($this->canManageRowActions)
                                 <td class="px-5 py-3.5 text-right sm:px-6">
                                     <div class="inline-flex items-center justify-end gap-2">
+                                        @can('users.edit')
                                         <button type="button" wire:click="openEditModal({{ $account->id }})"
-                                            class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#073B65] shadow-2xs transition-all duration-150 hover:border-[#019ed5] hover:bg-sky-50">
+                                            class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-sky-50">
                                             Edit
                                         </button>
+                                        @endcan
 
-                                        @unless (auth()->id() === $account->id && $account->is_active)
-                                            <button type="button" wire:click="toggleActive({{ $account->id }})"
-                                                class="cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-bold shadow-2xs transition-all duration-150 {{ $account->is_active ? 'border-amber-200 bg-amber-50/80 text-amber-800 hover:bg-amber-100' : 'border-emerald-200 bg-emerald-50/80 text-emerald-800 hover:bg-emerald-100' }}">
-                                                {{ $account->is_active ? 'Deactivate' : 'Activate' }}
-                                            </button>
-                                        @endunless
+                                        @can('users.deactivate')
+                                        <button type="button" wire:click="toggleActive({{ $account->id }})"
+                                            @if (auth()->id() === $account->id && $account->is_active) disabled @endif
+                                            class="cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-40 {{ $account->is_active ? 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100' }}">
+                                            {{ $account->is_active ? 'Deactivate' : 'Activate' }}
+                                        </button>
+                                        @endcan
                                     </div>
                                 </td>
+                                @endif
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-6 py-12 text-center">
-                                    <div class="mx-auto max-w-xs">
-                                        <p class="text-xs font-bold text-[#073B65]">No matching user accounts</p>
-                                        <p class="mt-1 text-[11px] text-slate-400">
-                                            Try adjusting your search query, role filter, department filter, or status filter.
-                                        </p>
-                                    </div>
+                                <td colspan="{{ $this->canManageRowActions ? 6 : 5 }}" class="px-6 py-10 text-center text-xs text-slate-500">
+                                    No staff accounts found matching your filters.
                                 </td>
                             </tr>
                         @endforelse
@@ -675,101 +727,98 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
             </div>
 
             @if ($this->users->hasPages())
-                <div class="border-t border-slate-100 bg-slate-50/60 px-5 py-3.5 sm:px-6">
+                <div class="border-t border-slate-100 bg-slate-50/60 px-5 py-3 sm:px-6">
                     {{ $this->users->links() }}
                 </div>
             @endif
         </div>
     </main>
 
-    <!-- Create / Edit Staff Account Modal -->
+    <!-- Create / Edit Account Modal -->
+    @canany(['users.create', 'users.edit'])
     <flux:modal wire:model="showAccountModal" class="max-w-lg">
-        <form wire:submit="saveAccount" class="space-y-5">
+        <form wire:submit="saveAccount" class="space-y-4">
             <div>
-                <span class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#075985]">
-                    <span class="h-1.5 w-1.5 rounded-full bg-[#019ed5]"></span>
-                    BMA Staff Directory &bull; RBAC &amp; Departments
-                </span>
-                <flux:heading size="lg" class="mt-2 font-extrabold text-[#073B65]">
-                    {{ $editingUserId ? __('Edit Staff Account') : __('Create Staff Account') }}
+                <flux:heading size="lg" class="font-extrabold text-[#073B65]">
+                    {{ $editingUserId ? __('Edit Staff Account') : __('New Staff Account') }}
                 </flux:heading>
                 <flux:subheading class="text-xs text-slate-500">
-                    {{ $editingUserId ? __('Update account details, role assignment, department, or password.') : __('Provision credentials and assign a Spatie role and department.') }}
+                    {{ __('Configure staff credentials, role assignment, and department access.') }}
                 </flux:subheading>
             </div>
 
-            <flux:input wire:model="name" :label="__('Full Name')" type="text" required placeholder="e.g. Amina Hassan" />
+            <flux:input wire:model="name" :label="__('Full Name')" type="text" required placeholder="e.g. Jane Mwangi" />
+            <flux:input wire:model="email" :label="__('Email Address')" type="email" required placeholder="e.g. j.mwangi@bma.ac.ke" />
 
-            <flux:input wire:model="email" :label="__('Institutional Email')" type="email" required placeholder="staff@bma.ac.ke" />
-
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                    <flux:select wire:model="role" :label="__('Assign Role')" :required="$this->roles->isNotEmpty()">
-                        @if ($this->roles->isEmpty())
-                            <option value="">{{ __('No roles configured yet') }}</option>
-                        @else
-                            @foreach ($this->roles as $roleItem)
-                                <option value="{{ $roleItem->name }}">{{ Str::headline($roleItem->name) }}</option>
-                            @endforeach
-                        @endif
-                    </flux:select>
-                    <p class="mt-1 text-[11px] font-medium text-slate-500">
-                        {{ __('User Type:') }} <span class="font-bold text-[#073B65]">{{ $this->userTypeLabel($role) }}</span>
-                    </p>
-                    @error('role')
-                        <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <flux:select wire:model="department_id" :label="__('Department')">
-                        <option value="">{{ __('Unassigned / Global') }}</option>
-                        @foreach ($this->departments as $deptItem)
-                            <option value="{{ $deptItem->id }}">{{ $deptItem->name }}</option>
+            @can('users.assign-roles')
+            <div>
+                <label class="block text-xs font-bold text-[#073B65]">{{ __('Assigned Role') }}</label>
+                <select wire:model="role"
+                    class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                    @if ($this->roles->isEmpty())
+                        <option value="">{{ __('No roles available') }}</option>
+                    @else
+                        @foreach ($this->roles as $roleOption)
+                            <option value="{{ $roleOption->name }}">{{ Str::headline($roleOption->name) }}</option>
                         @endforeach
-                    </flux:select>
-                    <p class="mt-1 text-[11px] font-medium text-slate-500">
-                        {{ __('Scoped officers only see their department.') }}
-                    </p>
-                    @error('department_id')
-                        <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
-                    @enderror
-                </div>
+                    @endif
+                </select>
+                @error('role')
+                    <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
+                @enderror
+            </div>
+            @endcan
+
+            @can('users.assigndepartment')
+            <div>
+                <label class="block text-xs font-bold text-[#073B65]">{{ __('Department') }}</label>
+                <select wire:model="department_id"
+                    class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                    <option value="">{{ __('Unassigned / Academy-wide') }}</option>
+                    @foreach ($this->departments as $deptOption)
+                        <option value="{{ $deptOption->id }}">{{ $deptOption->name }}</option>
+                    @endforeach
+                </select>
+                @error('department_id')
+                    <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
+                @enderror
+            </div>
+            @endcan
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <flux:input wire:model="password" :label="$editingUserId ? __('New Password (optional)') : __('Password')" type="password" :required="! $editingUserId" />
+                <flux:input wire:model="password_confirmation" :label="__('Confirm Password')" type="password" :required="! $editingUserId" />
             </div>
 
-            <div class="space-y-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-[#073B65]">
-                        {{ $editingUserId ? __('New Password (optional)') : __('Initial Password') }}
-                    </span>
-                    <button type="button" wire:click="generatePassword"
-                        class="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-[#075985] ring-1 ring-sky-200/70 transition hover:bg-[#073B65] hover:text-white">
-                        {{ __('Generate strong password') }}
-                    </button>
-                </div>
-
-                <flux:input wire:model="password" :label="__('Password')" type="password" :required="! $editingUserId" viewable />
-
-                <flux:input wire:model="password_confirmation" :label="__('Confirm Password')" type="password" :required="! $editingUserId" viewable />
+            <div class="flex justify-end">
+                <button type="button" wire:click="generatePassword"
+                    class="cursor-pointer text-xs font-bold text-[#019ed5] hover:underline">
+                    {{ __('Generate Strong Password') }}
+                </button>
             </div>
 
-            <div class="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 shadow-2xs">
+            @can('users.deactivate')
+            <div class="flex items-center justify-between rounded-xl border border-slate-200/80 px-4 py-3">
                 <div>
-                    <p class="text-xs font-bold text-[#073B65]">{{ __('Account Active Status') }}</p>
-                    <p class="mt-0.5 text-[11px] text-slate-500">{{ __('Inactive accounts are blocked from signing in.') }}</p>
+                    <p class="text-xs font-bold text-[#073B65]">{{ __('Active Account') }}</p>
+                    <p class="text-[11px] text-slate-500">{{ __('Inactive accounts cannot sign in to the portal.') }}</p>
                 </div>
                 <flux:switch wire:model="is_active" />
             </div>
+            @error('is_active')
+                <p class="text-xs font-semibold text-rose-600">{{ $message }}</p>
+            @enderror
+            @endcan
 
             <div class="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
                 <flux:button type="button" variant="ghost" wire:click="$set('showAccountModal', false)">
                     {{ __('Cancel') }}
                 </flux:button>
-
-                <flux:button type="submit" variant="primary" class="!rounded-xl !bg-gradient-to-r !from-[#073B65] !to-[#0a4d82] !font-bold hover:!from-[#052e50] hover:!to-[#073B65]">
+                <flux:button type="submit" variant="primary" class="!rounded-xl !bg-[#073B65] hover:!bg-[#052e50]">
                     {{ $editingUserId ? __('Save Changes') : __('Create Account') }}
                 </flux:button>
             </div>
         </form>
     </flux:modal>
+    @endcanany
 </div>

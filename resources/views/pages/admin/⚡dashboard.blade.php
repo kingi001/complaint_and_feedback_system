@@ -263,7 +263,6 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                         d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                 </svg>
             </a>
-            @can('reports.view')
             <a href="{{ route('admin.reports') }}"
                 class="group inline-flex items-center gap-2 rounded-xl border border-[#019ed5]/40 bg-gradient-to-b from-sky-50 to-sky-100/70 px-3.5 py-2 text-xs font-bold text-[#073B65] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#019ed5] hover:bg-gradient-to-r hover:from-[#073B65] hover:to-[#019ed5] hover:text-white hover:shadow-md hover:shadow-[#019ed5]/20 focus:outline-none focus:ring-4 focus:ring-[#019ed5]/20 active:translate-y-0">
                 <span
@@ -281,8 +280,6 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
             </a>
-            @endcan
-
             <!-- Settings Dropdown -->
             <div class="relative" x-data="{ open: false }" @click.outside="open = false"
                 @keydown.escape.window="open = false">
@@ -329,7 +326,7 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                     </a>
 
                     <div class="my-1 border-t border-slate-100"></div>
-                    @can('users.manage')
+                    
                     <a href="/admin/users" wire:navigate
                         class="group flex items-center justify-between px-5 py-2 text-xs font-bold text-slate-700 transition-all duration-150 hover:bg-sky-50 hover:text-[#073B65] focus:bg-sky-50 focus:text-[#073B65] focus:outline-none">
                         <span class="flex items-center gap-2.5">
@@ -348,7 +345,7 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                         </svg>
                     </a>
-                    @endcan
+                    
                     <div class="my-1 border-t border-slate-100"></div>
                     <a href="/admin/departments" wire:navigate
                         class="group flex items-center justify-between gap-2.5 px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-sky-50 hover:text-[#073B65]">
@@ -363,7 +360,6 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
 
                     </a>
                     <div class="my-1 border-t border-slate-100"></div>
-                    @can('roles.view')
                     <a href="/admin/roles" wire:navigate
                         class="group flex items-center justify-between px-3.5 py-2 text-xs font-bold transition-all duration-150 focus:bg-sky-50 focus:text-[#073B65] focus:outline-none {{ request()->is('admin/roles*') ? 'bg-sky-50/90 text-[#073B65]' : 'text-slate-700 hover:bg-sky-50 hover:text-[#073B65]' }}">
                         <span class="flex items-center gap-2.5">
@@ -382,7 +378,6 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                         </svg>
                     </a>
-                    @endcan
                 </div>
             </div>
 

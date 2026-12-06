@@ -1,15 +1,14 @@
 
 <?php
 
-use Livewire\Component;
-use Livewire\Attributes\Computed;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
-
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
+use Spatie\Permission\Models\{Permission, Role};
+
+use Livewire\Component;
+use Livewire\Attributes\Computed;
 
 new class extends Component
 {

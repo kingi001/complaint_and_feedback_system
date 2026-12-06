@@ -117,39 +117,37 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
 
 <div class="min-h-screen bg-slate-50/80 pb-16">
 
+    <!-- Sticky BMA Brand Header -->
     <header
-        class="sticky top-0 z-50 relative w-full overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#073B65] via-[#075985] to-[#019ed5] shadow-md">
+        class="sticky top-0 z-50 w-full overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#073B65] via-[#075985] to-[#019ed5] shadow-md">
         <!-- Decorative background -->
         <div class="pointer-events-none absolute inset-0 opacity-10">
             <div class="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[30px] border-white"></div>
             <div class="absolute -right-5 -bottom-32 h-72 w-72 rounded-full border-[20px] border-white"></div>
         </div>
 
-        <div class="relative mx-auto flex max-w-6xl items-center justify-between px-4 py-1 sm:px-8 lg:px-10">
+        <div class="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2 sm:px-8 lg:px-10">
 
             <!-- Logo and branding -->
             <div class="flex min-w-0 items-center gap-4">
-
-                <!-- Logo container -->
-                <!-- Logo container -->
-                <!-- Logo container -->
                 <div
                     class="group relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-gradient-to-br from-white via-white to-sky-50 p-1.5 shadow-md shadow-[#04233d]/30 ring-2 ring-white/15 transition-all duration-300 hover:scale-105 hover:ring-white/25 sm:h-16 sm:w-16">
                     <img src="{{ asset('images/BMA_Logo.png') }}" alt="Bandari Maritime Academy Logo"
                         class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" />
                 </div>
 
-                <!-- Academy information -->
                 <div class="min-w-0">
-                    <h1 class="text-sm font-extrabold leading-tight tracking-wide text-white sm:text-xl md:text-2xl">
+                    <h1
+                        class="truncate text-sm font-extrabold leading-tight tracking-wide text-white sm:text-xl md:text-2xl">
                         BANDARI MARITIME ACADEMY
                     </h1>
 
                     <div class="mt-1 flex items-center gap-2">
-                        <div class="h-[2px] w-8 rounded-full bg-[#F4C542]"></div>
+                        <div class="h-[2px] w-8 shrink-0 rounded-full bg-[#F4C542]"></div>
 
-                        <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/80 sm:text-xs">
-                           Complaint and Feedback Management Portal
+                        <p
+                            class="truncate text-[10px] font-semibold uppercase tracking-[0.18em] text-white/80 sm:text-xs">
+                            Complaint and Feedback Management Portal
                         </p>
                     </div>
 
@@ -159,11 +157,8 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                 </div>
             </div>
 
-            <!-- Right side message -->
             <!-- Right side: Promise & Admin Login -->
-            <div class="hidden md:flex items-center gap-3">
-
-                <!-- Your voice matters card -->
+            <div class="hidden items-center gap-3 md:flex">
                 <div
                     class="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 backdrop-blur-sm transition hover:bg-white/15">
                     <div
@@ -185,7 +180,6 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                     </div>
                 </div>
 
-                <!-- Admin Login CTA -->
                 <a href="/admin"
                     class="group inline-flex items-center gap-2 rounded-xl border border-[#F4C542]/40 bg-[#04233d]/60 px-4 py-2.5 text-xs font-bold text-white shadow-sm backdrop-blur-sm transition-all duration-200 hover:border-[#F4C542] hover:bg-[#F4C542] hover:text-[#073B65] focus:outline-none focus:ring-2 focus:ring-[#F4C542]/60">
                     <svg xmlns="http://www.w3.org/2000/svg"
@@ -194,14 +188,14 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
                     </svg>
-                    <span></span>
+                    <span>Admin Login</span>
                 </a>
-
             </div>
         </div>
+
+        <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
     </header>
 
-    <!-- Top Banner -->
     <!-- Top Banner -->
     <section class="w-full border-b border-slate-200/80 bg-white/95 px-4 py-4 shadow-2xs backdrop-blur-xs sm:px-8">
         <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
@@ -215,9 +209,9 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                 </a>
 
                 <div>
-                    <h1 class="text-lg font-extrabold tracking-tight text-[#073B65] sm:text-xl">
+                    <h2 class="text-lg font-extrabold tracking-tight text-[#073B65] sm:text-xl">
                         Track Your Complaint
-                    </h1>
+                    </h2>
                     <p class="mt-0.5 text-xs text-slate-500">
                         Look up status using your reference code (e.g.
                         <span
@@ -243,11 +237,9 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
         <!-- SEARCH CARD -->
         <div
             class="group overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50 transition-all duration-300 hover:border-slate-300/80">
-            <!-- Tricolor / Gold-Accented Top Bar -->
             <div class="h-1.5 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
 
             <form wire:submit="search" class="p-5 sm:p-8">
-                <!-- Header Row -->
                 <div class="flex items-start gap-3.5 border-b border-slate-100 pb-5">
                     <div
                         class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#073B65] to-[#0a4d82] text-[#F4C542] shadow-md shadow-[#073B65]/20">
@@ -257,9 +249,9 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                         </svg>
                     </div>
                     <div>
-                        <h2 class="text-base font-extrabold tracking-tight text-[#073B65] sm:text-lg">
+                        <h3 class="text-base font-extrabold tracking-tight text-[#073B65] sm:text-lg">
                             Track Your Complaint Status
-                        </h2>
+                        </h3>
                         <p class="mt-0.5 text-xs leading-relaxed text-slate-500 sm:text-sm">
                             Enter your unique reference code below to view real-time review progress and official
                             responses.
@@ -267,7 +259,6 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                     </div>
                 </div>
 
-                <!-- Search Input & Action Row -->
                 <div class="mt-6">
                     <div class="flex items-center justify-between">
                         <label for="reference" class="block text-xs font-bold uppercase tracking-wider text-[#073B65]">
@@ -280,7 +271,6 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
 
                     <div class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
                         <div class="relative flex-1">
-                            <!-- Ticket / Hash Icon -->
                             <div
                                 class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
@@ -292,7 +282,7 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
 
                             <input id="reference" type="text" wire:model.live.debounce.250ms="reference"
                                 placeholder="e.g. BMA-CMP-2026-0001" autocomplete="off"
-                                class="block w-full rounded-xl border @error('reference') border-rose-400 bg-rose-50/40 @else border-slate-200 bg-slate-50/50 hover:border-slate-300 @enderror py-3 pl-10 pr-4 font-mono text-sm font-extrabold uppercase tracking-wider text-[#073B65] placeholder:font-sans placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 shadow-2xs transition-all duration-150 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15" />
+                                class="block w-full rounded-xl border @error('reference') border-rose-400 bg-rose-50/40 @else border-slate-200 bg-slate-50/50 hover:border-slate-300 @enderror py-3 pl-10 pr-4 font-mono text-sm font-extrabold uppercase tracking-wider text-[#073B65] shadow-2xs transition-all duration-150 placeholder:font-sans placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15" />
                         </div>
 
                         <div class="flex items-center gap-2.5">
@@ -341,15 +331,14 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                 </div>
             </form>
         </div>
+
         <!-- SEARCH RESULT / NOT FOUND -->
         @if ($searched)
         @if (! $complaint)
         <div
             class="overflow-hidden rounded-3xl border border-amber-200/80 bg-white shadow-lg shadow-slate-200/50 transition-all duration-300">
-            <!-- Warm Amber Accent Top Bar -->
             <div class="h-1.5 w-full bg-gradient-to-r from-[#F4C542] via-amber-400 to-amber-500"></div>
             <div class="p-6 text-center sm:p-10">
-                <!-- Elevated Warning / Search-Miss Badge -->
                 <div
                     class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-50 to-amber-100/80 text-amber-600 shadow-sm ring-4 ring-amber-50">
                     <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
@@ -357,7 +346,7 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                             d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 4h.01" />
                     </svg>
                 </div>
-                <!-- Status Pill -->
+
                 <div class="mt-4">
                     <span
                         class="inline-flex items-center gap-1.5 rounded-full border border-amber-200/80 bg-amber-50/90 px-3 py-1 text-xs font-bold text-amber-800">
@@ -366,11 +355,10 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                     </span>
                 </div>
 
-                <h2 class="mt-3 text-xl font-extrabold tracking-tight text-[#073B65] sm:text-2xl">
+                <h3 class="mt-3 text-xl font-extrabold tracking-tight text-[#073B65] sm:text-2xl">
                     No Complaint Found
-                </h2>
+                </h3>
 
-                <!-- Searched Query Pill -->
                 <div class="mt-2.5 flex justify-center">
                     <span
                         class="inline-block max-w-full truncate rounded-xl border border-amber-200/80 bg-amber-50/60 px-3.5 py-1.5 font-mono text-xs font-extrabold uppercase tracking-wider text-amber-900 sm:text-sm">
@@ -385,7 +373,6 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                         class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono font-bold text-[#073B65]">BMA-CMP-2026-0001</span>).
                 </p>
 
-                <!-- Helpful Next Steps -->
                 <div class="mt-6 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
                     <button type="button" wire:click="clearSearch"
                         class="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-[#073B65]/20 transition-all duration-150 hover:from-[#052e50] hover:to-[#073B65] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/20 sm:w-auto sm:text-sm">
@@ -416,7 +403,6 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
         @endphp
         <div
             class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50 transition-all duration-300">
-            <!-- Brand Tricolor Top Accent Bar -->
             <div class="h-1.5 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
 
             <div class="p-5 sm:p-8">
@@ -437,8 +423,8 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                             <button type="button"
                                 @click="navigator.clipboard.writeText('{{ $complaint->reference_number }}'); copied = true; setTimeout(() => copied = false, 2500)"
                                 :class="copied
-                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                            : 'border-slate-200 bg-white text-slate-600 hover:border-[#073B65] hover:bg-[#073B65] hover:text-white'"
+                                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                    : 'border-slate-200 bg-white text-slate-600 hover:border-[#073B65] hover:bg-[#073B65] hover:text-white'"
                                 class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold shadow-2xs transition-all duration-150 focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
                                 <svg x-show="!copied" class="h-3.5 w-3.5" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24" stroke-width="2">
@@ -541,8 +527,9 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                         </div>
                         <div>
                             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Category</p>
-                            <p class="mt-0.5 font-extrabold text-[#073B65]">{{
-                                $this->getCategoryLabel($complaint->category) }}</p>
+                            <p class="mt-0.5 font-extrabold text-[#073B65]">
+                                {{ $this->getCategoryLabel($complaint->category) }}
+                            </p>
                         </div>
                     </div>
 
@@ -557,8 +544,9 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                         <div>
                             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Department / Office
                             </p>
-                            <p class="mt-0.5 font-bold text-slate-700">{{ $complaint->department ?: 'General /
-                                Unassigned' }}</p>
+                            <p class="mt-0.5 font-bold text-slate-700">
+                                {{ $complaint->department ?: 'General / Unassigned' }}
+                            </p>
                         </div>
                     </div>
 
@@ -591,9 +579,9 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                     <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                         Subject &amp; Description
                     </p>
-                    <h2 class="mt-1 text-base font-extrabold tracking-tight text-[#073B65] sm:text-lg">
+                    <h3 class="mt-1 text-base font-extrabold tracking-tight text-[#073B65] sm:text-lg">
                         {{ $complaint->subject }}
-                    </h2>
+                    </h3>
                     <p class="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-slate-600">
                         {{ $complaint->description }}
                     </p>
@@ -614,15 +602,16 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                                         d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                                 </svg>
                             </div>
-                            <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">
-                                Official Response / Resolution Notes
-                            </p>
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 sm:text-sm">
+                                Official Response &amp; Resolution Notes
+                            </h4>
                         </div>
 
                         @if ($complaint->resolved_at)
                         <span
-                            class="rounded-full border border-emerald-200 bg-white px-2.5 py-0.5 text-xs font-bold text-emerald-700">
-                            Updated {{ $complaint->resolved_at->format('M d, Y') }}
+                            class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3 py-1 text-[11px] font-bold text-emerald-800 shadow-2xs">
+                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                            Resolved {{ $complaint->resolved_at->format('M d, Y') }}
                         </span>
                         @endif
                     </div>
@@ -631,6 +620,10 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                     <p class="mt-3.5 whitespace-pre-line text-sm leading-relaxed text-slate-700">
                         {{ $complaint->resolution_notes }}
                     </p>
+                    @else
+                    <p class="mt-3.5 text-xs italic text-slate-500 sm:text-sm">
+                        This complaint has been marked as resolved by the handling office.
+                    </p>
                     @endif
                 </div>
                 @endif
@@ -638,5 +631,6 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
         </div>
         @endif
         @endif
+
     </div>
 </div>

@@ -26,7 +26,7 @@ new #[Title('Departments Management — Bandari Maritime Academy')] class extend
 
     public function mount(): void
     {
-        $this->authorize('users.manage');
+        $this->authorize('department.view');
     }
 
     public function updatedSearch(): void
@@ -74,7 +74,7 @@ new #[Title('Departments Management — Bandari Maritime Academy')] class extend
 
     public function openCreateModal(): void
     {
-        $this->authorize('users.manage');
+        $this->authorize('department.create');
         $this->resetValidation();
         $this->editingDepartmentId = null;
         $this->name = '';
@@ -86,7 +86,7 @@ new #[Title('Departments Management — Bandari Maritime Academy')] class extend
 
     public function openEditModal(int $departmentId): void
     {
-        $this->authorize('users.manage');
+        $this->authorize('department.edit');
         $department = Department::findOrFail($departmentId);
 
         $this->resetValidation();
@@ -100,7 +100,7 @@ new #[Title('Departments Management — Bandari Maritime Academy')] class extend
 
     public function saveDepartment(): void
     {
-        $this->authorize('users.manage');
+        $this->authorize($this->editingDepartmentId ? 'department.edit' : 'department.create');
 
         $name = trim($this->name);
         $code = strtoupper(trim($this->code));
@@ -135,7 +135,7 @@ new #[Title('Departments Management — Bandari Maritime Academy')] class extend
 
     public function toggleActive(int $departmentId): void
     {
-        $this->authorize('users.manage');
+        $this->authorize('department.deactivate');
         $department = Department::findOrFail($departmentId);
         $department->is_active = ! $department->is_active;
         $department->save();
@@ -150,7 +150,7 @@ new #[Title('Departments Management — Bandari Maritime Academy')] class extend
 
     public function deleteDepartment(int $departmentId): void
     {
-        $this->authorize('users.manage');
+        $this->authorize('department.delete');
         $department = Department::withCount(['users', 'complaints'])->findOrFail($departmentId);
 
         if ($department->complaints_count > 0 || $department->users_count > 0) {
@@ -193,10 +193,12 @@ new #[Title('Departments Management — Bandari Maritime Academy')] class extend
             </a>
 
             <div class="flex shrink-0 items-center gap-2.5">
-                <a href="{{ route('admin.users') }}" wire:navigate
-                    class="hidden items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-white/20 sm:inline-flex">
-                    <span>Staff Accounts</span>
-                </a>
+                @can('users.view')
+                    <a href="{{ route('admin.users') }}" wire:navigate
+                        class="hidden items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-white/20 sm:inline-flex">
+                        <span>Staff Accounts</span>
+                    </a>
+                @endcan
                 <form method="POST" action="{{ route('logout') }}" class="inline">
                     @csrf
                     <button type="submit"
@@ -225,13 +227,15 @@ new #[Title('Departments Management — Bandari Maritime Academy')] class extend
                 </p>
             </div>
 
-            <button type="button" wire:click="openCreateModal"
-                class="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:from-[#052e50] hover:to-[#073B65] sm:mt-0">
-                <svg class="h-4 w-4 text-[#F4C542]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.4">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                </svg>
-                <span>Add Department</span>
-            </button>
+            @can('department.create')
+                <button type="button" wire:click="openCreateModal"
+                    class="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:from-[#052e50] hover:to-[#073B65] sm:mt-0">
+                    <svg class="h-4 w-4 text-[#F4C542]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.4">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span>Add Department</span>
+                </button>
+            @endcan
         </div>
 
         <!-- Summary Cards -->
@@ -263,6 +267,14 @@ new #[Title('Departments Management — Bandari Maritime Academy')] class extend
                 </div>
             </div>
 
+            @php
+                $canManageDepartments = auth()->user()?->canAny([
+                    'department.edit',
+                    'department.deactivate',
+                    'department.delete',
+                ]);
+            @endphp
+
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-100 text-left text-xs">
                     <thead class="bg-slate-50/60 text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -272,7 +284,9 @@ new #[Title('Departments Management — Bandari Maritime Academy')] class extend
                             <th class="px-4 py-3.5">Assigned Staff</th>
                             <th class="px-4 py-3.5">Complaints</th>
                             <th class="px-4 py-3.5">Status</th>
-                            <th class="px-5 py-3.5 text-right sm:px-6">Actions</th>
+                            @if ($canManageDepartments)
+                                <th class="px-5 py-3.5 text-right sm:px-6">Actions</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 bg-white">
@@ -302,30 +316,43 @@ new #[Title('Departments Management — Bandari Maritime Academy')] class extend
                                         </span>
                                     @endif
                                 </td>
-                                <td class="px-5 py-3.5 text-right sm:px-6">
-                                    <div class="inline-flex items-center justify-end gap-2">
-                                        <button type="button" wire:click="openEditModal({{ $dept->id }})"
-                                            class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-sky-50">
-                                            Edit
-                                        </button>
-                                        <button type="button" wire:click="toggleActive({{ $dept->id }})"
-                                            class="cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-bold transition {{ $dept->is_active ? 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100' }}">
-                                            {{ $dept->is_active ? 'Deactivate' : 'Activate' }}
-                                        </button>
-                                        @if ($dept->users_count === 0 && $dept->complaints_count === 0)
-                                            <button type="button" wire:click="deleteDepartment({{ $dept->id }})"
-                                                wire:confirm="Delete this department?"
-                                                class="cursor-pointer rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100">
-                                                Delete
-                                            </button>
-                                        @endif
-                                    </div>
-                                </td>
+                                @if ($canManageDepartments)
+                                    <td class="px-5 py-3.5 text-right sm:px-6">
+                                        <div class="inline-flex items-center justify-end gap-2">
+                                            @can('department.edit')
+                                                <button type="button" wire:click="openEditModal({{ $dept->id }})"
+                                                    class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-sky-50">
+                                                    Edit
+                                                </button>
+                                            @endcan
+
+                                            @can('department.deactivate')
+                                                <button type="button" wire:click="toggleActive({{ $dept->id }})"
+                                                    class="cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-bold transition {{ $dept->is_active ? 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100' }}">
+                                                    {{ $dept->is_active ? 'Deactivate' : 'Activate' }}
+                                                </button>
+                                            @endcan
+
+                                            @can('department.delete')
+                                                @if ($dept->users_count === 0 && $dept->complaints_count === 0)
+                                                    <button type="button" wire:click="deleteDepartment({{ $dept->id }})"
+                                                        wire:confirm="Delete this department?"
+                                                        class="cursor-pointer rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100">
+                                                        Delete
+                                                    </button>
+                                                @endif
+                                            @endcan
+                                        </div>
+                                    </td>
+                                @endif
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-6 py-10 text-center text-xs text-slate-500">
-                                    No departments found. Click <strong>Add Department</strong> to create one.
+                                <td colspan="{{ $canManageDepartments ? 6 : 5 }}" class="px-6 py-10 text-center text-xs text-slate-500">
+                                    No departments found.
+                                    @can('department.create')
+                                        Click <strong>Add Department</strong> to create one.
+                                    @endcan
                                 </td>
                             </tr>
                         @endforelse
@@ -342,37 +369,39 @@ new #[Title('Departments Management — Bandari Maritime Academy')] class extend
     </main>
 
     <!-- Create / Edit Department Modal -->
-    <flux:modal wire:model="showDepartmentModal" class="max-w-lg">
-        <form wire:submit="saveDepartment" class="space-y-4">
-            <div>
-                <flux:heading size="lg" class="font-extrabold text-[#073B65]">
-                    {{ $editingDepartmentId ? __('Edit Department') : __('Add Department') }}
-                </flux:heading>
-                <flux:subheading class="text-xs text-slate-500">
-                    {{ __('Departments appear in complaint routing and staff assignment.') }}
-                </flux:subheading>
-            </div>
-
-            <flux:input wire:model="name" :label="__('Department Name')" type="text" required placeholder="e.g. ICT & Digital Services" />
-            <flux:input wire:model="code" :label="__('Department Code (optional)')" type="text" placeholder="e.g. ICT" />
-            <flux:textarea wire:model="description" :label="__('Description (optional)')" rows="2" placeholder="Short summary of department responsibilities" />
-
-            <div class="flex items-center justify-between rounded-xl border border-slate-200/80 px-4 py-3">
+    @canany(['department.create', 'department.edit'])
+        <flux:modal wire:model="showDepartmentModal" class="max-w-lg">
+            <form wire:submit="saveDepartment" class="space-y-4">
                 <div>
-                    <p class="text-xs font-bold text-[#073B65]">{{ __('Active Status') }}</p>
-                    <p class="text-[11px] text-slate-500">{{ __('Only active departments are offered on new submissions.') }}</p>
+                    <flux:heading size="lg" class="font-extrabold text-[#073B65]">
+                        {{ $editingDepartmentId ? __('Edit Department') : __('Add Department') }}
+                    </flux:heading>
+                    <flux:subheading class="text-xs text-slate-500">
+                        {{ __('Departments appear in complaint routing and staff assignment.') }}
+                    </flux:subheading>
                 </div>
-                <flux:switch wire:model="is_active" />
-            </div>
 
-            <div class="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
-                <flux:button type="button" variant="ghost" wire:click="$set('showDepartmentModal', false)">
-                    {{ __('Cancel') }}
-                </flux:button>
-                <flux:button type="submit" variant="primary" class="!rounded-xl !bg-[#073B65] hover:!bg-[#052e50]">
-                    {{ $editingDepartmentId ? __('Save Changes') : __('Save Department') }}
-                </flux:button>
-            </div>
-        </form>
-    </flux:modal>
+                <flux:input wire:model="name" :label="__('Department Name')" type="text" required placeholder="e.g. ICT & Digital Services" />
+                <flux:input wire:model="code" :label="__('Department Code (optional)')" type="text" placeholder="e.g. ICT" />
+                <flux:textarea wire:model="description" :label="__('Description (optional)')" rows="2" placeholder="Short summary of department responsibilities" />
+
+                <div class="flex items-center justify-between rounded-xl border border-slate-200/80 px-4 py-3">
+                    <div>
+                        <p class="text-xs font-bold text-[#073B65]">{{ __('Active Status') }}</p>
+                        <p class="text-[11px] text-slate-500">{{ __('Only active departments are offered on new submissions.') }}</p>
+                    </div>
+                    <flux:switch wire:model="is_active" />
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
+                    <flux:button type="button" variant="ghost" wire:click="$set('showDepartmentModal', false)">
+                        {{ __('Cancel') }}
+                    </flux:button>
+                    <flux:button type="submit" variant="primary" class="!rounded-xl !bg-[#073B65] hover:!bg-[#052e50]">
+                        {{ $editingDepartmentId ? __('Save Changes') : __('Save Department') }}
+                    </flux:button>
+                </div>
+            </form>
+        </flux:modal>
+    @endcanany
 </div>

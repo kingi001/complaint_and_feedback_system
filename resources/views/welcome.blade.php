@@ -80,18 +80,16 @@
                 </div>
 
                 <!-- Admin Login CTA -->
-                <!-- Admin Login CTA -->
-                <a href="{{ route('admin.dashboard') }}"
-                    class="group inline-flex items-center gap-2 rounded-xl border border-[#F4C542]/40 bg-[#04233d]/60 px-4 py-2.5 text-xs font-bold text-white shadow-sm backdrop-blur-sm transition-all duration-200 hover:border-[#F4C542] hover:bg-[#F4C542] hover:text-[#073B65] focus:outline-none focus:ring-2 focus:ring-[#F4C542]/60">
+                <a href="{{ auth()->check() ? route('admin.dashboard') : (Route::has('login') ? route('login') : '#') }}"
+                    class="group inline-flex items-center gap-2 rounded-lg border border-[#F4C542]/60 bg-[#04233d]/70 px-3.5 py-2 text-xs font-bold text-white transition hover:border-[#F4C542] hover:bg-[#F4C542] hover:text-[#073B65] focus:outline-none focus:ring-2 focus:ring-[#F4C542]/60">
                     <svg xmlns="http://www.w3.org/2000/svg"
-                        class="h-4 w-4 text-[#F4C542] transition-colors group-hover:text-[#073B65]" fill="none"
+                        class="h-3.5 w-3.5 text-[#F4C542] transition-colors group-hover:text-[#073B65]" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
                     </svg>
-                    <span>Staff Login</span>
+                    <span>{{ auth()->check() ? 'Admin Panel' : 'Staff Login' }}</span>
                 </a>
-
             </div>
         </div>
     </header>

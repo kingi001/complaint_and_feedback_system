@@ -1,6 +1,11 @@
 <?php
 
+use App\Mail\ComplaintStatusMail;
 use App\Models\Complaint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -12,6 +17,11 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
 
     public bool $searched = false;
     public ?Complaint $complaint = null;
+
+    // Re-open complaint state
+    public bool $showReopenForm = false;
+    public string $reopenReason = '';
+    public bool $reopenedSuccess = false;
 
     public function mount(): void
     {
@@ -32,22 +42,135 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
         $this->validate([
             'reference' => ['required', 'string', 'min:4', 'max:40'],
         ], [
-            'reference.required' => 'Please enter your complaint reference number (e.g. BMA-CMP-2026-0001).',
+            'reference.required' => 'Please enter your complaint reference number (e.g. BMA-CMP-2026-AB12).',
             'reference.min'      => 'Please enter a valid reference number.',
         ]);
 
         $this->searched = true;
+        $this->showReopenForm = false;
+        $this->reopenedSuccess = false;
+        $this->reopenReason = '';
 
-        $this->complaint = Complaint::query()
-            ->withCount('attachments')
-            ->whereRaw('UPPER(reference_number) = ?', [$this->reference])
-            ->first();
+        $this->loadComplaint();
     }
 
     public function clearSearch(): void
     {
-        $this->reset(['reference', 'searched', 'complaint']);
+        $this->reset([
+            'reference',
+            'searched',
+            'complaint',
+            'showReopenForm',
+            'reopenReason',
+            'reopenedSuccess',
+        ]);
         $this->resetValidation();
+    }
+
+    public function canReopen(?Complaint $complaint): bool
+    {
+        if (! $complaint) {
+            return false;
+        }
+
+        return in_array($complaint->status, ['resolved'], true);
+    }
+
+    public function toggleReopenForm(): void
+    {
+        if (! $this->canReopen($this->complaint)) {
+            return;
+        }
+
+        $this->showReopenForm = ! $this->showReopenForm;
+        $this->resetErrorBag('reopenReason');
+    }
+
+    public function reopenComplaint(): void
+    {
+        $this->loadComplaint();
+
+        if (! $this->complaint || ! $this->canReopen($this->complaint)) {
+            $this->addError('reopenReason', 'Only resolved complaints can be re-opened.');
+
+            return;
+        }
+
+        $rateLimitKey = 'complaint-reopen:' . $this->complaint->id . ':' . request()->ip();
+        if (RateLimiter::tooManyAttempts($rateLimitKey, 3)) {
+            $seconds = RateLimiter::availableIn($rateLimitKey);
+            $this->addError('reopenReason', "Too many re-open attempts. Please try again in {$seconds} seconds.");
+
+            return;
+        }
+
+        $this->validate([
+            'reopenReason' => ['required', 'string', 'min:15', 'max:2000'],
+        ], [
+            'reopenReason.required' => 'Please explain why you are not satisfied with the resolution.',
+            'reopenReason.min'      => 'Please provide at least 15 characters explaining what still needs attention.',
+            'reopenReason.max'      => 'Your reason cannot exceed 2,000 characters.',
+        ]);
+
+        RateLimiter::hit($rateLimitKey, 300);
+
+        $reason = trim($this->reopenReason);
+        $timestamp = now()->format('M d, Y \a\t h:i A');
+        $reopenEntry = "[Re-opened on {$timestamp}]\n{$reason}";
+
+        $updatedDescription = filled($this->complaint->description)
+            ? rtrim($this->complaint->description) . "\n\n---\n{$reopenEntry}"
+            : $reopenEntry;
+
+        DB::transaction(function () use ($reason, $updatedDescription) {
+            $updates = [
+                'status'      => 'in_progress',
+                'description' => $updatedDescription,
+            ];
+
+            if ($this->complaint->isFillable('reopened_at') || array_key_exists('reopened_at', $this->complaint->getAttributes())) {
+                $updates['reopened_at'] = now();
+            }
+
+            if ($this->complaint->isFillable('reopen_reason') || array_key_exists('reopen_reason', $this->complaint->getAttributes())) {
+                $updates['reopen_reason'] = $reason;
+            }
+
+            $this->complaint->update($updates);
+        });
+
+        if (! $this->complaint->is_anonymous && filled($this->complaint->submitter_email)) {
+            try {
+                Mail::to($this->complaint->submitter_email)->send(
+                    new ComplaintStatusMail($this->complaint->fresh(), 'reopened')
+                );
+            } catch (\Throwable $e) {
+                Log::warning('Failed to send complaint re-opened notification email.', [
+                    'reference_number' => $this->complaint->reference_number,
+                    'error'            => $e->getMessage(),
+                ]);
+            }
+        }
+
+        $this->loadComplaint();
+        $this->showReopenForm = false;
+        $this->reopenReason = '';
+        $this->reopenedSuccess = true;
+        $this->resetErrorBag('reopenReason');
+    }
+
+    protected function loadComplaint(): void
+    {
+        if (blank($this->reference)) {
+            $this->complaint = null;
+
+            return;
+        }
+
+        $this->complaint = Complaint::query()
+            ->withCount('attachments')
+            ->whereRaw('UPPER(reference_number) = ?', [strtoupper(trim($this->reference))])
+            ->first();
     }
 
     public function getCategoryLabel(string $category): string
@@ -115,93 +238,59 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
 };
 ?>
 
-<div class="min-h-screen bg-slate-50/80 pb-16">
+<div class="min-h-screen bg-gradient-to-b from-slate-100/90 via-slate-50/80 to-white pb-10" x-data="{
+        hideBanner: @js($searched || filled($reference)),
+        syncBanner() {
+            const refVal = ($wire.reference ?? '').trim();
+            this.hideBanner = Boolean($wire.searched) || refVal.length > 0;
+        }
+    }" x-init="$watch('$wire.reference', () => syncBanner()); $watch('$wire.searched', () => syncBanner())">
 
-    <!-- Sticky BMA Brand Header -->
+    <!-- Compact Sticky BMA Brand Header -->
     <header
-        class="sticky top-0 z-50 w-full overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#073B65] via-[#075985] to-[#019ed5] shadow-md">
-        <!-- Decorative background -->
-        <div class="pointer-events-none absolute inset-0 opacity-10">
-            <div class="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[30px] border-white"></div>
-            <div class="absolute -right-5 -bottom-32 h-72 w-72 rounded-full border-[20px] border-white"></div>
-        </div>
-
-        <div class="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2 sm:px-8 lg:px-10">
-
-            <!-- Logo and branding -->
-            <div class="flex min-w-0 items-center gap-4">
+        class="sticky top-0 z-50 w-full overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#073B65] via-[#075985] to-[#019ed5] shadow-sm">
+        <div class="relative mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-1.5 sm:px-6">
+            <div class="flex min-w-0 items-center gap-3">
                 <div
-                    class="group relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-gradient-to-br from-white via-white to-sky-50 p-1.5 shadow-md shadow-[#04233d]/30 ring-2 ring-white/15 transition-all duration-300 hover:scale-105 hover:ring-white/25 sm:h-16 sm:w-16">
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/40 bg-white p-1 shadow-xs sm:h-11 sm:w-11">
                     <img src="{{ asset('images/BMA_Logo.png') }}" alt="Bandari Maritime Academy Logo"
-                        class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" />
+                        class="h-full w-full object-contain" />
                 </div>
 
                 <div class="min-w-0">
-                    <h1
-                        class="truncate text-sm font-extrabold leading-tight tracking-wide text-white sm:text-xl md:text-2xl">
+                    <h1 class="truncate text-xs font-extrabold tracking-wide text-white sm:text-base md:text-lg">
                         BANDARI MARITIME ACADEMY
                     </h1>
-
-                    <div class="mt-1 flex items-center gap-2">
-                        <div class="h-[2px] w-8 shrink-0 rounded-full bg-[#F4C542]"></div>
-
-                        <p
-                            class="truncate text-[10px] font-semibold uppercase tracking-[0.18em] text-white/80 sm:text-xs">
-                            Complaint and Feedback Management Portal
-                        </p>
-                    </div>
-
-                    <p class="mt-1 hidden text-xs text-sky-100 sm:block">
-                        Listening to you. Improving our services.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Right side: Promise & Admin Login -->
-            <div class="hidden items-center gap-3 md:flex">
-                <div
-                    class="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 backdrop-blur-sm transition hover:bg-white/15">
-                    <div
-                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#019ed5]/25 ring-1 ring-white/20">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-white" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M8 10h8M8 14h5m-9 5l3.5-3H17a3 3 0 003-3V6a3 3 0 00-3-3H7a3 3 0 00-3 3v10a3 3 0 001 3z" />
-                        </svg>
-                    </div>
-
-                    <div>
-                        <p class="text-xs font-bold leading-tight text-white">
-                            Your voice matters
-                        </p>
-                        <p class="mt-0.5 text-[11px] leading-tight text-sky-100">
-                            We listen. We act.
+                    <div class="mt-0.5 flex items-center gap-1.5">
+                        <div class="h-[2px] w-5 shrink-0 rounded-full bg-[#F4C542]"></div>
+                        <p class="truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-100">
+                            Complaint &amp; Feedback Portal
                         </p>
                     </div>
                 </div>
-
-                <a href="/admin"
-                    class="group inline-flex items-center gap-2 rounded-xl border border-[#F4C542]/40 bg-[#04233d]/60 px-4 py-2.5 text-xs font-bold text-white shadow-sm backdrop-blur-sm transition-all duration-200 hover:border-[#F4C542] hover:bg-[#F4C542] hover:text-[#073B65] focus:outline-none focus:ring-2 focus:ring-[#F4C542]/60">
-                    <svg xmlns="http://www.w3.org/2000/svg"
-                        class="h-4 w-4 text-[#F4C542] transition-colors group-hover:text-[#073B65]" fill="none"
-                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
-                    </svg>
-                    <span>Admin Login</span>
-                </a>
             </div>
+
+            <a href="/admin"
+                class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#F4C542]/40 bg-[#04233d]/60 px-3 py-1.5 text-[11px] font-bold text-white transition hover:border-[#F4C542] hover:bg-[#F4C542] hover:text-[#073B65]">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-[#F4C542]" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                </svg>
+                <span>Admin Login</span>
+            </a>
         </div>
-
-        <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
+        <div class="h-0.5 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
     </header>
 
-    <!-- Top Banner -->
-    <section class="w-full border-b border-slate-200/80 bg-white/95 px-4 py-4 shadow-2xs backdrop-blur-xs sm:px-8">
-        <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3.5">
+    <!-- Top Banner (Auto-hides while searching / viewing a reference) -->
+    <section x-show="!hideBanner" x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+        class="w-full border-b border-slate-200/80 bg-white/95 px-4 py-2.5 sm:px-6">
+        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
                 <a href="/"
-                    class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 text-xs font-bold text-[#073B65] transition-all duration-150 hover:border-[#019ed5] hover:bg-white hover:text-[#019ed5] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                    class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-white">
                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                     </svg>
@@ -209,186 +298,146 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                 </a>
 
                 <div>
-                    <h2 class="text-lg font-extrabold tracking-tight text-[#073B65] sm:text-xl">
+                    <h2 class="text-sm font-extrabold text-[#073B65] sm:text-base">
                         Track Your Complaint
                     </h2>
-                    <p class="mt-0.5 text-xs text-slate-500">
-                        Look up status using your reference code (e.g.
-                        <span
-                            class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono font-bold text-[#073B65]">BMA-CMP-2026-0001</span>).
+                    <p class="text-[11px] text-slate-500">
+                        Reference format: <span class="font-mono font-bold text-[#073B65]">BMA-CMP-2026-AB12</span>
                     </p>
                 </div>
             </div>
 
             <a href="/complaints/create"
-                class="inline-flex items-center gap-1.5 rounded-xl border border-sky-200/80 bg-sky-50/70 px-3.5 py-2 text-xs font-bold text-[#075985] transition-all duration-150 hover:border-[#019ed5] hover:bg-sky-50 hover:text-[#073B65] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
-                <span>Submit Complaint</span>
-                <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                    stroke-width="2.2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
+                class="inline-flex items-center gap-1 rounded-lg border border-sky-200 bg-sky-50/80 px-3 py-1.5 text-xs font-bold text-[#075985] transition hover:border-[#019ed5] hover:bg-sky-100/70">
+                <span>+ New Complaint</span>
             </a>
         </div>
     </section>
 
     <!-- Main Container -->
-    <div class="mx-auto max-w-4xl space-y-6 px-4 pt-6 sm:px-8 sm:pt-8">
+    <div class="mx-auto max-w-5xl space-y-4 px-4 pt-4 sm:px-6">
 
-        <!-- SEARCH CARD -->
-        <div
-            class="group overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50 transition-all duration-300 hover:border-slate-300/80">
-            <div class="h-1.5 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
+        <!-- Compact Quick Navigation Bar when Banner is Hidden -->
+        <div x-show="hideBanner" x-cloak
+            class="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white/90 px-3.5 py-1.5 text-xs shadow-2xs">
+            <div class="flex items-center gap-1.5">
+                <a href="/" class="inline-flex items-center gap-1 font-bold text-[#073B65] hover:text-[#019ed5]">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    <span>Home</span>
+                </a>
+                <span class="text-slate-300">/</span>
+                <span class="font-bold text-slate-600">Tracker</span>
+            </div>
 
-            <form wire:submit="search" class="p-5 sm:p-8">
-                <div class="flex items-start gap-3.5 border-b border-slate-100 pb-5">
-                    <div
-                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#073B65] to-[#0a4d82] text-[#F4C542] shadow-md shadow-[#073B65]/20">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
+            <a href="/complaints/create" class="font-bold text-[#075985] hover:text-[#073B65]">
+                + Submit Complaint
+            </a>
+        </div>
+
+        <!-- COMPACT SEARCH CARD -->
+        <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+            <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
+
+            <form wire:submit="search" class="p-4 sm:p-5">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <div
+                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#073B65] text-[#F4C542]">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <label for="reference"
+                                class="block text-xs font-extrabold uppercase tracking-wider text-[#073B65]">
+                                Complaint Reference Number <span class="text-rose-500">*</span>
+                            </label>
+                            <p class="text-[11px] text-slate-500">
+                                Enter your reference code to check status, resolution notes, or re-open.
+                            </p>
+                        </div>
                     </div>
-                    <div>
-                        <h3 class="text-base font-extrabold tracking-tight text-[#073B65] sm:text-lg">
-                            Track Your Complaint Status
-                        </h3>
-                        <p class="mt-0.5 text-xs leading-relaxed text-slate-500 sm:text-sm">
-                            Enter your unique reference code below to view real-time review progress and official
-                            responses.
-                        </p>
+                    <span class="hidden font-mono text-[11px] font-semibold text-slate-400 sm:inline">
+                        BMA-CMP-YYYY-LLNN
+                    </span>
+                </div>
+
+                <div class="mt-3 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                    <div class="relative flex-1">
+                        <div
+                            class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
+                            </svg>
+                        </div>
+
+                        <input id="reference" type="text" wire:model.live.debounce.250ms="reference"
+                            placeholder="e.g. BMA-CMP-2026-AB12" autocomplete="off"
+                            class="block w-full rounded-xl border @error('reference') border-rose-400 bg-rose-50/40 @else border-slate-200 bg-slate-50/50 hover:border-slate-300 @enderror py-2.5 pl-9 pr-3.5 font-mono text-sm font-extrabold uppercase tracking-wider text-[#073B65] placeholder:font-sans placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15" />
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button type="submit" wire:loading.attr="disabled" wire:target="search"
+                            class="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:from-[#052e50] hover:to-[#073B65] disabled:opacity-60 sm:flex-initial">
+                            <svg wire:loading wire:target="search" class="h-3.5 w-3.5 animate-spin text-[#F4C542]"
+                                fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                    stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                            </svg>
+                            <span wire:loading.remove wire:target="search">Track</span>
+                            <span wire:loading wire:target="search">Searching...</span>
+                        </button>
+
+                        @if ($searched || filled($reference))
+                        <button type="button" wire:click="clearSearch"
+                            class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-100 hover:text-[#073B65]">
+                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                            <span>Clear</span>
+                        </button>
+                        @endif
                     </div>
                 </div>
 
-                <div class="mt-6">
-                    <div class="flex items-center justify-between">
-                        <label for="reference" class="block text-xs font-bold uppercase tracking-wider text-[#073B65]">
-                            Complaint Reference Number <span class="text-rose-500">*</span>
-                        </label>
-                        <span class="hidden text-[11px] font-medium text-slate-400 sm:inline">
-                            Format: <span class="font-mono font-semibold text-slate-500">BMA-CMP-YYYY-XXXX</span>
-                        </span>
-                    </div>
-
-                    <div class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
-                        <div class="relative flex-1">
-                            <div
-                                class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
-                                </svg>
-                            </div>
-
-                            <input id="reference" type="text" wire:model.live.debounce.250ms="reference"
-                                placeholder="e.g. BMA-CMP-2026-0001" autocomplete="off"
-                                class="block w-full rounded-xl border @error('reference') border-rose-400 bg-rose-50/40 @else border-slate-200 bg-slate-50/50 hover:border-slate-300 @enderror py-3 pl-10 pr-4 font-mono text-sm font-extrabold uppercase tracking-wider text-[#073B65] shadow-2xs transition-all duration-150 placeholder:font-sans placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15" />
-                        </div>
-
-                        <div class="flex items-center gap-2.5">
-                            <button type="submit" wire:loading.attr="disabled" wire:target="search"
-                                class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-6 py-3 text-xs font-bold text-white shadow-md shadow-[#073B65]/20 transition-all duration-150 hover:from-[#052e50] hover:to-[#073B65] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/20 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-initial sm:text-sm">
-                                <svg wire:loading wire:target="search" class="h-4 w-4 animate-spin text-white"
-                                    fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                                        stroke-width="4"></circle>
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                                </svg>
-
-                                <span wire:loading.remove wire:target="search">Track Complaint</span>
-                                <span wire:loading wire:target="search">Searching...</span>
-
-                                <svg wire:loading.remove wire:target="search" class="h-4 w-4 text-[#F4C542]" fill="none"
-                                    stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                </svg>
-                            </button>
-
-                            @if ($searched || filled($reference))
-                            <button type="button" wire:click="clearSearch"
-                                class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-xs font-bold text-slate-600 transition-all duration-150 hover:border-slate-300 hover:bg-slate-100 hover:text-[#073B65] focus:outline-none focus:ring-4 focus:ring-slate-100 sm:text-sm">
-                                <svg class="h-3.5 w-3.5 text-slate-400" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor" stroke-width="2.2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                                </svg>
-                                <span>Clear</span>
-                            </button>
-                            @endif
-                        </div>
-                    </div>
-
-                    @error('reference')
-                    <p class="mt-2 flex items-center gap-1.5 text-xs font-semibold text-rose-600">
-                        <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd"
-                                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                                clip-rule="evenodd" />
-                        </svg>
-                        {{ $message }}
-                    </p>
-                    @enderror
-                </div>
+                @error('reference')
+                <p class="mt-1.5 text-xs font-semibold text-rose-600">{{ $message }}</p>
+                @enderror
             </form>
         </div>
 
         <!-- SEARCH RESULT / NOT FOUND -->
         @if ($searched)
         @if (! $complaint)
-        <div
-            class="overflow-hidden rounded-3xl border border-amber-200/80 bg-white shadow-lg shadow-slate-200/50 transition-all duration-300">
-            <div class="h-1.5 w-full bg-gradient-to-r from-[#F4C542] via-amber-400 to-amber-500"></div>
-            <div class="p-6 text-center sm:p-10">
-                <div
-                    class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-50 to-amber-100/80 text-amber-600 shadow-sm ring-4 ring-amber-50">
-                    <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 4h.01" />
-                    </svg>
-                </div>
-
-                <div class="mt-4">
-                    <span
-                        class="inline-flex items-center gap-1.5 rounded-full border border-amber-200/80 bg-amber-50/90 px-3 py-1 text-xs font-bold text-amber-800">
-                        <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-                        Reference Not Matched
-                    </span>
-                </div>
-
-                <h3 class="mt-3 text-xl font-extrabold tracking-tight text-[#073B65] sm:text-2xl">
-                    No Complaint Found
-                </h3>
-
-                <div class="mt-2.5 flex justify-center">
-                    <span
-                        class="inline-block max-w-full truncate rounded-xl border border-amber-200/80 bg-amber-50/60 px-3.5 py-1.5 font-mono text-xs font-extrabold uppercase tracking-wider text-amber-900 sm:text-sm">
-                        {{ $reference }}
-                    </span>
-                </div>
-
-                <p class="mx-auto mt-3 max-w-md text-xs leading-relaxed text-slate-500 sm:text-sm">
-                    Please double-check that you entered the exact reference number from your submission receipt (for
-                    example,
-                    <span
-                        class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono font-bold text-[#073B65]">BMA-CMP-2026-0001</span>).
-                </p>
-
-                <div class="mt-6 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
-                    <button type="button" wire:click="clearSearch"
-                        class="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-[#073B65]/20 transition-all duration-150 hover:from-[#052e50] hover:to-[#073B65] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/20 sm:w-auto sm:text-sm">
-                        <svg class="h-4 w-4 text-[#F4C542]" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                            stroke-width="2.2">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
-                        <span>Try Another Reference</span>
-                    </button>
-
-                    <a href="/complaints/create"
-                        class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 px-5 py-2.5 text-xs font-bold text-[#073B65] transition-all duration-150 hover:border-[#019ed5] hover:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15 sm:w-auto sm:text-sm">
-                        <span>Submit a New Complaint</span>
-                    </a>
-                </div>
+        <div class="overflow-hidden rounded-2xl border border-amber-200/90 bg-white p-5 text-center shadow-sm sm:p-6">
+            <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 4h.01" />
+                </svg>
+            </div>
+            <h3 class="mt-2.5 text-base font-extrabold text-[#073B65]">No Complaint Found</h3>
+            <p class="mt-1 text-xs text-slate-500">
+                No match for <span class="rounded bg-amber-50 px-1.5 py-0.5 font-mono font-bold text-amber-900">{{
+                    $reference }}</span>.
+                Check your submission receipt and try again.
+            </p>
+            <div class="mt-4 flex justify-center gap-2">
+                <button type="button" wire:click="clearSearch"
+                    class="cursor-pointer rounded-xl bg-[#073B65] px-4 py-2 text-xs font-bold text-white hover:bg-[#052e50]">
+                    Try Again
+                </button>
+                <a href="/complaints/create"
+                    class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-[#073B65] hover:bg-slate-100">
+                    New Complaint
+                </a>
             </div>
         </div>
         @else
@@ -401,236 +450,174 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
         4 => 'Resolved',
         ];
         @endphp
-        <div
-            class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50 transition-all duration-300">
-            <div class="h-1.5 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
+        <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+            <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
 
-            <div class="p-5 sm:p-8">
-                <!-- Top Status Header -->
-                <div
-                    class="flex flex-col gap-5 border-b border-slate-100 pb-6 sm:flex-row sm:items-start sm:justify-between">
-                    <div x-data="{ copied: false }">
-                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
-                            Reference Number
-                        </p>
+            <div class="space-y-4 p-4 sm:p-6">
+                <!-- Compact Header Row: Ref + Date + Status Badge -->
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+                    <div x-data="{ copied: false }" class="flex flex-wrap items-center gap-2.5">
+                        <span
+                            class="select-all rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-1 font-mono text-base font-extrabold tracking-wider text-[#073B65] sm:text-lg">
+                            {{ $complaint->reference_number }}
+                        </span>
 
-                        <div class="mt-2 flex flex-wrap items-center gap-2.5">
-                            <span
-                                class="select-all rounded-xl border border-sky-200/80 bg-sky-50/60 px-3.5 py-1.5 font-mono text-lg font-extrabold tracking-wider text-[#073B65] sm:text-2xl">
-                                {{ $complaint->reference_number }}
-                            </span>
+                        <button type="button"
+                            @click="navigator.clipboard.writeText('{{ $complaint->reference_number }}'); copied = true; setTimeout(() => copied = false, 2000)"
+                            class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 transition hover:border-[#073B65] hover:text-[#073B65]">
+                            <span x-text="copied ? 'Copied' : 'Copy'"></span>
+                        </button>
 
-                            <button type="button"
-                                @click="navigator.clipboard.writeText('{{ $complaint->reference_number }}'); copied = true; setTimeout(() => copied = false, 2500)"
-                                :class="copied
-                                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                    : 'border-slate-200 bg-white text-slate-600 hover:border-[#073B65] hover:bg-[#073B65] hover:text-white'"
-                                class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold shadow-2xs transition-all duration-150 focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
-                                <svg x-show="!copied" class="h-3.5 w-3.5" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                                </svg>
-                                <svg x-show="copied" x-cloak class="h-3.5 w-3.5 text-emerald-600" fill="none"
-                                    stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                                </svg>
-                                <span x-text="copied ? 'Copied' : 'Copy'">Copy</span>
-                            </button>
-                        </div>
-
-                        <p class="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                            <svg class="h-3.5 w-3.5 text-slate-400" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            <span>Submitted on {{ $complaint->created_at->format('M d, Y \a\t h:i A') }}</span>
-                        </p>
+                        <span class="text-[11px] text-slate-400">
+                            • {{ $complaint->created_at->format('M d, Y, h:i A') }}
+                        </span>
                     </div>
 
-                    <div class="sm:max-w-xs sm:text-right">
+                    <div class="flex items-center gap-2">
                         <span
-                            class="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold shadow-2xs ring-1 {{ $meta['badge'] }}">
-                            <span class="h-2 w-2 rounded-full {{ $meta['dot'] }}"></span>
+                            class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ring-1 {{ $meta['badge'] }}">
+                            <span class="h-1.5 w-1.5 rounded-full {{ $meta['dot'] }}"></span>
                             {{ $meta['label'] }}
                         </span>
-                        <p class="mt-2 text-xs leading-relaxed text-slate-500">
-                            {{ $meta['description'] }}
-                        </p>
                     </div>
                 </div>
 
-                <!-- Progress Stepper -->
-                <div class="mt-6">
-                    <div class="mb-2.5 flex items-center justify-between">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                            Review Progress
-                        </span>
-                        <span class="text-[11px] font-bold text-[#075985]">
-                            Stage {{ min($meta['step'], count($stages)) }} of {{ count($stages) }}
-                        </span>
-                    </div>
+                <p class="text-xs text-slate-500">{{ $meta['description'] }}</p>
 
-                    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                        @foreach ($stages as $stepNumber => $stepLabel)
-                        @php
-                        $isCompleted = $meta['step'] > $stepNumber;
-                        $isCurrent = $meta['step'] === $stepNumber;
-                        @endphp
-                        <div class="relative rounded-2xl border px-3.5 py-3 transition-all {{ $isCurrent
-                            ? 'border-[#019ed5] bg-gradient-to-br from-sky-50/90 to-white shadow-2xs ring-4 ring-[#019ed5]/15'
+                <!-- Slim 4-Stage Progress Strip -->
+                <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    @foreach ($stages as $stepNumber => $stepLabel)
+                    @php
+                    $isCompleted = $meta['step'] > $stepNumber;
+                    $isCurrent = $meta['step'] === $stepNumber;
+                    @endphp
+                    <div class="flex items-center gap-2 rounded-xl border px-2.5 py-2 text-xs {{ $isCurrent
+                            ? 'border-[#019ed5] bg-sky-50/80 font-bold text-[#073B65]'
                             : ($isCompleted
-                                ? 'border-sky-200/80 bg-sky-50/50'
-                                : 'border-slate-200/70 bg-slate-50/50') }}">
-                            <div class="flex items-center gap-2.5">
-                                @if ($isCompleted)
-                                <span
-                                    class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#073B65] text-white">
-                                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                                        stroke-width="2.6">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                                    </svg>
-                                </span>
-                                @elseif ($isCurrent)
-                                <span
-                                    class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#019ed5] text-[11px] font-extrabold text-white shadow-2xs">
-                                    {{ $stepNumber }}
-                                </span>
-                                @else
-                                <span
-                                    class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-200/80 text-[11px] font-extrabold text-slate-500">
-                                    {{ $stepNumber }}
-                                </span>
-                                @endif
-
-                                <span
-                                    class="text-xs font-bold leading-tight {{ ($isCompleted || $isCurrent) ? 'text-[#073B65]' : 'text-slate-400' }}">
-                                    {{ $stepLabel }}
-                                </span>
-                            </div>
-                        </div>
-                        @endforeach
-                    </div>
-                </div>
-
-                <!-- Complaint Summary Metadata -->
-                <div
-                    class="mt-6 grid grid-cols-1 gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs sm:grid-cols-3 sm:p-5 sm:text-sm">
-                    <div class="flex items-start gap-3">
-                        <div
-                            class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-[#019ed5] shadow-2xs ring-1 ring-slate-200/70">
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-                            </svg>
-                        </div>
-                        <div>
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Category</p>
-                            <p class="mt-0.5 font-extrabold text-[#073B65]">
-                                {{ $this->getCategoryLabel($complaint->category) }}
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-start gap-3">
-                        <div
-                            class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-[#019ed5] shadow-2xs ring-1 ring-slate-200/70">
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                            </svg>
-                        </div>
-                        <div>
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Department / Office
-                            </p>
-                            <p class="mt-0.5 font-bold text-slate-700">
-                                {{ $complaint->department ?: 'General / Unassigned' }}
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-start gap-3">
-                        <div
-                            class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-[#019ed5] shadow-2xs ring-1 ring-slate-200/70">
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                            </svg>
-                        </div>
-                        <div>
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Incident Date &amp;
-                                Files</p>
-                            <p class="mt-0.5 font-bold text-slate-700">
-                                {{ $complaint->incident_date ? $complaint->incident_date->format('M d, Y') : 'Not
-                                specified' }}
-                                <span class="mx-1 text-slate-300">&bull;</span>
-                                <span class="text-[#075985]">
-                                    {{ $complaint->attachments_count }} {{ \Illuminate\Support\Str::plural('file',
-                                    $complaint->attachments_count) }}
-                                </span>
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Subject & Description -->
-                <div class="mt-6 rounded-2xl border border-slate-100 bg-white p-4 sm:p-5">
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                        Subject &amp; Description
-                    </p>
-                    <h3 class="mt-1 text-base font-extrabold tracking-tight text-[#073B65] sm:text-lg">
-                        {{ $complaint->subject }}
-                    </h3>
-                    <p class="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-slate-600">
-                        {{ $complaint->description }}
-                    </p>
-                </div>
-
-                <!-- Official Resolution / Update Notes -->
-                @if (filled($complaint->resolution_notes) || $complaint->resolved_at)
-                <div
-                    class="mt-6 overflow-hidden rounded-2xl border border-emerald-200/90 bg-gradient-to-br from-emerald-50/80 via-white to-teal-50/40 p-5 shadow-2xs sm:p-6">
-                    <div
-                        class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200/60 pb-3.5">
-                        <div class="flex items-center gap-2.5">
-                            <div
-                                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-2xs">
-                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                                    stroke-width="2.2">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                                </svg>
-                            </div>
-                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 sm:text-sm">
-                                Official Response &amp; Resolution Notes
-                            </h4>
-                        </div>
-
-                        @if ($complaint->resolved_at)
-                        <span
-                            class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3 py-1 text-[11px] font-bold text-emerald-800 shadow-2xs">
-                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                            Resolved {{ $complaint->resolved_at->format('M d, Y') }}
+                                ? 'border-sky-200/70 bg-sky-50/40 font-semibold text-[#073B65]'
+                                : 'border-slate-200/70 bg-slate-50/50 text-slate-400') }}">
+                        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold {{ $isCompleted
+                                ? 'bg-[#073B65] text-white'
+                                : ($isCurrent
+                                    ? 'bg-[#019ed5] text-white'
+                                    : 'bg-slate-200 text-slate-500') }}">
+                            {{ $isCompleted ? '✓' : $stepNumber }}
                         </span>
-                        @endif
+                        <span class="truncate">{{ $stepLabel }}</span>
+                    </div>
+                    @endforeach
+                </div>
+
+                <!-- Re-open Confirmation Banner -->
+                @if ($reopenedSuccess)
+                <div
+                    class="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+                    <span>
+                        <strong class="font-extrabold">Re-opened:</strong> Status moved back to <strong>In
+                            Progress</strong> and your follow-up note was added to the description.
+                    </span>
+                </div>
+                @endif
+
+                <!-- Re-open Action Card (Visible when Resolved) -->
+                @if ($this->canReopen($complaint))
+                <div class="rounded-xl border border-amber-200/90 bg-amber-50/50 p-3.5">
+                    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <p class="text-xs font-extrabold text-[#073B65]">Not satisfied with this resolution?</p>
+                            <p class="text-[11px] text-slate-500">Re-open to add your follow-up details for
+                                re-inspection.</p>
+                        </div>
+
+                        <button type="button" wire:click="toggleReopenForm"
+                            class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1 rounded-lg border border-amber-300 bg-amber-100 px-3 py-1.5 text-xs font-bold text-amber-950 transition hover:bg-amber-200/80">
+                            <span>{{ $showReopenForm ? 'Cancel' : 'Re-open Complaint' }}</span>
+                        </button>
                     </div>
 
-                    @if (filled($complaint->resolution_notes))
-                    <p class="mt-3.5 whitespace-pre-line text-sm leading-relaxed text-slate-700">
-                        {{ $complaint->resolution_notes }}
-                    </p>
-                    @else
-                    <p class="mt-3.5 text-xs italic text-slate-500 sm:text-sm">
-                        This complaint has been marked as resolved by the handling office.
-                    </p>
+                    @if ($showReopenForm)
+                    <form wire:submit="reopenComplaint" class="mt-3 space-y-2.5 border-t border-amber-200/70 pt-3">
+                        <div>
+                            <label for="reopenReason" class="block text-[11px] font-bold text-[#073B65]">
+                                Reason for Re-opening <span class="text-rose-600">*</span>
+                            </label>
+                            <textarea id="reopenReason" rows="2" wire:model="reopenReason"
+                                placeholder="Explain why the resolution did not address your concern..."
+                                class="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15"></textarea>
+                            @error('reopenReason')
+                            <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="flex justify-end gap-2">
+                            <button type="button" wire:click="toggleReopenForm"
+                                class="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                                Cancel
+                            </button>
+                            <button type="submit" wire:loading.attr="disabled" wire:target="reopenComplaint"
+                                class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#073B65] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#052e50] disabled:opacity-60">
+                                <svg wire:loading wire:target="reopenComplaint"
+                                    class="h-3.5 w-3.5 animate-spin text-[#F4C542]" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                        stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                                </svg>
+                                <span wire:loading.remove wire:target="reopenComplaint">Confirm Re-open</span>
+                                <span wire:loading wire:target="reopenComplaint">Saving...</span>
+                            </button>
+                        </div>
+                    </form>
                     @endif
                 </div>
                 @endif
+
+                <!-- Compact 3-Column Metadata Strip -->
+                <div
+                    class="grid grid-cols-1 gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 text-xs sm:grid-cols-3">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Category</span>
+                        <p class="font-extrabold text-[#073B65]">{{ $this->getCategoryLabel($complaint->category) }}</p>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Department</span>
+                        <p class="font-extrabold text-[#073B65]">{{ $complaint->department ?? 'Assigned Office' }}</p>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Attachments</span>
+                        <p class="font-extrabold text-[#073B65]">
+                            {{ $complaint->attachments_count ?? 0 }} {{ ($complaint->attachments_count ?? 0) === 1 ?
+                            'file' : 'files' }}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Subject, Description & Resolution Note -->
+                <div class="space-y-3">
+                    <div class="rounded-xl border border-slate-200/80 bg-white p-3.5 sm:p-4">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Subject</p>
+                        <h4 class="mt-0.5 text-sm font-extrabold text-[#073B65]">{{ $complaint->subject }}</h4>
+
+                        <p class="mt-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Description</p>
+                        <div class="mt-1 max-h-52 overflow-y-auto pr-1">
+                            <p class="whitespace-pre-line text-xs leading-relaxed text-slate-600">
+                                {{ $complaint->description }}
+                            </p>
+                        </div>
+                    </div>
+
+                    @if (filled($complaint->resolution_notes ?? $complaint->resolution_note ?? null))
+                    <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-3.5 sm:p-4">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Official Resolution
+                            Note</p>
+                        <p class="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-700">
+                            {{ $complaint->resolution_notes ?? $complaint->resolution_note }}
+                        </p>
+                    </div>
+                    @endif
+                </div>
             </div>
         </div>
         @endif
         @endif
-
     </div>
 </div>

@@ -342,33 +342,43 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
     </header>
 
     <!-- Compact Top Banner -->
-    <section class="w-full border-b border-slate-200/80 bg-white px-4 py-2 sm:px-8">
-        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
-                <a href="/"
-                    class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:text-[#019ed5]">
-                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" />
+    <!-- Compact Top Banner -->
+    <section class="w-full border-b border-slate-200/80 bg-white/95 px-4 py-2 shadow-2xs backdrop-blur-xs sm:px-6">
+        <div class="mx-auto flex max-w-5xl items-center justify-between gap-3">
+            <div class="flex min-w-0 items-center gap-2.5">
+                <a href="/" wire:navigate
+                    class="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50/90 px-2.5 py-1.5 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-white hover:text-[#019ed5] focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                     </svg>
                     <span>Back</span>
                 </a>
 
-                <div>
-                    <h1 class="text-lg font-extrabold tracking-tight text-[#073B65] sm:text-xl">
-                        Submit a Formal Complaint
-                    </h1>
-                    <p class="text-xs text-slate-500">
+                <div class="hidden h-5 w-px bg-slate-200 sm:block"></div>
+
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h2 class="truncate text-sm font-extrabold tracking-tight text-[#073B65] sm:text-base">
+                            Submit a Formal Complaint
+                        </h2>
+                        <span
+                            class="hidden rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 ring-1 ring-amber-200/80 md:inline-block">
+                            * Required
+                        </span>
+                    </div>
+                    <p class="truncate text-[11px] text-slate-500">
                         Log a concern for review. Fields marked <span class="font-bold text-rose-600">*</span> are
                         required.
                     </p>
                 </div>
             </div>
 
-            <a href="/complaints/track"
-                class="inline-flex items-center gap-1 text-xs font-bold text-[#019ed5] transition hover:text-[#073B65]">
+            <a href="/complaints/track" wire:navigate
+                class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-sky-200/90 bg-sky-50/80 px-3 py-1.5 text-xs font-bold text-[#075985] transition hover:border-[#019ed5] hover:bg-sky-100/70 hover:text-[#073B65] focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15">
                 <span>Track Status</span>
-                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                    stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
             </a>
         </div>
@@ -489,50 +499,49 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
 
             <!-- CARD 1: PRIVACY & SUBMITTER INFORMATION -->
             <div
-                class="group overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50 transition-all duration-300 hover:border-slate-300/80">
+                class="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:border-slate-300/80">
                 {{-- Top Brand Accent Bar --}}
-                <div class="h-1.5 w-full bg-gradient-to-r from-[#073B65] via-[#0a4d82] to-[#019ed5]"></div>
+                <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#0a4d82] to-[#019ed5]"></div>
 
-                <div class="p-5 sm:p-8">
+                <div class="p-4 sm:p-5">
                     {{-- Card Header & Mode Switcher --}}
-                    <div
-                        class="flex flex-col gap-5 border-b border-slate-100 pb-6 lg:flex-row lg:items-center lg:justify-between">
-                        <div class="flex items-start gap-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+                        <div class="flex items-center gap-2.5">
                             <div
-                                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#073B65] to-[#0b4f85] text-sm font-extrabold tracking-wider text-white shadow-md shadow-[#073B65]/20">
+                                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#073B65] to-[#0b4f85] text-xs font-extrabold tracking-wider text-white shadow-xs">
                                 01
                             </div>
                             <div>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h4 class="text-base font-extrabold tracking-tight text-[#073B65] sm:text-lg">
+                                    <h4 class="text-sm font-extrabold tracking-tight text-[#073B65] sm:text-base">
                                         Identity &amp; Privacy Preference
                                     </h4>
                                     <span
-                                        class="hidden rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 sm:inline-block">
+                                        class="hidden rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 sm:inline-block">
                                         Step 1
                                     </span>
                                     @if ($is_anonymous)
                                     <span
-                                        class="inline-flex items-center gap-1.5 rounded-full bg-[#073B65]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#073B65]">
+                                        class="inline-flex items-center gap-1 rounded-full bg-[#073B65]/10 px-2 py-0.5 text-[10px] font-bold text-[#073B65]">
                                         <span class="h-1.5 w-1.5 rounded-full bg-[#019ed5]"></span>
                                         Anonymous Active
                                     </span>
                                     @endif
                                 </div>
-                                <p class="mt-1 text-xs leading-relaxed text-slate-500 sm:text-sm">
+                                <p class="mt-0.5 text-[11px] text-slate-500">
                                     {{ $is_anonymous
-                                    ? 'Your personal identity is hidden. Only non-identifying context is shared.'
-                                    : 'Share your contact details for direct follow-up, or switch to anonymous mode.' }}
+                                    ? 'Your personal identity is hidden; only non-identifying context is shared.'
+                                    : 'Share your contact details for follow-up, or switch to anonymous mode.' }}
                                 </p>
                             </div>
                         </div>
 
                         {{-- Segmented Control Toggle --}}
                         <div role="group" aria-label="Submission privacy mode"
-                            class="flex items-center self-start rounded-2xl border border-slate-200/90 bg-slate-100/80 p-1 lg:self-center">
+                            class="flex items-center rounded-xl border border-slate-200/90 bg-slate-100/80 p-0.5">
                             <button type="button" wire:click="$set('is_anonymous', false)"
                                 aria-pressed="{{ ! $is_anonymous ? 'true' : 'false' }}"
-                                class="flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all duration-200 {{ ! $is_anonymous ? 'bg-white text-[#073B65] shadow-sm ring-1 ring-slate-200/60' : 'text-slate-500 hover:text-slate-700' }}">
+                                class="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all duration-150 {{ ! $is_anonymous ? 'bg-white text-[#073B65] shadow-2xs ring-1 ring-slate-200/60' : 'text-slate-500 hover:text-slate-700' }}">
                                 <svg class="h-3.5 w-3.5 {{ ! $is_anonymous ? 'text-[#019ed5]' : 'text-slate-400' }}"
                                     fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -543,7 +552,7 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
 
                             <button type="button" wire:click="$set('is_anonymous', true)"
                                 aria-pressed="{{ $is_anonymous ? 'true' : 'false' }}"
-                                class="flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all duration-200 {{ $is_anonymous ? 'bg-[#073B65] text-white shadow-sm' : 'text-slate-500 hover:text-slate-700' }}">
+                                class="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all duration-150 {{ $is_anonymous ? 'bg-[#073B65] text-white shadow-2xs' : 'text-slate-500 hover:text-slate-700' }}">
                                 <svg class="h-3.5 w-3.5 {{ $is_anonymous ? 'text-[#019ed5]' : 'text-slate-400' }}"
                                     fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -554,77 +563,67 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                         </div>
                     </div>
 
-                    {{-- Anonymous Mode Assurance Banner --}}
+                    {{-- Compact Anonymous Mode Assurance Banner --}}
                     @if ($is_anonymous)
                     <div
-                        class="mt-6 rounded-2xl border border-[#019ed5]/25 bg-gradient-to-r from-[#073B65]/[0.04] via-[#019ed5]/[0.06] to-slate-50 p-4 sm:p-5">
-                        <div class="flex items-start gap-3.5">
-                            <div
-                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#073B65] text-white shadow-sm">
-                                <svg class="h-4.5 w-4.5 text-[#38bdf8]" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                                    stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
-                                </svg>
-                            </div>
-                            <div class="flex-1">
-                                <h5
-                                    class="text-xs font-extrabold tracking-wide text-[#073B65] uppercase sm:text-[13px]">
-                                    Anonymous Submission Protection Enabled
-                                </h5>
-                                <p class="mt-1 text-xs leading-relaxed text-slate-600 sm:text-[13px]">
-                                    Your name, email, phone number, and staff/admission ID will not be collected or
-                                    stored with
-                                    this submission. You will receive a private <strong
-                                        class="font-semibold text-[#073B65]">tracking reference code</strong> upon
-                                    submission to check status updates securely.
-                                </p>
-                                <div
-                                    class="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[11px] font-medium text-slate-500">
-                                    <span class="inline-flex items-center gap-1.5">
-                                        <svg class="h-3.5 w-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24"
-                                            stroke-width="2.5" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="m4.5 12.75 6 6 9-13.5" />
-                                        </svg>
-                                        Zero personal identifiers stored
-                                    </span>
-                                    <span class="inline-flex items-center gap-1.5">
-                                        <svg class="h-3.5 w-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24"
-                                            stroke-width="2.5" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="m4.5 12.75 6 6 9-13.5" />
-                                        </svg>
-                                        Direct email/phone follow-up disabled
-                                    </span>
-                                </div>
+                        class="mt-3 flex items-start gap-2.5 rounded-xl border border-[#019ed5]/25 bg-gradient-to-r from-[#073B65]/[0.04] via-[#019ed5]/[0.06] to-slate-50 px-3.5 py-2.5">
+                        <div
+                            class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#073B65] text-white">
+                            <svg class="h-4 w-4 text-[#38bdf8]" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+                            </svg>
+                        </div>
+                        <div class="min-w-0 flex-1 text-xs text-slate-600">
+                            <span class="font-extrabold uppercase tracking-wide text-[#073B65]">Anonymous Protection
+                                Enabled:</span>
+                            Name, email, phone, and ID are not stored. Save your <strong
+                                class="font-semibold text-[#073B65]">tracking reference code</strong> after submitting
+                            to check updates.
+                            <div class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-medium text-slate-500">
+                                <span class="inline-flex items-center gap-1">
+                                    <svg class="h-3.5 w-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="2.5" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="m4.5 12.75 6 6 9-13.5" />
+                                    </svg>
+                                    Zero personal identifiers stored
+                                </span>
+                                <span class="inline-flex items-center gap-1">
+                                    <svg class="h-3.5 w-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="2.5" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="m4.5 12.75 6 6 9-13.5" />
+                                    </svg>
+                                    Direct email/phone follow-up disabled
+                                </span>
                             </div>
                         </div>
                     </div>
                     @endif
 
-                    {{-- Form Fields Grid --}}
-                    <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    {{-- Compact Form Fields Grid --}}
+                    <div class="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                         {{-- Relationship / Role Field (Visible in Both Modes) --}}
-                        <div class="{{ $is_anonymous ? 'sm:col-span-2' : '' }}">
+                        <div class="{{ $is_anonymous ? 'sm:col-span-2 lg:col-span-3' : '' }}">
                             <label for="role_type"
-                                class="flex items-center justify-between text-xs font-bold text-[#073B65]">
+                                class="flex items-center justify-between text-[11px] font-bold text-[#073B65]">
                                 <span>Your Relationship with BMA</span>
-                                <span
-                                    class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
+                                <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
                                     Optional
                                 </span>
                             </label>
-                            <div class="relative mt-1.5">
+                            <div class="relative mt-1">
                                 <select id="role_type" wire:model="role_type"
-                                    class="block w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-3.5 pr-10 text-sm text-slate-800 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                                    class="block w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-3 pr-8 text-xs text-slate-800 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm">
                                     <option value="">Select your role...</option>
                                     @foreach ($this->roles as $value => $label)
                                     <option value="{{ $value }}">{{ $label }}</option>
                                     @endforeach
                                 </select>
                                 <div
-                                    class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+                                    class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5 text-slate-400">
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2"
                                         stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -633,13 +632,12 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                                 </div>
                             </div>
                             @if ($is_anonymous)
-                            <p class="mt-1.5 text-[11px] text-slate-500">
-                                Sharing your general role helps route your submission to the right department without
-                                identifying you.
+                            <p class="mt-1 text-[11px] text-slate-500">
+                                Helps route your submission to the right department without identifying you.
                             </p>
                             @endif
                             @error('role_type')
-                            <p class="mt-1.5 text-xs font-semibold text-rose-600">{{ $message }}</p>
+                            <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                             @enderror
                         </div>
 
@@ -647,59 +645,57 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                         @unless ($is_anonymous)
                         <div>
                             <label for="student_or_staff_id"
-                                class="flex items-center justify-between text-xs font-bold text-[#073B65]">
-                                <span>Admission / Staff ID</span>
-                                <span
-                                    class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
+                                class="flex items-center justify-between text-[11px] font-bold text-[#073B65]">
+                                <span>Admission / Staff No</span>
+                                <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
                                     Optional
                                 </span>
                             </label>
                             <input id="student_or_staff_id" type="text" wire:model="student_or_staff_id"
                                 placeholder="e.g. BMA/2026/0123"
-                                class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15" />
+                                class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm" />
                             @error('student_or_staff_id')
-                            <p class="mt-1.5 text-xs font-semibold text-rose-600">{{ $message }}</p>
+                            <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                             @enderror
                         </div>
 
                         <div>
-                            <label for="submitter_name" class="block text-xs font-bold text-[#073B65]">
+                            <label for="submitter_name" class="block text-[11px] font-bold text-[#073B65]">
                                 Full Name <span class="text-rose-600">*</span>
                             </label>
                             <input id="submitter_name" type="text" wire:model="submitter_name"
                                 placeholder="Enter your full name"
-                                class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15" />
+                                class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm" />
                             @error('submitter_name')
-                            <p class="mt-1.5 text-xs font-semibold text-rose-600">{{ $message }}</p>
+                            <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                             @enderror
                         </div>
 
                         <div>
-                            <label for="submitter_email" class="block text-xs font-bold text-[#073B65]">
+                            <label for="submitter_email" class="block text-[11px] font-bold text-[#073B65]">
                                 Email Address <span class="text-rose-600">*</span>
                             </label>
                             <input id="submitter_email" type="email" wire:model="submitter_email"
                                 placeholder="you@example.com"
-                                class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15" />
+                                class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm" />
                             @error('submitter_email')
-                            <p class="mt-1.5 text-xs font-semibold text-rose-600">{{ $message }}</p>
+                            <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                             @enderror
                         </div>
 
-                        <div class="sm:col-span-2">
+                        <div>
                             <label for="submitter_phone"
-                                class="flex items-center justify-between text-xs font-bold text-[#073B65]">
+                                class="flex items-center justify-between text-[11px] font-bold text-[#073B65]">
                                 <span>Phone Number</span>
-                                <span
-                                    class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
+                                <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
                                     Optional
                                 </span>
                             </label>
                             <input id="submitter_phone" type="text" wire:model="submitter_phone"
                                 placeholder="e.g. +254 7XX XXX XXX"
-                                class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15" />
+                                class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm" />
                             @error('submitter_phone')
-                            <p class="mt-1.5 text-xs font-semibold text-rose-600">{{ $message }}</p>
+                            <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                             @enderror
                         </div>
                         @endunless
@@ -707,70 +703,70 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                 </div>
             </div>
 
-            <!-- CARD 2: COMPLAINT DETAILS & DEPARTMENT ROUTING -->
-            <div
-                class="group overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50 transition-all duration-300 hover:border-slate-300/80">
-                {{-- Top Brand Accent Bar --}}
-                <div class="h-1.5 w-full bg-gradient-to-r from-[#073B65] via-[#0a4d82] to-[#019ed5]"></div>
 
-                <div class="p-5 sm:p-8">
+            <!-- CARD 2: COMPACT COMPLAINT DETAILS & DEPARTMENT ROUTING -->
+            <div
+                class="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:border-slate-300/80">
+                {{-- Top Brand Accent Bar --}}
+                <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#0a4d82] to-[#019ed5]"></div>
+
+                <div class="p-4 sm:p-5">
                     {{-- Card Header --}}
-                    <div
-                        class="flex flex-col gap-4 border-b border-slate-100 pb-6 sm:flex-row sm:items-center sm:justify-between">
-                        <div class="flex items-start gap-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+                        <div class="flex items-center gap-2.5">
                             <div
-                                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#073B65] to-[#0b4f85] text-sm font-extrabold tracking-wider text-white shadow-md shadow-[#073B65]/20">
+                                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#073B65] to-[#0b4f85] text-xs font-extrabold tracking-wider text-white shadow-xs">
                                 02
                             </div>
                             <div>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h4 class="text-base font-extrabold tracking-tight text-[#073B65] sm:text-lg">
-                                        Complaint Details &amp; Routing
+                                    <h4 class="text-sm font-extrabold tracking-tight text-[#073B65] sm:text-base">
+                                        Complaint Details 
+                                        {{-- &amp; Routing --}}
                                     </h4>
                                     <span
-                                        class="hidden rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 sm:inline-block">
+                                        class="hidden rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 sm:inline-block">
                                         Step 2
                                     </span>
                                 </div>
-                                <p class="mt-1 text-xs leading-relaxed text-slate-500 sm:text-sm">
-                                    Select the category and department for routing, then provide a clear, factual
-                                    account.
+                                <p class="mt-0.5 text-[11px] text-slate-500">
+                                    Select category and department for routing, then provide a clear, factual account.
                                 </p>
                             </div>
                         </div>
 
                         <span
-                            class="inline-flex items-center gap-1.5 self-start rounded-full border border-slate-200/80 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-600 sm:self-center">
+                            class="inline-flex items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-0.5 text-[10px] font-semibold text-slate-600">
                             <span class="text-rose-600">*</span> Required fields
                         </span>
                     </div>
 
                     {{-- Section 1: Classification & Routing --}}
-                    <div class="mt-6">
-                        <div class="mb-3.5 flex items-center gap-2">
-                            <span class="text-[11px] font-extrabold tracking-wider text-slate-400 uppercase">
+                    <div class="mt-3.5">
+                        <div class="mb-2 flex items-center gap-2">
+                            <span class="text-[10px] font-extrabold tracking-wider text-slate-400 uppercase">
                                 Classification &amp; Routing
                             </span>
                             <div class="h-px flex-1 bg-slate-100"></div>
                         </div>
 
-                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             {{-- Complaint Category --}}
                             <div>
-                                <label for="category" class="block text-xs font-bold text-[#073B65]">
+                                <label for="category" class="block text-[11px] font-bold text-[#073B65]">
                                     Complaint Category <span class="text-rose-600">*</span>
                                 </label>
-                                <div class="relative mt-1.5">
+                                <div class="relative mt-1">
                                     <select id="category" wire:model="category" @error('category') aria-invalid="true"
                                         aria-describedby="category-error" @enderror
-                                        class="block w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-3.5 pr-10 text-sm text-slate-800 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                                        class="block w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-3 pr-8 text-xs text-slate-800 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm">
                                         <option value="">Select a category...</option>
                                         @foreach ($this->categories as $value => $label)
                                         <option value="{{ $value }}">{{ $label }}</option>
                                         @endforeach
                                     </select>
                                     <div
-                                        class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+                                        class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5 text-slate-400">
                                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2"
                                             stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -779,27 +775,27 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                                     </div>
                                 </div>
                                 @error('category')
-                                <p id="category-error" class="mt-1.5 text-xs font-semibold text-rose-600">{{ $message }}
-                                </p>
+                                <p id="category-error" class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message
+                                    }}</p>
                                 @enderror
                             </div>
 
                             {{-- Relevant Department --}}
                             <div>
-                                <label for="department_id" class="block text-xs font-bold text-[#073B65]">
+                                <label for="department_id" class="block text-[11px] font-bold text-[#073B65]">
                                     Relevant Department <span class="text-rose-600">*</span>
                                 </label>
-                                <div class="relative mt-1.5">
+                                <div class="relative mt-1">
                                     <select id="department_id" wire:model="department_id" @error('department_id')
                                         aria-invalid="true" aria-describedby="department-error" @enderror
-                                        class="block w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-3.5 pr-10 text-sm text-slate-800 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                                        class="block w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-3 pr-8 text-xs text-slate-800 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm">
                                         <option value="">Select a department...</option>
                                         @foreach ($this->departments as $department)
                                         <option value="{{ $department->id }}">{{ $department->name }}</option>
                                         @endforeach
                                     </select>
                                     <div
-                                        class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+                                        class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5 text-slate-400">
                                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2"
                                             stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -808,54 +804,54 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                                     </div>
                                 </div>
                                 @error('department_id')
-                                <p id="department-error" class="mt-1.5 text-xs font-semibold text-rose-600">{{ $message
-                                    }}</p>
+                                <p id="department-error" class="mt-1 text-[11px] font-semibold text-rose-600">{{
+                                    $message }}</p>
                                 @enderror
                             </div>
                         </div>
                     </div>
 
                     {{-- Section 2: Incident Narrative --}}
-                    <div class="mt-7">
-                        <div class="mb-3.5 flex items-center gap-2">
-                            <span class="text-[11px] font-extrabold tracking-wider text-slate-400 uppercase">
+                    <div class="mt-3.5">
+                        <div class="mb-2 flex items-center gap-2">
+                            <span class="text-[10px] font-extrabold tracking-wider text-slate-400 uppercase">
                                 Incident Summary &amp; Narrative
                             </span>
                             <div class="h-px flex-1 bg-slate-100"></div>
                         </div>
 
-                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             {{-- Complaint Subject --}}
                             <div>
-                                <label for="subject" class="block text-xs font-bold text-[#073B65]">
+                                <label for="subject" class="block text-[11px] font-bold text-[#073B65]">
                                     Complaint Subject <span class="text-rose-600">*</span>
                                 </label>
                                 <input id="subject" type="text" wire:model="subject" maxlength="150"
                                     placeholder="e.g. Delayed exam transcript issuance" @error('subject')
                                     aria-invalid="true" aria-describedby="subject-error" @enderror
-                                    class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15" />
+                                    class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm" />
                                 @error('subject')
-                                <p id="subject-error" class="mt-1.5 text-xs font-semibold text-rose-600">{{ $message }}
-                                </p>
+                                <p id="subject-error" class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message
+                                    }}</p>
                                 @enderror
                             </div>
 
                             {{-- Date of Incident --}}
                             <div>
                                 <label for="incident_date"
-                                    class="flex items-center justify-between text-xs font-bold text-[#073B65]">
+                                    class="flex items-center justify-between text-[11px] font-bold text-[#073B65]">
                                     <span>Date of Incident</span>
                                     <span
-                                        class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
+                                        class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
                                         Optional
                                     </span>
                                 </label>
                                 <input id="incident_date" type="date" wire:model="incident_date"
                                     max="{{ now()->toDateString() }}" @error('incident_date') aria-invalid="true"
                                     aria-describedby="incident-date-error" @enderror
-                                    class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15" />
+                                    class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm" />
                                 @error('incident_date')
-                                <p id="incident-date-error" class="mt-1.5 text-xs font-semibold text-rose-600">{{
+                                <p id="incident-date-error" class="mt-1 text-[11px] font-semibold text-rose-600">{{
                                     $message }}</p>
                                 @enderror
                             </div>
@@ -864,7 +860,7 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                             <div class="sm:col-span-2"
                                 x-data="{ count: $wire.description ? $wire.description.length : 0 }">
                                 <div class="flex items-center justify-between">
-                                    <label for="description" class="block text-xs font-bold text-[#073B65]">
+                                    <label for="description" class="block text-[11px] font-bold text-[#073B65]">
                                         Detailed Description <span class="text-rose-600">*</span>
                                     </label>
                                     <span class="text-[11px] font-medium text-slate-400 tabular-nums">
@@ -872,31 +868,30 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                                     </span>
                                 </div>
 
-                                <textarea id="description" rows="5" wire:model="description"
+                                <textarea id="description" rows="3" wire:model="description"
                                     x-on:input="count = $event.target.value.length"
-                                    placeholder="Describe what happened clearly, including relevant dates, locations, reference numbers, and any prior steps taken..."
+                                    placeholder="Describe what happened clearly, including dates, locations, reference numbers, or prior steps taken..."
                                     @error('description') aria-invalid="true" aria-describedby="description-error"
                                     @enderror
-                                    class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15"></textarea>
+                                    class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs leading-relaxed text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm"></textarea>
 
-                                {{-- Helpful Documentation Hint --}}
+                                {{-- Compact Documentation Hint --}}
                                 <div
-                                    class="mt-2.5 flex items-start gap-2 rounded-xl border border-slate-200/70 bg-slate-50/80 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-500">
-                                    <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#019ed5]" fill="none"
-                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                    class="mt-1.5 flex items-center gap-1.5 rounded-lg border border-slate-200/70 bg-slate-50/80 px-3 py-1.5 text-[11px] text-slate-500">
+                                    <svg class="h-3.5 w-3.5 shrink-0 text-[#019ed5]" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="2" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
                                     </svg>
                                     <span>
-                                        <strong class="font-semibold text-slate-700">Tip for faster resolution:</strong>
-                                        Include specific dates, times, office/campus locations, or reference numbers
-                                        where applicable.
+                                        <strong class="font-semibold text-slate-700">Tip:</strong> Include dates,
+                                        campus/office locations, or reference numbers for faster resolution.
                                     </span>
                                 </div>
 
                                 @error('description')
-                                <p id="description-error" class="mt-1.5 text-xs font-semibold text-rose-600">{{ $message
-                                    }}</p>
+                                <p id="description-error" class="mt-1 text-[11px] font-semibold text-rose-600">{{
+                                    $message }}</p>
                                 @enderror
                             </div>
                         </div>
@@ -904,66 +899,74 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                 </div>
             </div>
 
-            <!-- CARD 3: SUPPORTING EVIDENCE -->
-            <!-- CARD 3: SUPPORTING EVIDENCE -->
-            <div
-                class="group overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50 transition-all duration-300 hover:border-slate-300/80">
-                {{-- Top Brand Accent Bar --}}
-                <div class="h-1.5 w-full bg-gradient-to-r from-[#073B65] via-[#0a4d82] to-[#019ed5]"></div>
 
-                <div class="p-5 sm:p-8">
+            <!-- CARD 3: COMPACT SUPPORTING EVIDENCE -->
+            <div
+                class="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:border-slate-300/80">
+                {{-- Top Brand Accent Bar --}}
+                <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#0a4d82] to-[#019ed5]"></div>
+
+                <div class="p-4 sm:p-5">
                     {{-- Card Header --}}
-                    <div
-                        class="flex flex-col gap-4 border-b border-slate-100 pb-6 sm:flex-row sm:items-center sm:justify-between">
-                        <div class="flex items-start gap-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+                        <div class="flex items-center gap-2.5">
                             <div
-                                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#073B65] to-[#0b4f85] text-sm font-extrabold tracking-wider text-white shadow-md shadow-[#073B65]/20">
+                                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#073B65] to-[#0b4f85] text-xs font-extrabold tracking-wider text-white shadow-xs">
                                 03
                             </div>
                             <div>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h4 class="text-base font-extrabold tracking-tight text-[#073B65] sm:text-lg">
+                                    <h4 class="text-sm font-extrabold tracking-tight text-[#073B65] sm:text-base">
                                         Supporting Attachments
                                     </h4>
                                     <span
-                                        class="hidden rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 sm:inline-block">
+                                        class="hidden rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 sm:inline-block">
                                         Step 3
                                     </span>
                                     <span
-                                        class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
+                                        class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
                                         Optional
                                     </span>
                                 </div>
-                                <p class="mt-1 text-xs leading-relaxed text-slate-500 sm:text-sm">
-                                    Attach relevant receipts, screenshots, or documents to support your submission.
+                                <p class="mt-0.5 text-[11px] text-slate-500">
+                                    Attach receipts, screenshots, or documents to support your submission.
                                 </p>
                             </div>
                         </div>
 
                         <span
-                            class="inline-flex items-center self-start rounded-full border border-slate-200/80 bg-slate-50 px-3 py-1 text-[11px] font-bold text-[#073B65] tabular-nums sm:self-center">
+                            class="inline-flex items-center rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold text-[#073B65] tabular-nums">
                             {{ count($attachments) }} / 5 Files Attached
                         </span>
                     </div>
 
-                    {{-- Upload Zone & File List --}}
-                    <div class="mt-6">
+                    {{-- Compact Upload Zone & File List --}}
+                    <div class="mt-3.5">
                         <label for="newAttachments"
-                            class="group/dropzone flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/60 px-6 py-7 text-center transition-all duration-200 hover:border-[#019ed5] hover:bg-sky-50/40 focus-within:border-[#019ed5] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#019ed5]/15">
-                            <div
-                                class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#073B65]/10 text-[#019ed5] transition-transform duration-200 group-hover/dropzone:-translate-y-0.5 group-hover/dropzone:bg-[#019ed5] group-hover/dropzone:text-white">
-                                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z" />
-                                </svg>
+                            class="group/dropzone flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/60 px-4 py-4 text-center transition-all duration-150 hover:border-[#019ed5] hover:bg-sky-50/40 focus-within:border-[#019ed5] focus-within:bg-white focus-within:ring-3 focus-within:ring-[#019ed5]/15 sm:flex-row sm:justify-between sm:text-left">
+                            <div class="flex flex-col items-center gap-2 sm:flex-row sm:gap-3">
+                                <div
+                                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#073B65]/10 text-[#019ed5] transition-colors group-hover/dropzone:bg-[#019ed5] group-hover/dropzone:text-white">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z" />
+                                    </svg>
+                                </div>
+
+                                <div>
+                                    <span class="block text-xs font-bold text-[#073B65] sm:text-sm">
+                                        Click to select files from your device
+                                    </span>
+                                    <span class="block text-[11px] text-slate-500">
+                                        JPG, JPEG, PNG, PDF, DOC, DOCX &bull; Up to 5 files &bull; Max 5 MB each
+                                    </span>
+                                </div>
                             </div>
 
-                            <span class="mt-3 text-xs font-bold text-[#073B65] sm:text-sm">
-                                Click to select files from your device
-                            </span>
-                            <span class="mt-1 text-[11px] text-slate-500">
-                                JPG, JPEG, PNG, PDF, DOC, DOCX &bull; Up to 5 files &bull; Max 5 MB each
+                            <span
+                                class="inline-flex shrink-0 items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-[#073B65] shadow-2xs transition group-hover/dropzone:border-[#019ed5] group-hover/dropzone:text-[#019ed5]">
+                                Choose Files
                             </span>
 
                             <input id="newAttachments" type="file" wire:model="newAttachments" multiple
@@ -972,7 +975,7 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
 
                         {{-- Uploading State --}}
                         <div wire:loading wire:target="newAttachments"
-                            class="mt-3 flex items-center gap-2.5 rounded-xl border border-[#019ed5]/25 bg-[#019ed5]/5 px-4 py-2.5 text-xs font-semibold text-[#073B65]">
+                            class="mt-2.5 flex items-center gap-2 rounded-xl border border-[#019ed5]/25 bg-[#019ed5]/5 px-3.5 py-2 text-xs font-semibold text-[#073B65]">
                             <svg class="h-4 w-4 animate-spin text-[#019ed5]" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
                                     stroke-width="4"></circle>
@@ -985,48 +988,48 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
 
                         {{-- Validation Errors --}}
                         @error('newAttachments')
-                        <p class="mt-2 text-xs font-semibold text-rose-600">{{ $message }}</p>
+                        <p class="mt-1.5 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                         @enderror
                         @error('newAttachments.*')
-                        <p class="mt-2 text-xs font-semibold text-rose-600">{{ $message }}</p>
+                        <p class="mt-1.5 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                         @enderror
                         @error('attachments')
-                        <p class="mt-2 text-xs font-semibold text-rose-600">{{ $message }}</p>
+                        <p class="mt-1.5 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                         @enderror
                         @error('attachments.*')
-                        <p class="mt-2 text-xs font-semibold text-rose-600">{{ $message }}</p>
+                        <p class="mt-1.5 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                         @enderror
 
                         {{-- Attached Files List --}}
                         @if (count($attachments) > 0)
-                        <div class="mt-5">
-                            <div class="mb-2.5 flex items-center justify-between">
-                                <span class="text-[11px] font-extrabold tracking-wider text-slate-400 uppercase">
+                        <div class="mt-3">
+                            <div class="mb-1.5 flex items-center justify-between">
+                                <span class="text-[10px] font-extrabold tracking-wider text-slate-400 uppercase">
                                     Selected Files
                                 </span>
-                                <span class="text-[11px] text-slate-400">
+                                <span class="text-[10px] text-slate-400">
                                     Stored upon submission
                                 </span>
                             </div>
 
-                            <ul class="space-y-2">
+                            <ul class="space-y-1.5">
                                 @foreach ($attachments as $index => $file)
                                 @php
                                 $extension = strtoupper(pathinfo($file->getClientOriginalName(), PATHINFO_EXTENSION));
                                 $sizeKb = number_format($file->getSize() / 1024, 1);
                                 @endphp
                                 <li
-                                    class="flex items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3.5 py-2.5 transition-colors hover:bg-slate-50">
-                                    <div class="flex min-w-0 items-center gap-3">
+                                    class="flex items-center justify-between gap-2.5 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 py-2 transition-colors hover:bg-slate-50">
+                                    <div class="flex min-w-0 items-center gap-2.5">
                                         <span
-                                            class="inline-flex shrink-0 items-center rounded-lg bg-[#073B65] px-2 py-1 text-[10px] font-extrabold tracking-wider text-white">
+                                            class="inline-flex shrink-0 items-center rounded-md bg-[#073B65] px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-white">
                                             {{ $extension ?: 'FILE' }}
                                         </span>
                                         <div class="min-w-0">
                                             <p class="truncate text-xs font-bold text-slate-800">
                                                 {{ $file->getClientOriginalName() }}
                                             </p>
-                                            <p class="text-[11px] text-slate-500 tabular-nums">
+                                            <p class="text-[10px] text-slate-500 tabular-nums">
                                                 {{ $sizeKb }} KB
                                             </p>
                                         </div>
@@ -1034,7 +1037,7 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
 
                                     <button type="button" wire:click="removeAttachment({{ $index }})"
                                         wire:loading.attr="disabled"
-                                        class="inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold text-rose-600 transition-colors hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50">
+                                        class="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold text-rose-600 transition-colors hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50">
                                         <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2"
                                             viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -1051,39 +1054,37 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                 </div>
             </div>
 
-            <!-- SUBMIT ACTION BAR -->
-            {{-- SUBMISSION ACTION BAR --}}
+            <!-- COMPACT SUBMIT ACTION BAR -->
             <div
-                class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50 transition-all duration-300 hover:border-slate-300/80">
+                class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:border-slate-300/80">
                 {{-- Subtle Brand Accent Line --}}
                 <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#0a4d82] to-[#019ed5]"></div>
 
-                <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-6">
+                <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-3.5">
                     {{-- Status & Verification Guidance --}}
                     <div class="space-y-1 text-xs">
                         <div wire:loading.remove wire:target="submit,newAttachments"
-                            class="flex items-start gap-2.5 text-slate-600">
-                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#019ed5]" fill="none" viewBox="0 0 24 24"
+                            class="flex items-center gap-2 text-slate-600">
+                            <svg class="h-4 w-4 shrink-0 text-[#019ed5]" fill="none" viewBox="0 0 24 24"
                                 stroke-width="2" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                             </svg>
-                            <p class="leading-relaxed">
-                                <span class="font-semibold text-[#073B65]">Ready to submit?</span>
-                                Please review your details—you will receive a tracking reference code immediately after
-                                submission.
+                            <p class="text-[11px] sm:text-xs">
+                                <span class="font-bold text-[#073B65]">Ready to submit?</span>
+                                You will receive a tracking reference code immediately after submission.
                             </p>
                         </div>
 
                         <div wire:loading.inline-flex wire:target="submit"
-                            class="items-center gap-2 font-semibold text-[#073B65]">
+                            class="items-center gap-2 text-[11px] font-semibold text-[#073B65] sm:text-xs">
                             <span class="h-2 w-2 animate-pulse rounded-full bg-[#019ed5]"></span>
                             <span>Logging your complaint, generating reference number, and sending
                                 confirmation...</span>
                         </div>
 
                         <div wire:loading.inline-flex wire:target="newAttachments"
-                            class="items-center gap-2 font-semibold text-[#019ed5]">
+                            class="items-center gap-2 text-[11px] font-semibold text-[#019ed5] sm:text-xs">
                             <span class="h-2 w-2 animate-pulse rounded-full bg-[#019ed5]"></span>
                             <span>Uploading attachment(s), please wait before submitting...</span>
                         </div>
@@ -1092,12 +1093,12 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                     {{-- Primary Submit Button --}}
                     <button type="submit" wire:loading.attr="disabled" wire:target="submit,newAttachments"
                         aria-live="polite"
-                        class="group inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-7 py-3.5 text-sm font-bold text-white shadow-md shadow-[#073B65]/20 transition-all duration-200 hover:-translate-y-0.5 hover:from-[#052e50] hover:to-[#073B65] hover:shadow-lg hover:shadow-[#073B65]/25 focus:outline-none focus:ring-4 focus:ring-[#019ed5]/25 active:translate-y-0 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto">
+                        class="group inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition-all duration-150 hover:from-[#052e50] hover:to-[#073B65] focus:outline-none focus:ring-3 focus:ring-[#019ed5]/25 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm">
                         {{-- Default State --}}
                         <span wire:loading.remove wire:target="submit,newAttachments"
                             class="inline-flex items-center gap-2">
                             <span>Submit Complaint</span>
-                            <svg class="h-4 w-4 text-[#F4C542] transition-transform duration-200 group-hover:translate-x-0.5"
+                            <svg class="h-4 w-4 text-[#F4C542] transition-transform duration-150 group-hover:translate-x-0.5"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                             </svg>
@@ -1118,7 +1119,7 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                         </span>
 
                         {{-- Submitting Complaint State --}}
-                        <span wire:loading.inline-flex wire:target="submit" class="items-center gap-2.5">
+                        <span wire:loading.inline-flex wire:target="submit" class="items-center gap-2">
                             <svg class="h-4 w-4 animate-spin text-[#F4C542]" xmlns="http://www.w3.org/2000/svg"
                                 fill="none" viewBox="0 0 24 24" aria-hidden="true">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"

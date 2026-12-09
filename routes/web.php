@@ -5,15 +5,12 @@ use Illuminate\Support\Facades\{Gate, Route, Storage};
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 use App\Models\{Complaint, ComplaintAttachment, Feedback};
-
 /*
 |--------------------------------------------------------------------------
 | Public Portal Routes
 |--------------------------------------------------------------------------
 */
-
 Route::view('/', 'welcome')->name('home');
-
 /*
 |--------------------------------------------------------------------------
 | Public Complaints & Feedback Routes
@@ -36,6 +33,7 @@ Route::prefix('feedback')->name('feedback.')->group(function () {
 */
 
 Route::middleware(['auth', 'verified'])->group(function () {
+
     Route::view('/dashboard', 'dashboard')->name('dashboard');
 
     Route::prefix('admin')->name('admin.')->group(function () {
@@ -63,17 +61,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('complaints');
 
         Route::get('/attachments/{attachment}/download', function (ComplaintAttachment $attachment) {
-            if (Gate::has('download-attachments')) {
-                Gate::authorize('download-attachments');
-            }
+            Gate::authorize('download-attachments', $attachment);
 
             $disk = Storage::disk('local');
             $path = $attachment->file_path;
 
-            abort_unless($path && $disk->exists($path), 404);
+            abort_unless(filled($path) && $disk->exists($path), 404);
 
-            return $disk->download($path, $attachment->original_name ?? basename($path));
-        })->name('attachments.download');
+            $downloadName = basename($attachment->original_name ?: $path);
+
+            return response()->download($disk->path($path), $downloadName);
+        })
+            ->middleware('auth')
+            ->name('attachments.download');
 
         // Feedback
         Route::livewire('/feedback', 'pages::admin.feedback')
@@ -139,11 +139,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
                             'submitter_email',
                             'admin_notes',
                         ])
-                        ->when($from, fn ($q) => $q->whereDate('created_at', '>=', $from))
-                        ->when($to, fn ($q) => $q->whereDate('created_at', '<=', $to))
-                        ->when($status, fn ($q) => $q->where('status', $status))
-                        ->when($category, fn ($q) => $q->where('feedback_type', $category))
-                        ->when($rating, fn ($q) => $q->where('rating', (int) $rating))
+                        ->when($from, fn($q) => $q->whereDate('created_at', '>=', $from))
+                        ->when($to, fn($q) => $q->whereDate('created_at', '<=', $to))
+                        ->when($status, fn($q) => $q->where('status', $status))
+                        ->when($category, fn($q) => $q->where('feedback_type', $category))
+                        ->when($rating, fn($q) => $q->where('rating', (int) $rating))
                         ->orderBy('id')
                         ->chunkById(200, function ($rows) use ($handle): void {
                             foreach ($rows as $row) {
@@ -204,10 +204,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
                             'resolution_notes',
                             'resolved_at',
                         ])
-                        ->when($from, fn ($q) => $q->whereDate('created_at', '>=', $from))
-                        ->when($to, fn ($q) => $q->whereDate('created_at', '<=', $to))
-                        ->when($status, fn ($q) => $q->where('status', $status))
-                        ->when($category, fn ($q) => $q->where('category', $category))
+                        ->when($from, fn($q) => $q->whereDate('created_at', '>=', $from))
+                        ->when($to, fn($q) => $q->whereDate('created_at', '<=', $to))
+                        ->when($status, fn($q) => $q->where('status', $status))
+                        ->when($category, fn($q) => $q->where('category', $category))
                         ->orderBy('id')
                         ->chunkById(200, function ($rows) use ($handle): void {
                             foreach ($rows as $row) {
@@ -243,4 +243,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 });
 
-require __DIR__.'/settings.php';
+require __DIR__ . '/settings.php';

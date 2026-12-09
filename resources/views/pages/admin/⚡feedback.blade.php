@@ -98,34 +98,16 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
             ->get();
     }
 
-    protected function scopedFeedbackQuery()
+   protected function scopedFeedbackQuery()
     {
-        $user = Auth::user();
-        $query = Feedback::query();
-
-        if ($user && ! $this->canViewAllDepartments) {
-            if (method_exists(Feedback::class, 'scopeVisibleTo')) {
-                $query->visibleTo($user);
-            } else {
-                $deptName = $user->departmentRelation?->name ?? $user->department;
-                $query->where(function ($q) use ($user, $deptName) {
-                    if (filled($user->department_id)) {
-                        $q->where('department_id', $user->department_id);
-                    }
-                    if (filled($deptName)) {
-                        $q->orWhere('department', $deptName);
-                    }
-                });
-            }
-        }
-
-        return $query;
+        return Feedback::query()->visibleTo(Auth::user());
     }
 
     #[Computed]
     public function feedbackItems()
     {
         return $this->scopedFeedbackQuery()
+            ->with('departmentRelation')
             ->when(filled($this->search), function ($query) {
                 $term = '%'.trim($this->search).'%';
                 $query->where(function ($q) use ($term) {
@@ -144,14 +126,20 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
                 $this->canViewAllDepartments && filled($this->departmentFilter),
                 function ($q) {
                     if ($this->departmentFilter === 'unassigned') {
-                        $q->where(function ($sub) {
-                            $sub->whereNull('department')->orWhere('department', '');
-                        });
+                        $q->whereNull('department_id')
+                            ->where(function ($sub) {
+                                $sub->whereNull('department')->orWhere('department', '');
+                            });
                     } else {
-                        $deptName = Department::find((int) $this->departmentFilter)?->name;
-                        if ($deptName) {
-                            $q->where('department', $deptName);
-                        }
+                        $deptId = (int) $this->departmentFilter;
+                        $deptName = Department::find($deptId)?->name;
+
+                        $q->where(function ($sub) use ($deptId, $deptName) {
+                            $sub->where('department_id', $deptId);
+                            if (filled($deptName)) {
+                                $sub->orWhere('department', $deptName);
+                            }
+                        });
                     }
                 }
             )
@@ -339,23 +327,24 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
         <div>
             <div class="flex flex-wrap items-center gap-2">
                 @can('dashboard.view')
-                    <a href="/admin"
-                        class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:text-[#019ed5]">
-                        &larr; Overview
-                    </a>
+                <a href="/admin"
+                    class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:text-[#019ed5]">
+                    &larr; Overview
+                </a>
                 @endcan
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Community Insights</span>
                 @if ($this->canViewAllDepartments)
-                    <span class="rounded-full bg-[#073B65] px-2.5 py-0.5 text-[10px] font-bold text-[#F4C542]">
-                        All Departments Access
-                    </span>
+                <span class="rounded-full bg-[#073B65] px-2.5 py-0.5 text-[10px] font-bold text-[#F4C542]">
+                    All Departments Access
+                </span>
                 @else
-                    @php
-                        $officerDept = auth()->user()?->departmentRelation?->name ?? auth()->user()?->department;
-                    @endphp
-                    <span class="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold text-[#075985]">
-                        {{ $officerDept ? 'Department: '.$officerDept : 'Department Scoped' }}
-                    </span>
+                @php
+                $officerDept = auth()->user()?->departmentRelation?->name ?? auth()->user()?->department;
+                @endphp
+                <span
+                    class="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold text-[#075985]">
+                    {{ $officerDept ? 'Department: '.$officerDept : 'Department Scoped' }}
+                </span>
                 @endif
             </div>
             <h2 class="mt-2 text-xl font-extrabold tracking-tight text-[#073B65] sm:text-2xl">
@@ -367,11 +356,11 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
         </div>
 
         @can('complaints.view')
-            <a href="/admin/complaints"
-                class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#073B65] px-4 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#052e50]">
-                <span>Complaints Register</span>
-                <span>&rarr;</span>
-            </a>
+        <a href="/admin/complaints"
+            class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#073B65] px-4 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#052e50]">
+            <span>Complaints Register</span>
+            <span>&rarr;</span>
+        </a>
         @endcan
     </div>
 
@@ -457,7 +446,7 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
     </div>
 
     @php
-        $canShowActionColumn = $this->canInspectFeedback || $this->canUpdateStatus;
+    $canShowActionColumn = $this->canInspectFeedback || $this->canUpdateStatus;
     @endphp
 
     <!-- Feedback Table -->
@@ -514,7 +503,8 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
                         <td class="whitespace-nowrap px-5 py-4 align-top">
                             @if ($item->rating)
                             <span class="text-xs font-extrabold text-amber-500">
-                                {{ str_repeat('★', $item->rating) }}<span class="text-slate-200">{{ str_repeat('★', 5 - $item->rating) }}</span>
+                                {{ str_repeat('★', $item->rating) }}<span class="text-slate-200">{{ str_repeat('★', 5 -
+                                    $item->rating) }}</span>
                             </span>
                             <p class="text-[11px] text-slate-400">{{ $item->rating }} / 5</p>
                             @else
@@ -545,12 +535,12 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
                         <td class="whitespace-nowrap px-5 py-4 text-right align-top">
                             <div class="inline-flex items-center gap-2">
                                 @if ($item->status === 'new')
-                                    @can('feedback.update-status')
-                                    <button type="button" wire:click="quickMarkReviewed({{ $item->id }})"
-                                        class="cursor-pointer rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#019ed5] transition hover:border-[#019ed5]">
-                                        Mark Reviewed
-                                    </button>
-                                    @endcan
+                                @can('feedback.update-status')
+                                <button type="button" wire:click="quickMarkReviewed({{ $item->id }})"
+                                    class="cursor-pointer rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#019ed5] transition hover:border-[#019ed5]">
+                                    Mark Reviewed
+                                </button>
+                                @endcan
                                 @endif
 
                                 @can('feedback.inspect')
@@ -567,7 +557,8 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
                     <tr>
                         <td colspan="{{ $canShowActionColumn ? 6 : 5 }}" class="px-6 py-12 text-center">
                             <p class="text-sm font-bold text-[#073B65]">No feedback entries match your filters</p>
-                            <p class="mt-1 text-xs text-slate-500">Try clearing your search or resetting the filters above.</p>
+                            <p class="mt-1 text-xs text-slate-500">Try clearing your search or resetting the filters
+                                above.</p>
                         </td>
                     </tr>
                     @endforelse
@@ -644,12 +635,14 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
                         </div>
 
                         <div class="mt-2 flex flex-wrap gap-3 text-slate-500">
-                            <span>Type: <strong class="text-slate-700">{{ $this->feedbackTypes[$fb->feedback_type] ?? $fb->feedback_type }}</strong></span>
+                            <span>Type: <strong class="text-slate-700">{{ $this->feedbackTypes[$fb->feedback_type] ??
+                                    $fb->feedback_type }}</strong></span>
                             @if ($fb->department)
                             <span>• Area: <strong class="text-slate-700">{{ $fb->department }}</strong></span>
                             @endif
                             @if ($fb->role_type)
-                            <span>• Role: <strong class="text-slate-700">{{ ucfirst(str_replace('_', ' ', $fb->role_type)) }}</strong></span>
+                            <span>• Role: <strong class="text-slate-700">{{ ucfirst(str_replace('_', ' ',
+                                    $fb->role_type)) }}</strong></span>
                             @endif
                         </div>
                     </div>
@@ -710,7 +703,8 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
                     </form>
                     @else
                     <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-500">
-                        You have read-only inspection access to this entry. Updating review status or notes requires the <code class="font-mono font-semibold text-slate-700">feedback.update-status</code> permission.
+                        You have read-only inspection access to this entry. Updating review status or notes requires the
+                        <code class="font-mono font-semibold text-slate-700">feedback.update-status</code> permission.
                     </div>
                     @endcan
                 </div>

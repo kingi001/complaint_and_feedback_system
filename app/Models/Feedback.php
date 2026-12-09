@@ -1,8 +1,9 @@
 <?php
 
 namespace App\Models;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\{Builder, Model};
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Feedback extends Model
@@ -59,8 +60,36 @@ class Feedback extends Model
             }
         });
     }
-    public function department(): BelongsTo
+    public function departmentRelation(): BelongsTo
     {
-        return $this->belongsTo(Department::class);
+        return $this->belongsTo(Department::class, 'department_id');
+    }
+    public function scopeVisibleTo(Builder $query, ?User $user): Builder
+    {
+        if (! $user) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        if ($user->can('feedback.view-all')) {
+            return $query;
+        }
+
+        $deptId = $user->department_id;
+        $deptName = $user->departmentRelation?->name ?? $user->department;
+
+        if (! $deptId && blank($deptName)) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where(function (Builder $q) use ($deptId, $deptName) {
+            if ($deptId) {
+                $q->where('department_id', $deptId);
+            }
+
+            if (filled($deptName)) {
+                $method = $deptId ? 'orWhere' : 'where';
+                $q->{$method}('department', $deptName);
+            }
+        });
     }
 }

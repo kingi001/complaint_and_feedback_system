@@ -25,9 +25,10 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
         $resolvedComplaints = Complaint::query()->visibleTo($user)->whereIn('status', ['resolved', 'closed'])->count();
         $newSubmitted = Complaint::query()->visibleTo($user)->where('status', 'submitted')->count();
 
-        $totalFeedback = Feedback::count();
-        $newFeedback = Feedback::where('status', 'new')->count();
-        $avgRating = Feedback::whereNotNull('rating')->avg('rating');
+        $feedbackBase = Feedback::query()->visibleTo($user);
+        $totalFeedback = (clone $feedbackBase)->count();
+        $newFeedback = (clone $feedbackBase)->where('status', 'new')->count();
+        $avgRating = (clone $feedbackBase)->whereNotNull('rating')->avg('rating');
 
         return [
             'total_complaints'    => $totalComplaints,
@@ -58,6 +59,8 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
     public function recentFeedback()
     {
         return Feedback::query()
+            ->visibleTo(Auth::user())
+            ->with('departmentRelation')
             ->latest()
             ->take(5)
             ->get();
@@ -98,7 +101,10 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
 
     public function markFeedbackReviewed(int $feedbackId): void
     {
-        $feedback = Feedback::findOrFail($feedbackId);
+        $feedback = Feedback::query()
+            ->visibleTo(Auth::user())
+            ->findOrFail($feedbackId);
+            
         $feedback->update(['status' => 'reviewed']);
 
         unset($this->stats, $this->recentFeedback);

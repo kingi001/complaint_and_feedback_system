@@ -108,7 +108,7 @@
                 class="pointer-events-none absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-[#073B65]/5 blur-2xl">
             </div>
 
-            <div class="relative mx-auto flex max-w-3xl flex-col items-center text-center">
+            <div class="relative mx-auto flex max-w-4xl flex-col items-center text-center">
 
                 <!-- Brand Logo Container (Clean white surface so logo stands out clearly) -->
                 <img src="{{ asset('images/BMA_Logo.png') }}" alt="Bandari Maritime Academy Logo"
@@ -200,7 +200,7 @@
                     </span>
 
                     <!-- Main Heading -->
-                    <h2 class="mt-2.5 text-2xl font-extrabold tracking-tight text-[#073B65] sm:text-3xl">
+                    <h2 class="mt-2.5 text-2xl font-extrabold tracking-tight text-[#073B65] sm:text-2xl">
                         How Can We Help You?
                     </h2>
 
@@ -222,169 +222,6 @@
 
                 </div>
 
-                <!-- SERVICE CARDS -->
-                {{-- <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
-
-                    <!-- COMPLAINT CARD -->
-                    <article
-                        class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-xl">
-
-                        <div class="h-1.5 bg-[#073B65]"></div>
-
-                        <div class="flex flex-1 flex-col p-7 sm:p-8">
-
-                            <div class="flex items-center justify-between">
-
-                                <div
-                                    class="flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-50 text-[#075985] ring-1 ring-sky-100 transition group-hover:bg-[#073B65] group-hover:text-white">
-
-                                    <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                            d="M7 3h8l4 4v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                            d="M14 3v5h5M8 12h8M8 16h8" />
-                                    </svg>
-
-                                </div>
-
-                                <span class="rounded-full bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-500">
-                                    Report an issue
-                                </span>
-
-                            </div>
-
-                            <h3 class="mt-6 text-xl font-bold text-[#073B65]">
-                                Submit a Complaint
-                            </h3>
-
-                            <p class="mt-3 flex-grow text-sm leading-7 text-slate-600">
-                                Report a concern involving our services, facilities,
-                                staff or student experience. Your complaint will be
-                                recorded for review and appropriate action.
-                            </p>
-
-                            <a href="/complaints/create"
-                                class="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#073B65] px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#052e50] focus:outline-none focus:ring-4 focus:ring-sky-100">
-
-                                Submit a Complaint
-
-                                <svg class="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none"
-                                    stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M5 12h14m-6-6l6 6-6 6" />
-                                </svg>
-
-                            </a>
-
-                        </div>
-                    </article>
-
-                    <!-- FEEDBACK CARD -->
-                    <article
-                        class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-xl">
-
-                        <div class="h-1.5 bg-[#019ed5]"></div>
-
-                        <div class="flex flex-1 flex-col p-7 sm:p-8">
-
-                            <div class="flex items-center justify-between">
-
-                                <div
-                                    class="flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-50 text-[#019ed5] ring-1 ring-sky-100 transition group-hover:bg-[#019ed5] group-hover:text-white">
-
-                                    <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                            d="M12 3l2.8 5.7 6.3.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3 1.1-6.4-4.6-4.5 6.3-.9L12 3z" />
-                                    </svg>
-
-                                </div>
-
-                                <span class="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-[#075985]">
-                                    Share your experience
-                                </span>
-
-                            </div>
-
-                            <h3 class="mt-6 text-xl font-bold text-[#073B65]">
-                                Give Feedback
-                            </h3>
-
-                            <p class="mt-3 flex-grow text-sm leading-7 text-slate-600">
-                                Share an idea, suggestion, compliment or rate
-                                a service. Your feedback helps us identify
-                                opportunities to improve the Academy.
-                            </p>
-
-                            <a href="/feedback/create"
-                                class="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#019ed5] bg-white px-5 py-3.5 text-sm font-bold text-[#075985] transition hover:bg-[#019ed5] hover:text-white focus:outline-none focus:ring-4 focus:ring-sky-100">
-
-                                Give Feedback
-
-                                <svg class="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none"
-                                    stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M5 12h14m-6-6l6 6-6 6" />
-                                </svg>
-
-                            </a>
-
-                        </div>
-                    </article>
-
-                    <!-- TRACK COMPLAINT CARD -->
-                    <article
-                        class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-200 hover:shadow-xl">
-
-                        <div class="h-1.5 bg-amber-500"></div>
-
-                        <div class="flex flex-1 flex-col p-7 sm:p-8">
-
-                            <div class="flex items-center justify-between">
-
-                                <div
-                                    class="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 ring-1 ring-amber-100 transition group-hover:bg-amber-500 group-hover:text-white">
-
-                                    <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.8" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                            d="M15.5 15.5L21 21M10.5 7v3.5" />
-                                    </svg>
-
-                                </div>
-
-                                <span class="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
-                                    Check progress
-                                </span>
-
-                            </div>
-
-                            <h3 class="mt-6 text-xl font-bold text-[#073B65]">
-                                Track Your Complaint
-                            </h3>
-
-                            <p class="mt-3 flex-grow text-sm leading-7 text-slate-600">
-                                View the progress of your submitted complaint
-                                and check available updates using your unique
-                                complaint reference number.
-                            </p>
-
-                            <a href="/complaints/track"
-                                class="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-3.5 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-100">
-
-                                Track Complaint
-
-                                <svg class="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none"
-                                    stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M5 12h14m-6-6l6 6-6 6" />
-                                </svg>
-
-                            </a>
-
-                        </div>
-                    </article>
-
-                </div> --}}
                 <!-- SERVICE CARDS -->
                 <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
 
@@ -622,36 +459,35 @@
 
             <!-- PRIVACY & TRUST SECTION -->
             <!-- PRIVACY & TRUST SECTION -->
-            <section class="mt-10">
-
+            <section aria-label="Confidentiality and Privacy Assurance" class="mt-8">
                 <div
-                    class="relative overflow-hidden rounded-2xl border border-sky-100 bg-gradient-to-br from-white via-sky-50/60 to-slate-50 shadow-sm">
+                    class="group relative overflow-hidden rounded-2xl border border-sky-200/80 bg-gradient-to-br from-white via-sky-50/65 to-slate-50 shadow-sm transition-all duration-300 hover:border-[#019ed5]/40 hover:shadow-md">
 
-                    <!-- Left Brand Accent Bar (Desktop) & Top Bar (Mobile) -->
+                    <!-- Top Tri-Color Bar (Mobile) & Left Tri-Color Bar (Desktop) -->
                     <div class="h-1.5 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542] sm:hidden">
                     </div>
                     <div
-                        class="hidden sm:block sm:absolute sm:inset-y-0 sm:left-0 sm:w-1.5 sm:bg-gradient-to-b sm:from-[#073B65] sm:via-[#019ed5] sm:to-[#F4C542]">
+                        class="hidden sm:absolute sm:inset-y-0 sm:left-0 sm:block sm:w-1.5 sm:bg-gradient-to-b sm:from-[#073B65] sm:via-[#019ed5] sm:to-[#F4C542]">
                     </div>
 
                     <!-- Subtle Decorative Corner Glow -->
                     <div
-                        class="pointer-events-none absolute -bottom-16 -right-16 h-48 w-48 rounded-full bg-[#019ed5]/[0.06] blur-2xl">
+                        class="pointer-events-none absolute -bottom-16 -right-16 h-48 w-48 rounded-full bg-[#019ed5]/[0.07] blur-2xl transition-transform duration-500 group-hover:scale-125">
                     </div>
 
                     <div
                         class="relative flex flex-col items-center gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8 sm:pl-9">
 
-                        <!-- Left Content: Icon + Text -->
+                        <!-- Left Content: Shield Icon + Copy -->
                         <div
                             class="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left">
 
                             <!-- Shield Icon Badge -->
                             <div
-                                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#073B65] to-[#075985] text-white shadow-md shadow-[#073B65]/15 ring-4 ring-sky-100/80 sm:h-14 sm:w-14">
-                                <svg class="h-6 w-6 sm:h-7 sm:w-7" fill="none" stroke="currentColor"
+                                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#073B65] to-[#0a4d82] text-white shadow-md shadow-[#073B65]/15 ring-4 ring-sky-100/90 transition-transform duration-300 group-hover:scale-105 sm:h-14 sm:w-14">
+                                <svg class="h-6 w-6 text-[#F4C542] sm:h-7 sm:w-7" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
                                         d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                                 </svg>
                             </div>
@@ -659,13 +495,13 @@
                             <div>
                                 <!-- Eyebrow Badge -->
                                 <div
-                                    class="inline-flex items-center gap-1.5 rounded-full bg-sky-100/70 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#075985]">
+                                    class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/70 bg-sky-100/70 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#075985]">
                                     <span class="h-1.5 w-1.5 rounded-full bg-[#019ed5]"></span>
-                                    Confidentiality & Assurance
+                                    Confidentiality &amp; Assurance
                                 </div>
 
                                 <h3 class="mt-1.5 text-lg font-extrabold tracking-tight text-[#073B65]">
-                                    Your Privacy & Voice Matter
+                                    Your Privacy &amp; Voice Matter
                                 </h3>
 
                                 <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
@@ -681,7 +517,7 @@
                             class="flex shrink-0 flex-wrap items-center justify-center gap-2 sm:flex-col sm:items-end lg:flex-row">
 
                             <span
-                                class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#073B65] shadow-2xs">
+                                class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/90 bg-white px-3.5 py-1.5 text-xs font-bold text-[#073B65] shadow-2xs transition-colors hover:border-[#019ed5]">
                                 <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -691,7 +527,7 @@
                             </span>
 
                             <span
-                                class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#073B65] shadow-2xs">
+                                class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/90 bg-white px-3.5 py-1.5 text-xs font-bold text-[#073B65] shadow-2xs transition-colors hover:border-[#019ed5]">
                                 <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -701,8 +537,8 @@
                             </span>
 
                             <span
-                                class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#073B65] shadow-2xs">
-                                <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="none" stroke="currentColor"
+                                class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/90 bg-white px-3.5 py-1.5 text-xs font-bold text-[#073B65] shadow-2xs transition-colors hover:border-[#019ed5]">
+                                <svg class="h-3.5 w-3.5 text-emerald-600" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                         d="M5 13l4 4L19 7" />
@@ -715,7 +551,6 @@
                     </div>
 
                 </div>
-
             </section>
 
         </div>
@@ -723,74 +558,68 @@
     </main>
 
     <!-- Footer -->
+    <!-- Compact Footer -->
     <footer class="relative overflow-hidden bg-gradient-to-b from-[#073B65] to-[#04233d] text-white">
 
         <!-- Top Tri-Color Brand Accent Bar -->
         <div class="h-1 w-full bg-gradient-to-r from-[#019ed5] via-[#38bdf8] to-[#F4C542]"></div>
 
-        <!-- Subtle Decorative Background Glows -->
-        <div class="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#019ed5]/10 blur-3xl">
-        </div>
-        <div class="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-white/[0.03] blur-3xl">
+        <!-- Subtle Decorative Background Glow -->
+        <div class="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-[#019ed5]/10 blur-2xl">
         </div>
 
-        <!-- Aligned to max-w-6xl to match Header & Main Content -->
-        <div class="relative mx-auto max-w-6xl px-4 py-8 sm:px-8 lg:px-10">
+        <div class="relative mx-auto max-w-6xl px-4 py-4 sm:px-8 sm:py-5 lg:px-10">
 
             <!-- Top Row: Branding & Quick Navigation -->
-            <div class="flex flex-col items-center justify-between gap-6 sm:flex-row sm:items-center">
+            <div class="flex flex-col items-center justify-between gap-3.5 sm:flex-row">
 
                 <!-- Academy Branding -->
-                <div class="flex flex-col items-center gap-3.5 text-center sm:flex-row sm:text-left">
-
-                    <!-- Crisp White Logo Badge matching Header & Hero -->
+                <div class="flex items-center gap-3 text-left">
                     <div
-                        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-md ring-2 ring-white/20">
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white p-1 shadow-xs ring-1 ring-white/20">
                         <img src="{{ asset('images/BMA_Logo.png') }}" alt="Bandari Maritime Academy Logo"
                             class="h-full w-full object-contain" />
                     </div>
 
                     <div>
-                        <p class="text-sm font-extrabold tracking-wide text-white uppercase sm:text-base">
+                        <p class="text-xs font-extrabold tracking-wide text-white uppercase sm:text-sm">
                             Bandari Maritime Academy
                         </p>
-
-                        <div class="mt-1 flex items-center justify-center gap-2 sm:justify-start">
-                            <span class="h-[2px] w-5 rounded-full bg-[#F4C542]"></span>
-                            <p class="text-[11px] font-semibold uppercase tracking-[0.15em] text-sky-200">
-                                Complaints and Feedback Management System
+                        <div class="mt-0.5 flex items-center gap-1.5">
+                            <span class="h-[2px] w-4 rounded-full bg-[#F4C542]"></span>
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-200">
+                                Complaints &amp; Feedback Management System
                             </p>
                         </div>
                     </div>
-
                 </div>
 
                 <!-- Quick Portal Links -->
                 <nav aria-label="Footer Navigation"
-                    class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-sky-100 sm:text-sm">
-                    <a href="/complaints/create" class="transition-colors hover:text-[#38bdf8]">
+                    class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs font-semibold text-sky-100">
+                    <a href="/complaints/create" wire:navigate class="transition-colors hover:text-[#38bdf8]">
                         Submit Complaint
                     </a>
-                    <a href="/feedback/create" class="transition-colors hover:text-[#38bdf8]">
+                    <a href="/feedback/create" wire:navigate class="transition-colors hover:text-[#38bdf8]">
                         Give Feedback
                     </a>
-                    <a href="/complaints/track" class="transition-colors hover:text-[#F4C542]">
+                    <a href="/complaints/track" wire:navigate class="transition-colors hover:text-[#F4C542]">
                         Track Status
                     </a>
                 </nav>
 
             </div>
 
-            <!-- Divider -->
-            <div class="my-6 border-t border-white/10"></div>
+            <!-- Slim Divider -->
+            <div class="my-3 border-t border-white/10"></div>
 
             <!-- Bottom Row: Copyright & Tagline -->
-            <div class="flex flex-col items-center justify-between gap-3 text-xs text-sky-200/80 sm:flex-row">
+            <div class="flex flex-col items-center justify-between gap-1.5 text-[11px] text-sky-200/80 sm:flex-row">
                 <p class="text-center sm:text-left">
-                    © {{ date('Y') }} Bandari Maritime Academy. All rights reserved.
+                    &copy; {{ date('Y') }} Bandari Maritime Academy ICT Division. All rights reserved.
                 </p>
 
-                <div class="flex items-center gap-2 text-center sm:text-right">
+                <div class="flex items-center gap-1.5 text-center sm:text-right">
                     <span class="h-1.5 w-1.5 rounded-full bg-[#F4C542]"></span>
                     <p>Your voice matters. We listen &amp; act.</p>
                 </div>

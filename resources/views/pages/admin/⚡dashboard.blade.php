@@ -128,7 +128,6 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
             default                    => 'General',
         };
     }
-
     public function getStatusBadge(string $status): array
     {
         return match ($status) {

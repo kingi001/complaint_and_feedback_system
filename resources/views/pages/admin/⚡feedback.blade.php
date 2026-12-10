@@ -80,13 +80,13 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
     #[Computed]
     public function canInspectFeedback(): bool
     {
-        return (bool) Auth::user()?->can('feedback.inspect');
+        return (bool) Auth::user()?->authorize('feedback.inspect');
     }
 
     #[Computed]
     public function canUpdateStatus(): bool
     {
-        return (bool) Auth::user()?->can('feedback.update-status');
+        return (bool) Auth::user()?->authorize('feedback.update-status');
     }
 
     #[Computed]

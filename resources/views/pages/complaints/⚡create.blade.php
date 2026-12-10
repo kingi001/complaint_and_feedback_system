@@ -1,11 +1,11 @@
 <?php
 
 use App\Mail\ComplaintStatusMail;
+use Illuminate\Support\Facades\Mail;
 use App\Models\Complaint;
 use App\Models\Department;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
@@ -218,19 +218,6 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                 'status'              => 'submitted',
             ]);
 
-            if (! $complaint->is_anonymous && filled($complaint->submitter_email)) {
-                try {
-                    Mail::to($complaint->submitter_email)->send(
-                        new ComplaintStatusMail($complaint, 'submitted')
-                    );
-                } catch (\Throwable $e) {
-                    Log::warning('Failed to send complaint confirmation email.', [
-                        'reference_number' => $complaint->reference_number,
-                        'error'            => $e->getMessage(),
-                    ]);
-                }
-            }
-
             foreach ($this->attachments as $file) {
                 $storedPath = $file->store('complaint-attachments', 'local');
                 $complaint->attachments()->create([
@@ -243,7 +230,20 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
 
             return $complaint;
         });
-
+        // 4. Queue confirmation email AFTER transaction commits so the record exists in DB
+        if (! $complaint->is_anonymous && filled($complaint->submitter_email)) {
+            try {
+                Mail::to($complaint->submitter_email)->queue(
+                    new ComplaintStatusMail($complaint, 'submitted')
+                );
+            } catch (\Throwable $e) {
+                Log::warning('Failed to queue complaint confirmation email.', [
+                    'reference_number' => $complaint->reference_number,
+                    'email'            => $complaint->submitter_email,
+                    'error'            => $e->getMessage(),
+                ]);
+            }
+        }
         $wasAnonymous = $this->is_anonymous;
         $reference = $complaint->reference_number;
         $this->reset();
@@ -251,7 +251,6 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
         $this->submittedReference = $reference;
         $this->submittedAnonymously = $wasAnonymous;
     }
-
     public function submitAnother(): void
     {
         $this->reset();
@@ -721,7 +720,7 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                             <div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <h4 class="text-sm font-extrabold tracking-tight text-[#073B65] sm:text-base">
-                                        Complaint Details 
+                                        Complaint Details
                                         {{-- &amp; Routing --}}
                                     </h4>
                                     <span

@@ -72,21 +72,21 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
     }
 
     #[Computed]
-    public function canViewAllDepartments(): bool
+    public function canViewAllFeedback(): bool
     {
-        return (bool) Auth::user()?->can('feedback.view-all');
+        return Auth::user()?->can('feedback.view-all')??false;
     }
 
     #[Computed]
     public function canInspectFeedback(): bool
     {
-        return (bool) Auth::user()?->authorize('feedback.inspect');
+        return Auth::user()?->can('feedback.inspect')??false;
     }
 
     #[Computed]
     public function canUpdateStatus(): bool
     {
-        return (bool) Auth::user()?->authorize('feedback.update-status');
+        return Auth::user()->can('feedback.update-status') ?? false;
     }
 
     #[Computed]
@@ -123,7 +123,7 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
             ->when(filled($this->ratingFilter), fn ($q) => $q->where('rating', (int) $this->ratingFilter))
             ->when(filled($this->statusFilter), fn ($q) => $q->where('status', $this->statusFilter))
             ->when(
-                $this->canViewAllDepartments && filled($this->departmentFilter),
+                $this->canViewAllFeedback && filled($this->departmentFilter),
                 function ($q) {
                     if ($this->departmentFilter === 'unassigned') {
                         $q->whereNull('department_id')
@@ -333,7 +333,7 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
                 </a>
                 @endcan
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Community Insights</span>
-                @if ($this->canViewAllDepartments)
+                @if ($this->canViewAllFeedback)
                 <span class="rounded-full bg-[#073B65] px-2.5 py-0.5 text-[10px] font-bold text-[#F4C542]">
                     All Departments Access
                 </span>
@@ -368,7 +368,7 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
     <div class="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs sm:p-5">
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-12">
             <!-- Search -->
-            <div class="{{ $this->canViewAllDepartments ? 'sm:col-span-3' : 'sm:col-span-4' }}">
+            <div class="{{ $this->canViewAllFeedback ? 'sm:col-span-3' : 'sm:col-span-4' }}">
                 <label for="fbSearch" class="sr-only">Search feedback</label>
                 <div class="relative">
                     <input id="fbSearch" type="text" wire:model.live.debounce.300ms="search"
@@ -383,7 +383,7 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
             </div>
 
             <!-- Type Filter -->
-            <div class="{{ $this->canViewAllDepartments ? 'sm:col-span-2' : 'sm:col-span-3' }}">
+            <div class="{{ $this->canViewAllFeedback ? 'sm:col-span-2' : 'sm:col-span-3' }}">
                 <label for="typeFilter" class="sr-only">Filter by type</label>
                 <select id="typeFilter" wire:model.live="typeFilter"
                     class="block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-sky-100 sm:text-sm">
@@ -421,7 +421,7 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
             </div>
 
             <!-- Department Filter (feedback.view-all only) -->
-            @if ($this->canViewAllDepartments)
+            @if ($this->canViewAllFeedback)
             <div class="sm:col-span-2">
                 <label for="fbDepartmentFilter" class="sr-only">Filter by department</label>
                 <select id="fbDepartmentFilter" wire:model.live="departmentFilter"

@@ -133,7 +133,7 @@ new class extends Component
 
         if (! $feedback->is_anonymous && filled($feedback->submitter_email)) {
             try {
-                Mail::to($feedback->submitter_email)->send(
+                Mail::to($feedback->submitter_email)->queue(
                     new FeedbackSubmittedMail($feedback)
                 );
             } catch (\Throwable $e) {

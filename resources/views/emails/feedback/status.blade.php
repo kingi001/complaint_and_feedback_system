@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+{{-- <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -120,10 +120,10 @@
             </p>
             <p style="margin: 4px 0 0; font-size: 11px; color: #64748b; line-height: 1.5;">
                 Bishop Makarios Close, Off Moi Avenue • P.O. Box 99469 – 80107, Mombasa, Kenya<br>
-                If you did not submit this feedback, please contact BMA ICT / Administration support.
+                If you did not submit this feedback, please contact BMA ICT Division for support.
             </p>
         </div>
 
     </div>
 </body>
-</html>
+</html> --}}

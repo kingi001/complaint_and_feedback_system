@@ -84,7 +84,7 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
 
         if (! $complaint->is_anonymous && filled($complaint->submitter_email)) {
             try {
-                Mail::to($complaint->submitter_email)->send(
+                Mail::to($complaint->submitter_email)->queue(
                     new ComplaintStatusMail($complaint, 'updated')
                 );
             } catch (\Throwable $e) {
@@ -469,7 +469,6 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                     </svg>
                 </div>
             </div>
-
             <!-- Triage share bar -->
             <div class="mt-4">
                 <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
@@ -477,7 +476,6 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                         style="width: {{ $triageShare }}%"></div>
                 </div>
             </div>
-
             <div
                 class="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs text-slate-500">
                 <p class="truncate">
@@ -492,7 +490,6 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                 </span>
             </div>
         </a>
-
         <!-- KPI 2: Open / Active Cases -->
         <a href="/admin/complaints?status=open"
             class="group relative block overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-amber-300 hover:shadow-xl hover:shadow-amber-500/10 focus:outline-none focus:ring-4 focus:ring-amber-400/20">
@@ -502,7 +499,6 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
             <div
                 class="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-amber-400/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
             </div>
-
             <div class="flex items-start justify-between gap-3">
                 <div>
                     <p
@@ -519,7 +515,6 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                         </span>
                     </div>
                 </div>
-
                 <div
                     class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-100 transition-all duration-300 group-hover:scale-110 group-hover:bg-amber-500 group-hover:text-white group-hover:shadow-md group-hover:shadow-amber-500/25">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -528,7 +523,6 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                     </svg>
                 </div>
             </div>
-
             <!-- Active workload bar -->
             <div class="mt-4">
                 <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">

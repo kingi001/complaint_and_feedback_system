@@ -1,12 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Feedback Confirmation — Bandari Maritime Academy</title>
 </head>
-
 <body
     style="margin:0; padding:0; background-color:#f1f5f9; font-family:Arial, Helvetica, sans-serif; color:#0f172a; -webkit-text-size-adjust:100%;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
@@ -16,12 +14,10 @@
                 <!-- Main Email Container -->
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
                     style="max-width:600px; background-color:#ffffff; border:1px solid #e2e8f0; border-radius:14px; overflow:hidden; box-shadow:0 4px 16px rgba(7, 59, 101, 0.06);">
-
                     <!-- Gold Top Accent Bar -->
                     <tr>
                         <td style="height:4px; background-color:#F4C542; font-size:0; line-height:0;">&nbsp;</td>
                     </tr>
-
                     <!-- Header Banner -->
                     <tr>
                         <td style="background-color:#073B65; padding:24px 28px; color:#ffffff;">
@@ -50,19 +46,16 @@
                             </table>
                         </td>
                     </tr>
-
                     <!-- Body Content -->
                     <tr>
                         <td style="padding:26px 28px; font-size:14px; line-height:1.65; color:#334155;">
                             <p style="margin:0 0 12px; font-size:15px; font-weight:bold; color:#073B65;">
                                 Dear {{ $feedback->submitter_name ?: 'Valued Member' }},
                             </p>
-
                             <p style="margin:0 0 20px; color:#475569;">
                                 Thank you for sharing your feedback with Bandari Maritime Academy. We have logged your
-                                submission and routed it to the relevant team for review.
+                                submission and routed it to the relevant officer for review.
                             </p>
-
                             <!-- Highlighted Reference Card -->
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
                                 style="margin:0 0 22px; background-color:#f0f9ff; border:1px solid #bae6fd; border-left:4px solid #019ed5; border-radius:10px;">
@@ -79,13 +72,11 @@
                                     </td>
                                 </tr>
                             </table>
-
                             <!-- Submission Summary Table -->
                             <div
                                 style="font-size:11px; font-weight:bold; letter-spacing:1.2px; text-transform:uppercase; color:#64748b; margin-bottom:8px;">
                                 Submission Summary
                             </div>
-
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
                                 style="border-collapse:collapse; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; background-color:#ffffff;">
                                 <tr>
@@ -148,7 +139,6 @@
                             </table>
                         </td>
                     </tr>
-
                     <!-- Institutional Footer -->
                     <tr>
                         <td

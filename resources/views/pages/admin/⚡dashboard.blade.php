@@ -286,106 +286,187 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                 </svg>
             </a>
             <!-- Settings Dropdown -->
-            <div class="relative" x-data="{ open: false }" @click.outside="open = false"
+            <div class="relative shrink-0" x-data="{ open: false }" @click.outside="open = false"
                 @keydown.escape.window="open = false">
-                <button type="button" @click="open = !open" :aria-expanded="open"
-                    class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-[#073B65] shadow-2xs transition hover:border-[#019ed5] hover:bg-sky-50/60 focus:outline-none focus:ring-2 focus:ring-[#019ed5]/40">
-                    <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                <button type="button" @click="open = !open" :aria-expanded="open" aria-haspopup="true"
+                    class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#073B65] shadow-2xs transition-all duration-150 hover:border-[#019ed5] hover:bg-sky-50/60 focus:outline-none focus:ring-2 focus:ring-[#019ed5]/40"
+                    :class="{ 'border-[#019ed5] bg-sky-50/70 ring-2 ring-[#019ed5]/20': open }">
+                    <svg class="h-3.5 w-3.5 text-[#019ed5] transition-transform duration-300"
+                        :class="{ 'rotate-45': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
                             d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
                     <span>Settings</span>
                     <svg class="h-3.5 w-3.5 text-slate-400 transition-transform duration-150"
-                        :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        :class="{ 'rotate-180 text-[#019ed5]': open }" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                     </svg>
                 </button>
 
-                <div x-show="open" x-cloak x-transition:enter="transition ease-out duration-150"
+                {{-- Dropdown Panel --}}
+                <div x-show="open" x-cloak role="menu" x-transition:enter="transition ease-out duration-150"
                     x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
                     x-transition:enter-end="opacity-100 scale-100 translate-y-0"
                     x-transition:leave="transition ease-in duration-100"
                     x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                     x-transition:leave-end="opacity-0 scale-95 -translate-y-1"
-                    class="absolute right-0 z-30 mt-2 w-48 overflow-hidden rounded-xl border border-slate-200/90 bg-white py-1 shadow-lg ring-1 ring-black/5">
-                    <div class="h-0.5 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
+                    class="absolute right-0 z-50 mt-2 w-64 origin-top-right overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-xl ring-1 ring-black/5">
 
-                    <a href="/settings/profile" wire:navigate
-                        class="flex items-center gap-2.5 px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-sky-50 hover:text-[#073B65]">
-                        <svg class="h-4 w-4 text-[#019ed5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
-                        <span>Profile</span>
-                    </a>
-                    <div class="my-1 border-t border-slate-100"></div>
-                    <a href="/settings/security" wire:navigate
-                        class="flex items-center gap-2.5 px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-sky-50 hover:text-[#073B65]">
-                        <svg class="h-4 w-4 text-[#F4C542]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                        </svg>
-                        <span>Security</span>
-                    </a>
+                    {{-- Top Accent Bar --}}
+                    <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
 
-                    <div class="my-1 border-t border-slate-100"></div>
-                    
-                    <a href="/admin/users" wire:navigate
-                        class="group flex items-center justify-between px-5 py-2 text-xs font-bold text-slate-700 transition-all duration-150 hover:bg-sky-50 hover:text-[#073B65] focus:bg-sky-50 focus:text-[#073B65] focus:outline-none">
-                        <span class="flex items-center gap-2.5">
-                            <span
-                                class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[#073B65] transition-colors duration-150 group-hover:bg-[#073B65] group-hover:text-white">
-                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                                </svg>
+                    {{-- Authenticated User Summary --}}
+                    @auth
+                    <div class="border-b border-slate-100 bg-slate-50/70 px-3.5 py-2.5">
+                        <p class="truncate text-xs font-extrabold text-[#073B65]">
+                            {{ auth()->user()->name }}
+                        </p>
+                        <p class="truncate text-[11px] text-slate-500">
+                            {{ auth()->user()->email }}
+                        </p>
+                    </div>
+                    @endauth
+
+                    {{-- Personal Account Section --}}
+                    <div class="p-1.5">
+                        <div
+                            class="px-2.5 pb-1 pt-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                            Account
+                        </div>
+
+                        <a href="/settings/profile" wire:navigate role="menuitem"
+                            class="group flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition-all duration-150 focus:bg-sky-50 focus:text-[#073B65] focus:outline-none {{ request()->is('settings/profile*') ? 'bg-sky-50/90 text-[#073B65]' : 'text-slate-700 hover:bg-sky-50 hover:text-[#073B65]' }}">
+                            <span class="flex items-center gap-2.5">
+                                <span
+                                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 {{ request()->is('settings/profile*') ? 'bg-[#019ed5] text-white' : 'bg-sky-50 text-[#019ed5] group-hover:bg-[#019ed5] group-hover:text-white' }}">
+                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                        stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                    </svg>
+                                </span>
+                                <span>Profile</span>
                             </span>
-                            <span>Account Management</span>
-                        </span>
-
-                        <svg class="h-3.5 w-3.5 text-slate-400 opacity-0 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-[#019ed5] group-hover:opacity-100"
-                            fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                        </svg>
-                    </a>
-                    
-                    <div class="my-1 border-t border-slate-100"></div>
-                    <a href="/admin/departments" wire:navigate
-                        class="group flex items-center justify-between gap-2.5 px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-sky-50 hover:text-[#073B65]">
-                        <span class="flex items-center gap-2.5">
-                            <svg class="h-4 w-4 text-[#075985] transition-colors group-hover:text-[#019ed5]" fill="none"
-                                stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                            <svg class="h-3.5 w-3.5 transition-all duration-150 {{ request()->is('settings/profile*') ? 'translate-x-0.5 text-[#019ed5] opacity-100' : 'text-slate-400 opacity-0 group-hover:translate-x-0.5 group-hover:text-[#019ed5] group-hover:opacity-100' }}"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                             </svg>
-                            <span>Department Setup</span>
-                        </span>
+                        </a>
 
-                    </a>
-                    <div class="my-1 border-t border-slate-100"></div>
-                    <a href="/admin/roles" wire:navigate
-                        class="group flex items-center justify-between px-3.5 py-2 text-xs font-bold transition-all duration-150 focus:bg-sky-50 focus:text-[#073B65] focus:outline-none {{ request()->is('admin/roles*') ? 'bg-sky-50/90 text-[#073B65]' : 'text-slate-700 hover:bg-sky-50 hover:text-[#073B65]' }}">
-                        <span class="flex items-center gap-2.5">
-                            <span
-                                class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 {{ request()->is('admin/roles*') ? 'bg-[#019ed5] text-white' : 'bg-sky-50 text-[#019ed5] group-hover:bg-[#019ed5] group-hover:text-white' }}">
-                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                                </svg>
+                        <a href="/settings/security" wire:navigate role="menuitem"
+                            class="group mt-0.5 flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition-all duration-150 focus:bg-sky-50 focus:text-[#073B65] focus:outline-none {{ request()->is('settings/security*') ? 'bg-amber-50/90 text-[#073B65]' : 'text-slate-700 hover:bg-sky-50 hover:text-[#073B65]' }}">
+                            <span class="flex items-center gap-2.5">
+                                <span
+                                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 {{ request()->is('settings/security*') ? 'bg-[#F4C542] text-[#073B65]' : 'bg-amber-50 text-amber-600 group-hover:bg-[#F4C542] group-hover:text-[#073B65]' }}">
+                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                        stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                    </svg>
+                                </span>
+                                <span>Security</span>
                             </span>
-                            <span>Roles &amp; Permissions</span>
-                        </span>
+                            <svg class="h-3.5 w-3.5 transition-all duration-150 {{ request()->is('settings/security*') ? 'translate-x-0.5 text-[#019ed5] opacity-100' : 'text-slate-400 opacity-0 group-hover:translate-x-0.5 group-hover:text-[#019ed5] group-hover:opacity-100' }}"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </a>
+                    </div>
 
-                        <svg class="h-3.5 w-3.5 transition-all duration-150 {{ request()->is('admin/roles*') ? 'translate-x-0.5 text-[#019ed5] opacity-100' : 'text-slate-400 opacity-0 group-hover:translate-x-0.5 group-hover:text-[#019ed5] group-hover:opacity-100' }}"
-                            fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                        </svg>
-                    </a>
+                    <div class="border-t border-slate-100"></div>
+
+                    {{-- Administration Section --}}
+                    <div class="p-1.5">
+                        <div
+                            class="px-2.5 pb-1 pt-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                            Administration
+                        </div>
+
+                        <a href="/admin/users" wire:navigate role="menuitem"
+                            class="group flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition-all duration-150 focus:bg-sky-50 focus:text-[#073B65] focus:outline-none {{ request()->is('admin/users*') ? 'bg-sky-50/90 text-[#073B65]' : 'text-slate-700 hover:bg-sky-50 hover:text-[#073B65]' }}">
+                            <span class="flex items-center gap-2.5">
+                                <span
+                                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 {{ request()->is('admin/users*') ? 'bg-[#073B65] text-white' : 'bg-slate-100 text-[#073B65] group-hover:bg-[#073B65] group-hover:text-white' }}">
+                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                        stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                                    </svg>
+                                </span>
+                                <span>Account Management</span>
+                            </span>
+                            <svg class="h-3.5 w-3.5 transition-all duration-150 {{ request()->is('admin/users*') ? 'translate-x-0.5 text-[#019ed5] opacity-100' : 'text-slate-400 opacity-0 group-hover:translate-x-0.5 group-hover:text-[#019ed5] group-hover:opacity-100' }}"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </a>
+
+                        <a href="/admin/departments" wire:navigate role="menuitem"
+                            class="group mt-0.5 flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition-all duration-150 focus:bg-sky-50 focus:text-[#073B65] focus:outline-none {{ request()->is('admin/departments*') ? 'bg-sky-50/90 text-[#073B65]' : 'text-slate-700 hover:bg-sky-50 hover:text-[#073B65]' }}">
+                            <span class="flex items-center gap-2.5">
+                                <span
+                                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 {{ request()->is('admin/departments*') ? 'bg-[#075985] text-white' : 'bg-sky-50 text-[#075985] group-hover:bg-[#075985] group-hover:text-white' }}">
+                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                        stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </span>
+                                <span>Department Setup</span>
+                            </span>
+                            <svg class="h-3.5 w-3.5 transition-all duration-150 {{ request()->is('admin/departments*') ? 'translate-x-0.5 text-[#019ed5] opacity-100' : 'text-slate-400 opacity-0 group-hover:translate-x-0.5 group-hover:text-[#019ed5] group-hover:opacity-100' }}"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </a>
+
+                        <a href="/admin/roles" wire:navigate role="menuitem"
+                            class="group mt-0.5 flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition-all duration-150 focus:bg-sky-50 focus:text-[#073B65] focus:outline-none {{ request()->is('admin/roles*') ? 'bg-sky-50/90 text-[#073B65]' : 'text-slate-700 hover:bg-sky-50 hover:text-[#073B65]' }}">
+                            <span class="flex items-center gap-2.5">
+                                <span
+                                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 {{ request()->is('admin/roles*') ? 'bg-[#019ed5] text-white' : 'bg-sky-50 text-[#019ed5] group-hover:bg-[#019ed5] group-hover:text-white' }}">
+                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                        stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                                    </svg>
+                                </span>
+                                <span>Roles &amp; Permissions</span>
+                            </span>
+                            <svg class="h-3.5 w-3.5 transition-all duration-150 {{ request()->is('admin/roles*') ? 'translate-x-0.5 text-[#019ed5] opacity-100' : 'text-slate-400 opacity-0 group-hover:translate-x-0.5 group-hover:text-[#019ed5] group-hover:opacity-100' }}"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </a>
+                    </div>
+
+                    {{-- Logout Footer --}}
+                    @if (Route::has('logout'))
+                    <div class="border-t border-slate-100 bg-slate-50/70 p-1.5">
+                        <form method="POST" action="{{ route('logout') }}" class="w-full">
+                            @csrf
+                            <button type="submit" role="menuitem"
+                                class="group flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold text-rose-600 transition-all duration-150 hover:bg-rose-50 hover:text-rose-700 focus:bg-rose-50 focus:outline-none">
+                                <span class="flex items-center gap-2.5">
+                                    <span
+                                        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-rose-100/80 text-rose-600 transition-colors duration-150 group-hover:bg-rose-600 group-hover:text-white">
+                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                            stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                        </svg>
+                                    </span>
+                                    <span>Logout</span>
+                                </span>
+                            </button>
+                        </form>
+                    </div>
+                    @endif
                 </div>
             </div>
-
             <a href="{{ route('admin.complaints') }}"
                 class="inline-flex items-center gap-1.5 rounded-xl bg-[#073B65] px-4 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-[#052e50]">
                 <span>Manage All Complaints</span>

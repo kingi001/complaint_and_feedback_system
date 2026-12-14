@@ -38,7 +38,6 @@ new class extends Component
             ->orderBy('name')
             ->get();
     }
-
     public function getFeedbackTypesProperty(): array
     {
         return [
@@ -48,7 +47,6 @@ new class extends Component
             'general_comment'    => 'General Comment',
         ];
     }
-
     public function getRolesProperty(): array
     {
         return [
@@ -60,12 +58,10 @@ new class extends Component
             'other'           => 'Other Member of the Public',
         ];
     }
-
     public function setRating(int $value): void
     {
         $this->rating = $this->rating === $value ? null : $value;
     }
-
     public function updatedIsAnonymous(bool $value): void
     {
         if ($value) {
@@ -74,7 +70,6 @@ new class extends Component
             $this->resetValidation(['submitter_name', 'submitter_email']);
         }
     }
-
     protected function rules(): array
     {
         $contactRules = $this->is_anonymous
@@ -86,7 +81,6 @@ new class extends Component
                 'submitter_name'  => ['required', 'string', 'min:2', 'max:150'],
                 'submitter_email' => ['required', 'email', 'max:150'],
             ];
-
         return array_merge($contactRules, [
             'is_anonymous'   => ['boolean'],
             'role_type'      => ['nullable', 'string', 'in:' . implode(',', array_keys($this->roles))],
@@ -97,7 +91,6 @@ new class extends Component
             'message'        => ['required', 'string', 'min:10', 'max:3000'],
         ]);
     }
-
     protected function messages(): array
     {
         return [
@@ -108,7 +101,6 @@ new class extends Component
             'message.min'              => 'Please enter at least 10 characters.',
         ];
     }
-
     public function submit(): void
     {
         $validated = $this->validate();
@@ -277,6 +269,7 @@ new class extends Component
             </a>
         </div>
     </section>
+
     <div class="mx-auto max-w-4xl px-4 pt-4 sm:px-8 sm:pt-8">
         @if ($submittedReference)
         <!-- COMPACT FEEDBACK CONFIRMATION CARD -->
@@ -324,7 +317,6 @@ new class extends Component
                         </button>
                     </div>
                 </div>
-
                 <div class="mt-5 flex flex-col items-center justify-center gap-2 sm:flex-row">
                     <button type="button" wire:click="submitAnother"
                         class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition-all duration-150 hover:from-[#052e50] hover:to-[#073B65] sm:w-auto sm:text-sm">

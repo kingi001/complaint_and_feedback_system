@@ -22,38 +22,33 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
     public bool $showReopenForm = false;
     public string $reopenReason = '';
     public bool $reopenedSuccess = false;
-
+    
+    // 
     public function mount(): void
     {
         if (filled($this->reference)) {
             $this->search();
         }
     }
-
     public function updatedReference(): void
     {
         $this->reference = strtoupper(trim($this->reference));
     }
-
     public function search(): void
     {
         $this->reference = strtoupper(trim($this->reference));
-
         $this->validate([
             'reference' => ['required', 'string', 'min:4', 'max:40'],
         ], [
             'reference.required' => 'Please enter your complaint reference number (e.g. BMA-CMP-2026-AB12).',
             'reference.min'      => 'Please enter a valid reference number.',
         ]);
-
         $this->searched = true;
         $this->showReopenForm = false;
         $this->reopenedSuccess = false;
         $this->reopenReason = '';
-
         $this->loadComplaint();
     }
-
     public function clearSearch(): void
     {
         $this->reset([
@@ -66,44 +61,34 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
         ]);
         $this->resetValidation();
     }
-
     public function canReopen(?Complaint $complaint): bool
     {
         if (! $complaint) {
             return false;
         }
-
         return in_array($complaint->status, ['resolved'], true);
     }
-
     public function toggleReopenForm(): void
     {
         if (! $this->canReopen($this->complaint)) {
             return;
         }
-
         $this->showReopenForm = ! $this->showReopenForm;
         $this->resetErrorBag('reopenReason');
     }
-
     public function reopenComplaint(): void
     {
         $this->loadComplaint();
-
         if (! $this->complaint || ! $this->canReopen($this->complaint)) {
             $this->addError('reopenReason', 'Only resolved complaints can be re-opened.');
-
             return;
         }
-
         $rateLimitKey = 'complaint-reopen:' . $this->complaint->id . ':' . request()->ip();
         if (RateLimiter::tooManyAttempts($rateLimitKey, 3)) {
             $seconds = RateLimiter::availableIn($rateLimitKey);
             $this->addError('reopenReason', "Too many re-open attempts. Please try again in {$seconds} seconds.");
-
             return;
         }
-
         $this->validate([
             'reopenReason' => ['required', 'string', 'min:15', 'max:2000'],
         ], [
@@ -111,34 +96,26 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
             'reopenReason.min'      => 'Please provide at least 15 characters explaining what still needs attention.',
             'reopenReason.max'      => 'Your reason cannot exceed 2,000 characters.',
         ]);
-
         RateLimiter::hit($rateLimitKey, 300);
-
         $reason = trim($this->reopenReason);
         $timestamp = now()->format('M d, Y \a\t h:i A');
         $reopenEntry = "[Re-opened on {$timestamp}]\n{$reason}";
-
         $updatedDescription = filled($this->complaint->description)
             ? rtrim($this->complaint->description) . "\n\n---\n{$reopenEntry}"
             : $reopenEntry;
-
         DB::transaction(function () use ($reason, $updatedDescription) {
             $updates = [
                 'status'      => 'in_progress',
                 'description' => $updatedDescription,
             ];
-
             if ($this->complaint->isFillable('reopened_at') || array_key_exists('reopened_at', $this->complaint->getAttributes())) {
                 $updates['reopened_at'] = now();
             }
-
             if ($this->complaint->isFillable('reopen_reason') || array_key_exists('reopen_reason', $this->complaint->getAttributes())) {
                 $updates['reopen_reason'] = $reason;
             }
-
             $this->complaint->update($updates);
         });
-
         if (! $this->complaint->is_anonymous && filled($this->complaint->submitter_email)) {
             try {
                 Mail::to($this->complaint->submitter_email)->send(
@@ -151,28 +128,23 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                 ]);
             }
         }
-
         $this->loadComplaint();
         $this->showReopenForm = false;
         $this->reopenReason = '';
         $this->reopenedSuccess = true;
         $this->resetErrorBag('reopenReason');
     }
-
     protected function loadComplaint(): void
     {
         if (blank($this->reference)) {
             $this->complaint = null;
-
             return;
         }
-
         $this->complaint = Complaint::query()
             ->withCount('attachments')
             ->whereRaw('UPPER(reference_number) = ?', [strtoupper(trim($this->reference))])
             ->first();
     }
-
     public function getCategoryLabel(string $category): string
     {
         return match ($category) {
@@ -187,7 +159,6 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
             default                    => ucfirst(str_replace('_', ' ', $category)),
         };
     }
-
     public function getStatusMeta(string $status): array
     {
         return match ($status) {
@@ -237,7 +208,6 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
     }
 };
 ?>
-
 <div class="min-h-screen bg-gradient-to-b from-slate-100/90 via-slate-50/80 to-white pb-10" x-data="{
         hideBanner: @js($searched || filled($reference)),
         syncBanner() {
@@ -245,7 +215,6 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
             this.hideBanner = Boolean($wire.searched) || refVal.length > 0;
         }
     }" x-init="$watch('$wire.reference', () => syncBanner()); $watch('$wire.searched', () => syncBanner())">
-
     <!-- Compact Sticky BMA Brand Header -->
     <header class="sticky top-0 z-50 w-full overflow-hidden border-b border-white/15 bg-[#009ED8] shadow-sm">
         <div class="relative mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-1.5 sm:px-6">
@@ -255,7 +224,6 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                     <img src="{{ asset('images/BMA_Logo.png') }}" alt="Bandari Maritime Academy Logo"
                         class="h-full w-full object-contain" />
                 </div>
-
                 <div class="min-w-0">
                     <h1 class="truncate text-xs font-extrabold tracking-wide text-white sm:text-base md:text-lg">
                         BANDARI MARITIME ACADEMY
@@ -268,7 +236,6 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                     </div>
                 </div>
             </div>
-
             <a href="/admin"
                 class="group inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#F4C542] bg-[#005f82] px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-[#F4C542] hover:text-[#004b66]">
                 <svg xmlns="http://www.w3.org/2000/svg"
@@ -282,7 +249,6 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
         </div>
         <div class="h-0.5 w-full bg-gradient-to-r from-[#0077a3] via-white/70 to-[#F4C542]"></div>
     </header>
-
     <!-- Top Banner (Auto-hides while searching / viewing a reference) -->
     <section x-show="!hideBanner" x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
@@ -296,7 +262,6 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                     </svg>
                     <span>Back</span>
                 </a>
-
                 <div>
                     <h2 class="text-sm font-extrabold text-[#005f82] sm:text-base">
                         Track Your Complaint
@@ -306,17 +271,14 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                     </p>
                 </div>
             </div>
-
             <a href="/complaints/create"
                 class="inline-flex items-center gap-1 rounded-lg border border-sky-200 bg-sky-50/80 px-3 py-1.5 text-xs font-bold text-[#005f82] transition hover:border-[#009ED8] hover:bg-sky-100/70 hover:text-[#004b66]">
                 <span>+ New Complaint</span>
             </a>
         </div>
     </section>
-
     <!-- Main Container -->
     <div class="mx-auto max-w-5xl space-y-4 px-4 pt-4 sm:px-6">
-
         <!-- Compact Quick Navigation Bar when Banner is Hidden -->
         <div x-show="hideBanner" x-cloak
             class="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white/90 px-3.5 py-1.5 text-xs shadow-2xs">
@@ -335,11 +297,9 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                 + Submit Complaint
             </a>
         </div>
-
         <!-- COMPACT SEARCH CARD -->
         <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
             <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
-
             <form wire:submit="search" class="p-4 sm:p-5">
                 <div class="flex items-center justify-between gap-3">
                     <div class="flex items-center gap-2.5">
@@ -380,7 +340,6 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                             placeholder="e.g. BMA-CMP-2026-AB12" autocomplete="off"
                             class="block w-full rounded-xl border @error('reference') border-rose-400 bg-rose-50/40 @else border-slate-200 bg-slate-50/50 hover:border-slate-300 @enderror py-2.5 pl-9 pr-3.5 font-mono text-sm font-extrabold uppercase tracking-wider text-[#073B65] placeholder:font-sans placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15" />
                     </div>
-
                     <div class="flex items-center gap-2">
                         <button type="submit" wire:loading.attr="disabled" wire:target="search"
                             class="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:from-[#052e50] hover:to-[#073B65] disabled:opacity-60 sm:flex-initial">
@@ -461,18 +420,15 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                             class="select-all rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-1 font-mono text-base font-extrabold tracking-wider text-[#073B65] sm:text-lg">
                             {{ $complaint->reference_number }}
                         </span>
-
                         <button type="button"
                             @click="navigator.clipboard.writeText('{{ $complaint->reference_number }}'); copied = true; setTimeout(() => copied = false, 2000)"
                             class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 transition hover:border-[#073B65] hover:text-[#073B65]">
                             <span x-text="copied ? 'Copied' : 'Copy'"></span>
                         </button>
-
                         <span class="text-[11px] text-slate-400">
                             • {{ $complaint->created_at->format('M d, Y, h:i A') }}
                         </span>
                     </div>
-
                     <div class="flex items-center gap-2">
                         <span
                             class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ring-1 {{ $meta['badge'] }}">
@@ -481,10 +437,10 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                         </span>
                     </div>
                 </div>
-
                 <p class="text-xs text-slate-500">{{ $meta['description'] }}</p>
 
                 <!-- Slim 4-Stage Progress Strip -->
+
                 <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     @foreach ($stages as $stepNumber => $stepLabel)
                     @php
@@ -534,7 +490,6 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                             <span>{{ $showReopenForm ? 'Cancel' : 'Re-open Complaint' }}</span>
                         </button>
                     </div>
-
                     @if ($showReopenForm)
                     <form wire:submit="reopenComplaint" class="mt-3 space-y-2.5 border-t border-amber-200/70 pt-3">
                         <div>
@@ -548,7 +503,6 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                             <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                             @enderror
                         </div>
-
                         <div class="flex justify-end gap-2">
                             <button type="button" wire:click="toggleReopenForm"
                                 class="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50">
@@ -570,7 +524,6 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                     @endif
                 </div>
                 @endif
-
                 <!-- Compact 3-Column Metadata Strip -->
                 <div
                     class="grid grid-cols-1 gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 text-xs sm:grid-cols-3">
@@ -590,7 +543,7 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                         </p>
                     </div>
                 </div>
-
+                
                 <!-- Subject, Description & Resolution Note -->
                 <div class="space-y-3">
                     <div class="rounded-xl border border-slate-200/80 bg-white p-3.5 sm:p-4">

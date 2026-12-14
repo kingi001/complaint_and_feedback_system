@@ -177,30 +177,23 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
         if (filled($this->website)) {
             return;
         }
-
         // 2. Minimum fill-time check (2.5s)
         if ($this->formLoadedAt > 0 && (microtime(true) - $this->formLoadedAt) < 2.5) {
             $this->addError('description', 'Please take a moment to review your complaint before submitting.');
-
             return;
         }
-
         // 3. IP rate limiting (max 5 submissions per minute)
         $rateLimitKey = 'complaint-submit:' . request()->ip();
         if (RateLimiter::tooManyAttempts($rateLimitKey, 5)) {
             $seconds = RateLimiter::availableIn($rateLimitKey);
             $this->addError('description', "Too many submissions. Please try again in {$seconds} seconds.");
-
             return;
         }
         RateLimiter::hit($rateLimitKey, 60);
-
         $validated = $this->validate();
-
         $selectedDepartment = ! empty($validated['department_id'])
             ? Department::find((int) $validated['department_id'])
             : null;
-
         $complaint = DB::transaction(function () use ($validated, $selectedDepartment) {
             $complaint = Complaint::create([
                 'is_anonymous'        => $this->is_anonymous,
@@ -217,7 +210,6 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                 'incident_date'       => $validated['incident_date'] ?: null,
                 'status'              => 'submitted',
             ]);
-
             foreach ($this->attachments as $file) {
                 $storedPath = $file->store('complaint-attachments', 'local');
                 $complaint->attachments()->create([
@@ -227,7 +219,6 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                     'file_size'     => (int) ceil($file->getSize() / 1024),
                 ]);
             }
-
             return $complaint;
         });
         // 4. Queue confirmation email AFTER transaction commits so the record exists in DB
@@ -240,6 +231,21 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                 Log::warning('Failed to queue complaint confirmation email.', [
                     'reference_number' => $complaint->reference_number,
                     'email'            => $complaint->submitter_email,
+                    'error'            => $e->getMessage(),
+                ]);
+            }
+        }
+        $officerEmail = $selectedDepartment?->officer_email ?? $selectedDepartment?->email;
+        if(filled($officerEmail)){
+            try {
+                Mail::to($officerEmail)->queue(
+                    new ComplaintStatusMail($complaint,'submitted')
+                );
+            } catch (\Throwable $e) {
+                Log::warning('Failed to queque department officer complaint notification. ',[
+                    'reference_number' => $complaint->reference_number,
+                    'department_id'    => $selectedDepartment?->id,
+                    'officer_email'    => $officerEmail,
                     'error'            => $e->getMessage(),
                 ]);
             }
@@ -258,7 +264,6 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
     }
 };
 ?>
-
 <div class="min-h-screen bg-slate-50/80 pb-16">
     <header class="sticky top-0 z-50 relative w-full overflow-hidden border-b border-white/15 bg-[#009ED8] shadow-md">
         <!-- Decorative background -->
@@ -266,28 +271,22 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
             <div class="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[30px] border-white"></div>
             <div class="absolute -right-5 -bottom-32 h-72 w-72 rounded-full border-[20px] border-white"></div>
         </div>
-
         <div class="relative mx-auto flex max-w-6xl items-center justify-between px-4 py-1 sm:px-8 lg:px-10">
-
             <!-- Logo and branding -->
             <div class="flex min-w-0 items-center gap-4">
-
                 <!-- Logo container -->
                 <div
                     class="group relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-gradient-to-br from-white via-white to-sky-50 p-1.5 shadow-md shadow-[#005a7d]/30 ring-2 ring-white/15 transition-all duration-300 hover:scale-105 hover:ring-white/25 sm:h-16 sm:w-16">
                     <img src="{{ asset('images/BMA_Logo.png') }}" alt="Bandari Maritime Academy Logo"
                         class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" />
                 </div>
-
                 <!-- Academy information -->
                 <div class="min-w-0">
                     <h1 class="text-sm font-extrabold leading-tight tracking-wide text-white sm:text-xl md:text-2xl">
                         BANDARI MARITIME ACADEMY
                     </h1>
-
                     <div class="mt-1 flex items-center gap-2">
                         <div class="h-[2px] w-8 rounded-full bg-[#F4C542]"></div>
-
                         <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/90 sm:text-xs">
                             Complaint and Feedback Management Portal
                         </p>
@@ -297,10 +296,8 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                     </p>
                 </div>
             </div>
-
             <!-- Right side: Promise & Admin Login -->
             <div class="hidden md:flex items-center gap-3">
-
                 <!-- Your voice matters card -->
                 <div
                     class="flex items-center gap-3 rounded-xl border border-white/20 bg-[#0077a3]/45 px-3.5 py-2.5 backdrop-blur-sm transition hover:bg-[#0077a3]/60">
@@ -312,7 +309,6 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                                 d="M8 10h8M8 14h5m-9 5l3.5-3H17a3 3 0 003-3V6a3 3 0 00-3-3H7a3 3 0 00-3 3v10a3 3 0 001 3z" />
                         </svg>
                     </div>
-
                     <div>
                         <p class="text-xs font-bold leading-tight text-white">
                             Your voice matters
@@ -322,7 +318,6 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                         </p>
                     </div>
                 </div>
-
                 <!-- Admin Login CTA -->
                 <a href="/admin"
                     class="group inline-flex items-center gap-2 rounded-xl border border-[#F4C542] bg-[#005f82] px-4 py-2.5 text-xs font-bold text-white shadow-sm backdrop-blur-sm transition-all duration-200 hover:bg-[#F4C542] hover:text-[#004b66] focus:outline-none focus:ring-2 focus:ring-[#F4C542]/60">
@@ -334,11 +329,9 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                     </svg>
                     <span>Admin</span>
                 </a>
-
             </div>
         </div>
     </header>
-
     <!-- Compact Top Banner -->
     <section class="w-full border-b border-slate-200/80 bg-white/95 px-4 py-2 shadow-2xs backdrop-blur-xs sm:px-6">
         <div class="mx-auto flex max-w-5xl items-center justify-between gap-3">
@@ -350,9 +343,7 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                     </svg>
                     <span>Back</span>
                 </a>
-
                 <div class="hidden h-5 w-px bg-slate-200 sm:block"></div>
-
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
                         <h2 class="truncate text-sm font-extrabold tracking-tight text-[#005f82] sm:text-base">

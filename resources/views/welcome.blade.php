@@ -4,17 +4,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BMA Feedback Portal</title>
+    <title>BMA Complaint and Feedback Management System</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/BMA_Logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/BMA_Logo.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
 <body class="min-h-screen bg-slate-50 text-slate-900">
     <!-- Top branding header -->
     <!-- FULL-WIDTH HEADER -->
-    <header
-        class="sticky top-0 z-50 relative w-full overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#073B65] via-[#075985] to-[#019ed5] shadow-md">
+    <header class="sticky top-0 z-50 relative w-full overflow-hidden border-b border-white/15 bg-[#009ED8] shadow-md">
         <!-- Decorative background -->
-        <div class="pointer-events-none absolute inset-0 opacity-10">
+        <div class="pointer-events-none absolute inset-0 opacity-15">
             <div class="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[30px] border-white"></div>
             <div class="absolute -right-5 -bottom-32 h-72 w-72 rounded-full border-[20px] border-white"></div>
         </div>
@@ -25,10 +26,8 @@
             <div class="flex min-w-0 items-center gap-4">
 
                 <!-- Logo container -->
-                <!-- Logo container -->
-                <!-- Logo container -->
                 <div
-                    class="group relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-gradient-to-br from-white via-white to-sky-50 p-1.5 shadow-md shadow-[#04233d]/30 ring-2 ring-white/15 transition-all duration-300 hover:scale-105 hover:ring-white/25 sm:h-16 sm:w-16">
+                    class="group relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-gradient-to-br from-white via-white to-sky-50 p-1.5 shadow-md shadow-[#005a7d]/30 ring-2 ring-white/15 transition-all duration-300 hover:scale-105 hover:ring-white/25 sm:h-16 sm:w-16">
                     <img src="{{ asset('images/BMA_Logo.png') }}" alt="Bandari Maritime Academy Logo"
                         class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" />
                 </div>
@@ -42,26 +41,25 @@
                     <div class="mt-1 flex items-center gap-2">
                         <div class="h-[2px] w-8 rounded-full bg-[#F4C542]"></div>
 
-                        <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/80 sm:text-xs">
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/90 sm:text-xs">
                             Complaint and Feedback Management Portal
                         </p>
                     </div>
 
-                    <p class="mt-1 hidden text-xs text-sky-100 sm:block">
+                    <p class="mt-1 hidden text-xs text-white/90 sm:block">
                         Listening to you. Improving our services.
                     </p>
                 </div>
             </div>
 
-            <!-- Right side message -->
             <!-- Right side: Promise & Admin Login -->
             <div class="hidden md:flex items-center gap-3">
 
                 <!-- Your voice matters card -->
                 <div
-                    class="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 backdrop-blur-sm transition hover:bg-white/15">
+                    class="flex items-center gap-3 rounded-xl border border-white/20 bg-[#0077a3]/45 px-3.5 py-2.5 backdrop-blur-sm transition hover:bg-[#0077a3]/60">
                     <div
-                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#019ed5]/25 ring-1 ring-white/20">
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-white" fill="none"
                             viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -73,7 +71,7 @@
                         <p class="text-xs font-bold leading-tight text-white">
                             Your voice matters
                         </p>
-                        <p class="mt-0.5 text-[11px] leading-tight text-sky-100">
+                        <p class="mt-0.5 text-[11px] leading-tight text-white/85">
                             We listen. We act.
                         </p>
                     </div>
@@ -81,9 +79,9 @@
 
                 <!-- Admin Login CTA -->
                 <a href="{{ auth()->check() ? route('admin.dashboard') : (Route::has('login') ? route('login') : '#') }}"
-                    class="group inline-flex items-center gap-2 rounded-lg border border-[#F4C542]/60 bg-[#04233d]/70 px-3.5 py-2 text-xs font-bold text-white transition hover:border-[#F4C542] hover:bg-[#F4C542] hover:text-[#073B65] focus:outline-none focus:ring-2 focus:ring-[#F4C542]/60">
+                    class="group inline-flex items-center gap-2 rounded-lg border border-[#F4C542] bg-[#005f82] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#F4C542] hover:text-[#004b66] focus:outline-none focus:ring-2 focus:ring-[#F4C542]/60">
                     <svg xmlns="http://www.w3.org/2000/svg"
-                        class="h-3.5 w-3.5 text-[#F4C542] transition-colors group-hover:text-[#073B65]" fill="none"
+                        class="h-3.5 w-3.5 text-[#F4C542] transition-colors group-hover:text-[#004b66]" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
@@ -109,7 +107,6 @@
             </div>
 
             <div class="relative mx-auto flex max-w-4xl flex-col items-center text-center">
-
                 <!-- Brand Logo Container (Clean white surface so logo stands out clearly) -->
                 <img src="{{ asset('images/BMA_Logo.png') }}" alt="Bandari Maritime Academy Logo"
                     class="mb-3 h-24 w-24 object-contain drop-shadow-sm transition-transform duration-300 hover:scale-105 sm:h-28 sm:w-28" />
@@ -119,18 +116,15 @@
                     Complaint &amp; Feedback <br class="hidden sm:inline" />
                     <span class="text-[#019ed5]">Management System</span>
                 </h2>
-
                 <!-- Organization Subtitle -->
                 <p class="mt-1.5 text-xs font-semibold text-[#075985] sm:text-sm">
                     Bandari Maritime Academy — Customer Experience Portal
                 </p>
-
                 <!-- Actionable Description -->
                 <p class="mt-1 max-w-lg text-xs leading-relaxed text-slate-600 sm:text-sm">
                     Submit, track, and manage complaints, compliments, and service feedback. Your voice helps us serve
                     better.
                 </p>
-
                 <!-- Pill-Shaped Trust Badges -->
                 <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
 
@@ -558,14 +552,13 @@
     </main>
 
     <!-- Footer -->
-    <!-- Compact Footer -->
-    <footer class="relative overflow-hidden bg-gradient-to-b from-[#073B65] to-[#04233d] text-white">
+    <footer class="relative overflow-hidden bg-[#009ED8] text-white">
 
-        <!-- Top Tri-Color Brand Accent Bar -->
-        <div class="h-1 w-full bg-gradient-to-r from-[#019ed5] via-[#38bdf8] to-[#F4C542]"></div>
+        <!-- Top Accent Bar -->
+        <div class="h-1 w-full bg-gradient-to-r from-[#0077a3] via-white/70 to-[#F4C542]"></div>
 
         <!-- Subtle Decorative Background Glow -->
-        <div class="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-[#019ed5]/10 blur-2xl">
+        <div class="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-white/15 blur-2xl">
         </div>
 
         <div class="relative mx-auto max-w-6xl px-4 py-4 sm:px-8 sm:py-5 lg:px-10">
@@ -576,7 +569,7 @@
                 <!-- Academy Branding -->
                 <div class="flex items-center gap-3 text-left">
                     <div
-                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white p-1 shadow-xs ring-1 ring-white/20">
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white p-1 shadow-xs ring-1 ring-white/30">
                         <img src="{{ asset('images/BMA_Logo.png') }}" alt="Bandari Maritime Academy Logo"
                             class="h-full w-full object-contain" />
                     </div>
@@ -587,7 +580,7 @@
                         </p>
                         <div class="mt-0.5 flex items-center gap-1.5">
                             <span class="h-[2px] w-4 rounded-full bg-[#F4C542]"></span>
-                            <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-200">
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/90">
                                 Complaints &amp; Feedback Management System
                             </p>
                         </div>
@@ -596,11 +589,11 @@
 
                 <!-- Quick Portal Links -->
                 <nav aria-label="Footer Navigation"
-                    class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs font-semibold text-sky-100">
-                    <a href="/complaints/create" wire:navigate class="transition-colors hover:text-[#38bdf8]">
+                    class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs font-semibold text-white">
+                    <a href="/complaints/create" wire:navigate class="transition-colors hover:text-[#004b66]">
                         Submit Complaint
                     </a>
-                    <a href="/feedback/create" wire:navigate class="transition-colors hover:text-[#38bdf8]">
+                    <a href="/feedback/create" wire:navigate class="transition-colors hover:text-[#004b66]">
                         Give Feedback
                     </a>
                     <a href="/complaints/track" wire:navigate class="transition-colors hover:text-[#F4C542]">
@@ -611,10 +604,10 @@
             </div>
 
             <!-- Slim Divider -->
-            <div class="my-3 border-t border-white/10"></div>
+            <div class="my-3 border-t border-white/20"></div>
 
             <!-- Bottom Row: Copyright & Tagline -->
-            <div class="flex flex-col items-center justify-between gap-1.5 text-[11px] text-sky-200/80 sm:flex-row">
+            <div class="flex flex-col items-center justify-between gap-1.5 text-[11px] text-white/90 sm:flex-row">
                 <p class="text-center sm:text-left">
                     &copy; {{ date('Y') }} Bandari Maritime Academy ICT Division. All rights reserved.
                 </p>

@@ -260,10 +260,9 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
 ?>
 
 <div class="min-h-screen bg-slate-50/80 pb-16">
-    <header
-        class="sticky top-0 z-50 relative w-full overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#073B65] via-[#075985] to-[#019ed5] shadow-md">
+    <header class="sticky top-0 z-50 relative w-full overflow-hidden border-b border-white/15 bg-[#009ED8] shadow-md">
         <!-- Decorative background -->
-        <div class="pointer-events-none absolute inset-0 opacity-10">
+        <div class="pointer-events-none absolute inset-0 opacity-15">
             <div class="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[30px] border-white"></div>
             <div class="absolute -right-5 -bottom-32 h-72 w-72 rounded-full border-[20px] border-white"></div>
         </div>
@@ -275,7 +274,7 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
 
                 <!-- Logo container -->
                 <div
-                    class="group relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-gradient-to-br from-white via-white to-sky-50 p-1.5 shadow-md shadow-[#04233d]/30 ring-2 ring-white/15 transition-all duration-300 hover:scale-105 hover:ring-white/25 sm:h-16 sm:w-16">
+                    class="group relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-gradient-to-br from-white via-white to-sky-50 p-1.5 shadow-md shadow-[#005a7d]/30 ring-2 ring-white/15 transition-all duration-300 hover:scale-105 hover:ring-white/25 sm:h-16 sm:w-16">
                     <img src="{{ asset('images/BMA_Logo.png') }}" alt="Bandari Maritime Academy Logo"
                         class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" />
                 </div>
@@ -289,11 +288,11 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                     <div class="mt-1 flex items-center gap-2">
                         <div class="h-[2px] w-8 rounded-full bg-[#F4C542]"></div>
 
-                        <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/80 sm:text-xs">
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/90 sm:text-xs">
                             Complaint and Feedback Management Portal
                         </p>
                     </div>
-                    <p class="mt-1 hidden text-xs text-sky-100 sm:block">
+                    <p class="mt-1 hidden text-xs text-white/90 sm:block">
                         Listening to you. Improving our services.
                     </p>
                 </div>
@@ -304,9 +303,9 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
 
                 <!-- Your voice matters card -->
                 <div
-                    class="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 backdrop-blur-sm transition hover:bg-white/15">
+                    class="flex items-center gap-3 rounded-xl border border-white/20 bg-[#0077a3]/45 px-3.5 py-2.5 backdrop-blur-sm transition hover:bg-[#0077a3]/60">
                     <div
-                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#019ed5]/25 ring-1 ring-white/20">
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-white" fill="none"
                             viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -318,7 +317,7 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                         <p class="text-xs font-bold leading-tight text-white">
                             Your voice matters
                         </p>
-                        <p class="mt-0.5 text-[11px] leading-tight text-sky-100">
+                        <p class="mt-0.5 text-[11px] leading-tight text-white/85">
                             We listen. We act.
                         </p>
                     </div>
@@ -326,9 +325,9 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
 
                 <!-- Admin Login CTA -->
                 <a href="/admin"
-                    class="group inline-flex items-center gap-2 rounded-xl border border-[#F4C542]/40 bg-[#04233d]/60 px-4 py-2.5 text-xs font-bold text-white shadow-sm backdrop-blur-sm transition-all duration-200 hover:border-[#F4C542] hover:bg-[#F4C542] hover:text-[#073B65] focus:outline-none focus:ring-2 focus:ring-[#F4C542]/60">
+                    class="group inline-flex items-center gap-2 rounded-xl border border-[#F4C542] bg-[#005f82] px-4 py-2.5 text-xs font-bold text-white shadow-sm backdrop-blur-sm transition-all duration-200 hover:bg-[#F4C542] hover:text-[#004b66] focus:outline-none focus:ring-2 focus:ring-[#F4C542]/60">
                     <svg xmlns="http://www.w3.org/2000/svg"
-                        class="h-4 w-4 text-[#F4C542] transition-colors group-hover:text-[#073B65]" fill="none"
+                        class="h-4 w-4 text-[#F4C542] transition-colors group-hover:text-[#004b66]" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
@@ -341,12 +340,11 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
     </header>
 
     <!-- Compact Top Banner -->
-    <!-- Compact Top Banner -->
     <section class="w-full border-b border-slate-200/80 bg-white/95 px-4 py-2 shadow-2xs backdrop-blur-xs sm:px-6">
         <div class="mx-auto flex max-w-5xl items-center justify-between gap-3">
             <div class="flex min-w-0 items-center gap-2.5">
                 <a href="/" wire:navigate
-                    class="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50/90 px-2.5 py-1.5 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-white hover:text-[#019ed5] focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15">
+                    class="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50/90 px-2.5 py-1.5 text-xs font-bold text-[#005f82] transition hover:border-[#009ED8] hover:bg-white hover:text-[#009ED8] focus:outline-none focus:ring-3 focus:ring-[#009ED8]/15">
                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                     </svg>
@@ -357,7 +355,7 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
 
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <h2 class="truncate text-sm font-extrabold tracking-tight text-[#073B65] sm:text-base">
+                        <h2 class="truncate text-sm font-extrabold tracking-tight text-[#005f82] sm:text-base">
                             Submit a Formal Complaint
                         </h2>
                         <span
@@ -373,9 +371,9 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
             </div>
 
             <a href="/complaints/track" wire:navigate
-                class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-sky-200/90 bg-sky-50/80 px-3 py-1.5 text-xs font-bold text-[#075985] transition hover:border-[#019ed5] hover:bg-sky-100/70 hover:text-[#073B65] focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15">
+                class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-sky-200/90 bg-sky-50/80 px-3 py-1.5 text-xs font-bold text-[#005f82] transition hover:border-[#009ED8] hover:bg-sky-100/70 hover:text-[#004b66] focus:outline-none focus:ring-3 focus:ring-[#009ED8]/15">
                 <span>Track Status</span>
-                <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                <svg class="h-3.5 w-3.5 text-[#009ED8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                     stroke-width="2.2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>

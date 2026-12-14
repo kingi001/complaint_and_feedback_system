@@ -247,8 +247,7 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
     }" x-init="$watch('$wire.reference', () => syncBanner()); $watch('$wire.searched', () => syncBanner())">
 
     <!-- Compact Sticky BMA Brand Header -->
-    <header
-        class="sticky top-0 z-50 w-full overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#073B65] via-[#075985] to-[#019ed5] shadow-sm">
+    <header class="sticky top-0 z-50 w-full overflow-hidden border-b border-white/15 bg-[#009ED8] shadow-sm">
         <div class="relative mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-1.5 sm:px-6">
             <div class="flex min-w-0 items-center gap-3">
                 <div
@@ -263,7 +262,7 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                     </h1>
                     <div class="mt-0.5 flex items-center gap-1.5">
                         <div class="h-[2px] w-5 shrink-0 rounded-full bg-[#F4C542]"></div>
-                        <p class="truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-100">
+                        <p class="truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-white/90">
                             Complaint &amp; Feedback Portal
                         </p>
                     </div>
@@ -271,8 +270,9 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
             </div>
 
             <a href="/admin"
-                class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#F4C542]/40 bg-[#04233d]/60 px-3 py-1.5 text-[11px] font-bold text-white transition hover:border-[#F4C542] hover:bg-[#F4C542] hover:text-[#073B65]">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-[#F4C542]" fill="none"
+                class="group inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#F4C542] bg-[#005f82] px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-[#F4C542] hover:text-[#004b66]">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    class="h-3.5 w-3.5 text-[#F4C542] transition-colors group-hover:text-[#004b66]" fill="none"
                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
@@ -280,7 +280,7 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                 <span>Admin Login</span>
             </a>
         </div>
-        <div class="h-0.5 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
+        <div class="h-0.5 w-full bg-gradient-to-r from-[#0077a3] via-white/70 to-[#F4C542]"></div>
     </header>
 
     <!-- Top Banner (Auto-hides while searching / viewing a reference) -->
@@ -290,7 +290,7 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
         <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
                 <a href="/"
-                    class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-white">
+                    class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-[#005f82] transition hover:border-[#009ED8] hover:bg-white hover:text-[#009ED8]">
                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                     </svg>
@@ -298,17 +298,17 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                 </a>
 
                 <div>
-                    <h2 class="text-sm font-extrabold text-[#073B65] sm:text-base">
+                    <h2 class="text-sm font-extrabold text-[#005f82] sm:text-base">
                         Track Your Complaint
                     </h2>
                     <p class="text-[11px] text-slate-500">
-                        Reference format: <span class="font-mono font-bold text-[#073B65]">BMA-CMP-2026-AB12</span>
+                        Reference format: <span class="font-mono font-bold text-[#005f82]">BMA-CMP-2026-AB12</span>
                     </p>
                 </div>
             </div>
 
             <a href="/complaints/create"
-                class="inline-flex items-center gap-1 rounded-lg border border-sky-200 bg-sky-50/80 px-3 py-1.5 text-xs font-bold text-[#075985] transition hover:border-[#019ed5] hover:bg-sky-100/70">
+                class="inline-flex items-center gap-1 rounded-lg border border-sky-200 bg-sky-50/80 px-3 py-1.5 text-xs font-bold text-[#005f82] transition hover:border-[#009ED8] hover:bg-sky-100/70 hover:text-[#004b66]">
                 <span>+ New Complaint</span>
             </a>
         </div>

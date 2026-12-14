@@ -442,7 +442,6 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                             </svg>
                         </a>
                     </div>
-
                     {{-- Logout Footer --}}
                     @if (Route::has('logout'))
                     <div class="border-t border-slate-100 bg-slate-50/70 p-1.5">

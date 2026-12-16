@@ -10,6 +10,7 @@ use App\Models\{Complaint, ComplaintAttachment, Feedback};
 | Public Portal Routes
 |--------------------------------------------------------------------------
 */
+
 Route::view('/', 'welcome')->name('home');
 /*
 |--------------------------------------------------------------------------
@@ -54,6 +55,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::livewire('/departments', 'pages::admin.departments.index')
             ->middleware('permission:department.view')
             ->name('departments');
+
+        //Scheduled Tasks
+        Route::livewire('/cron', 'pages::admin.complaintschedule')
+            ->name('schedules');
 
         // Complaints & Attachments
         Route::livewire('/complaints', 'pages::admin.complaints')

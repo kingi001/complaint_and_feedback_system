@@ -15,15 +15,17 @@ class DepartmentComplaintAssignedMail extends Mailable implements ShouldQueue
     use Queueable, SerializesModels;
 
     public int $tries = 3;
-    public int $backoff = 60;
+    public array $backoff = [15,60,180];
+
+    public int $timeout = 50;
 
     public function __construct(
         public Complaint $complaint,
         public Department $department
-    ) {
-        $this->onConnection('redis');
+    ) 
+    {
+        $this->onQueue('emails');
     }
-
     public function envelope(): Envelope
     {
         return new Envelope(

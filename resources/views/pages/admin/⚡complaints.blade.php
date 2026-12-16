@@ -176,7 +176,6 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
             ->with(['attachments', 'departmentRelation'])
             ->find($this->selectedComplaintId);
     }
-
     public function openComplaint(int $id): void
     {
         $this->authorize('complaints.inspect');
@@ -191,7 +190,6 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
         $this->savedNotice = null;
         $this->resetValidation();
     }
-
     public function closeInspector(): void
     {
         $this->reset(['selectedComplaintId', 'editStatus', 'resolutionNotes', 'savedNotice']);
@@ -249,7 +247,6 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
         unset($this->complaints, $this->selectedComplaint);
         $this->savedNotice = 'Status and official response saved. Updates are now visible on the public tracking page.';
     }
-
     public function getCategoriesProperty(): array
     {
         return [
@@ -263,7 +260,6 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
             'other'                    => 'Other General Concern',
         ];
     }
-
     public function getStatusesProperty(): array
     {
         return [
@@ -274,7 +270,6 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
             'closed'       => 'Closed',
         ];
     }
-
     public function getStatusBadge(string $status): array
     {
         return match ($status) {

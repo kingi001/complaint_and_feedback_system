@@ -289,7 +289,7 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
             <div class="relative shrink-0" x-data="{ open: false }" @click.outside="open = false"
                 @keydown.escape.window="open = false">
                 <button type="button" @click="open = !open" :aria-expanded="open" aria-haspopup="true"
-                    class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#073B65] shadow-2xs transition-all duration-150 hover:border-[#019ed5] hover:bg-sky-50/60 focus:outline-none focus:ring-2 focus:ring-[#019ed5]/40"
+                    class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#073B65] shadow-2xs transition-all duration-150 hover:border-[#019ed5] hover:bg-sky-50/60 focus:outline-none focus:ring-2 focus:ring-[#019ed5]/40"
                     :class="{ 'border-[#019ed5] bg-sky-50/70 ring-2 ring-[#019ed5]/20': open }">
                     <svg class="h-3.5 w-3.5 text-[#019ed5] transition-transform duration-300"
                         :class="{ 'rotate-45': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24"
@@ -306,42 +306,39 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                     </svg>
                 </button>
 
-                {{-- Dropdown Panel --}}
+                {{-- Compact Dropdown Panel --}}
                 <div x-show="open" x-cloak role="menu" x-transition:enter="transition ease-out duration-150"
                     x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
                     x-transition:enter-end="opacity-100 scale-100 translate-y-0"
                     x-transition:leave="transition ease-in duration-100"
                     x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                     x-transition:leave-end="opacity-0 scale-95 -translate-y-1"
-                    class="absolute right-0 z-50 mt-2 w-64 origin-top-right overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-xl ring-1 ring-black/5">
+                    class="absolute right-0 z-50 mt-1.5 w-60 origin-top-right overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-xl ring-1 ring-black/5">
 
-                    {{-- Top Accent Bar --}}
-                    <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
+                    <div class="h-0.5 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
 
-                    {{-- Authenticated User Summary --}}
                     @auth
-                    <div class="border-b border-slate-100 bg-slate-50/70 px-3.5 py-2.5">
-                        <p class="truncate text-xs font-extrabold text-[#073B65]">
+                    <div class="border-b border-slate-100 bg-slate-50/70 px-3 py-1.5">
+                        <p class="truncate text-xs font-extrabold leading-tight text-[#073B65]">
                             {{ auth()->user()->name }}
                         </p>
-                        <p class="truncate text-[11px] text-slate-500">
+                        <p class="truncate text-[10px] leading-tight text-slate-500">
                             {{ auth()->user()->email }}
                         </p>
                     </div>
                     @endauth
 
-                    {{-- Personal Account Section --}}
-                    <div class="p-1.5">
-                        <div
-                            class="px-2.5 pb-1 pt-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                    {{-- Account --}}
+                    <div class="p-1">
+                        <div class="px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
                             Account
                         </div>
 
                         <a href="/settings/profile" wire:navigate role="menuitem"
-                            class="group flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition-all duration-150 focus:bg-sky-50 focus:text-[#073B65] focus:outline-none {{ request()->is('settings/profile*') ? 'bg-sky-50/90 text-[#073B65]' : 'text-slate-700 hover:bg-sky-50 hover:text-[#073B65]' }}">
-                            <span class="flex items-center gap-2.5">
+                            class="group flex items-center justify-between rounded-lg px-2 py-1 text-xs font-bold transition-colors focus:bg-sky-50 focus:text-[#073B65] focus:outline-none {{ request()->is('settings/profile*') ? 'bg-sky-50/90 text-[#073B65]' : 'text-slate-700 hover:bg-sky-50 hover:text-[#073B65]' }}">
+                            <span class="flex items-center gap-2">
                                 <span
-                                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 {{ request()->is('settings/profile*') ? 'bg-[#019ed5] text-white' : 'bg-sky-50 text-[#019ed5] group-hover:bg-[#019ed5] group-hover:text-white' }}">
+                                    class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors {{ request()->is('settings/profile*') ? 'bg-[#019ed5] text-white' : 'bg-sky-50 text-[#019ed5] group-hover:bg-[#019ed5] group-hover:text-white' }}">
                                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                                         stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -350,17 +347,17 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                                 </span>
                                 <span>Profile</span>
                             </span>
-                            <svg class="h-3.5 w-3.5 transition-all duration-150 {{ request()->is('settings/profile*') ? 'translate-x-0.5 text-[#019ed5] opacity-100' : 'text-slate-400 opacity-0 group-hover:translate-x-0.5 group-hover:text-[#019ed5] group-hover:opacity-100' }}"
+                            <svg class="h-3 w-3 text-slate-400 opacity-0 transition-opacity group-hover:opacity-100"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                             </svg>
                         </a>
 
                         <a href="/settings/security" wire:navigate role="menuitem"
-                            class="group mt-0.5 flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition-all duration-150 focus:bg-sky-50 focus:text-[#073B65] focus:outline-none {{ request()->is('settings/security*') ? 'bg-amber-50/90 text-[#073B65]' : 'text-slate-700 hover:bg-sky-50 hover:text-[#073B65]' }}">
-                            <span class="flex items-center gap-2.5">
+                            class="group flex items-center justify-between rounded-lg px-2 py-1 text-xs font-bold transition-colors focus:bg-sky-50 focus:text-[#073B65] focus:outline-none {{ request()->is('settings/security*') ? 'bg-amber-50/90 text-[#073B65]' : 'text-slate-700 hover:bg-sky-50 hover:text-[#073B65]' }}">
+                            <span class="flex items-center gap-2">
                                 <span
-                                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 {{ request()->is('settings/security*') ? 'bg-[#F4C542] text-[#073B65]' : 'bg-amber-50 text-amber-600 group-hover:bg-[#F4C542] group-hover:text-[#073B65]' }}">
+                                    class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors {{ request()->is('settings/security*') ? 'bg-[#F4C542] text-[#073B65]' : 'bg-amber-50 text-amber-600 group-hover:bg-[#F4C542] group-hover:text-[#073B65]' }}">
                                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                                         stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -369,7 +366,7 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                                 </span>
                                 <span>Security</span>
                             </span>
-                            <svg class="h-3.5 w-3.5 transition-all duration-150 {{ request()->is('settings/security*') ? 'translate-x-0.5 text-[#019ed5] opacity-100' : 'text-slate-400 opacity-0 group-hover:translate-x-0.5 group-hover:text-[#019ed5] group-hover:opacity-100' }}"
+                            <svg class="h-3 w-3 text-slate-400 opacity-0 transition-opacity group-hover:opacity-100"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                             </svg>
@@ -378,18 +375,17 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
 
                     <div class="border-t border-slate-100"></div>
 
-                    {{-- Administration Section --}}
-                    <div class="p-1.5">
-                        <div
-                            class="px-2.5 pb-1 pt-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                    {{-- Administration --}}
+                    <div class="p-1">
+                        <div class="px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
                             Administration
                         </div>
 
                         <a href="/admin/users" wire:navigate role="menuitem"
-                            class="group flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition-all duration-150 focus:bg-sky-50 focus:text-[#073B65] focus:outline-none {{ request()->is('admin/users*') ? 'bg-sky-50/90 text-[#073B65]' : 'text-slate-700 hover:bg-sky-50 hover:text-[#073B65]' }}">
-                            <span class="flex items-center gap-2.5">
+                            class="group flex items-center justify-between rounded-lg px-2 py-1 text-xs font-bold transition-colors focus:bg-sky-50 focus:text-[#073B65] focus:outline-none {{ request()->is('admin/users*') ? 'bg-sky-50/90 text-[#073B65]' : 'text-slate-700 hover:bg-sky-50 hover:text-[#073B65]' }}">
+                            <span class="flex items-center gap-2">
                                 <span
-                                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 {{ request()->is('admin/users*') ? 'bg-[#073B65] text-white' : 'bg-slate-100 text-[#073B65] group-hover:bg-[#073B65] group-hover:text-white' }}">
+                                    class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors {{ request()->is('admin/users*') ? 'bg-[#073B65] text-white' : 'bg-slate-100 text-[#073B65] group-hover:bg-[#073B65] group-hover:text-white' }}">
                                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                                         stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -398,17 +394,17 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                                 </span>
                                 <span>Account Management</span>
                             </span>
-                            <svg class="h-3.5 w-3.5 transition-all duration-150 {{ request()->is('admin/users*') ? 'translate-x-0.5 text-[#019ed5] opacity-100' : 'text-slate-400 opacity-0 group-hover:translate-x-0.5 group-hover:text-[#019ed5] group-hover:opacity-100' }}"
+                            <svg class="h-3 w-3 text-slate-400 opacity-0 transition-opacity group-hover:opacity-100"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                             </svg>
                         </a>
 
                         <a href="/admin/departments" wire:navigate role="menuitem"
-                            class="group mt-0.5 flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition-all duration-150 focus:bg-sky-50 focus:text-[#073B65] focus:outline-none {{ request()->is('admin/departments*') ? 'bg-sky-50/90 text-[#073B65]' : 'text-slate-700 hover:bg-sky-50 hover:text-[#073B65]' }}">
-                            <span class="flex items-center gap-2.5">
+                            class="group flex items-center justify-between rounded-lg px-2 py-1 text-xs font-bold transition-colors focus:bg-sky-50 focus:text-[#073B65] focus:outline-none {{ request()->is('admin/departments*') ? 'bg-sky-50/90 text-[#073B65]' : 'text-slate-700 hover:bg-sky-50 hover:text-[#073B65]' }}">
+                            <span class="flex items-center gap-2">
                                 <span
-                                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 {{ request()->is('admin/departments*') ? 'bg-[#075985] text-white' : 'bg-sky-50 text-[#075985] group-hover:bg-[#075985] group-hover:text-white' }}">
+                                    class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors {{ request()->is('admin/departments*') ? 'bg-[#075985] text-white' : 'bg-sky-50 text-[#075985] group-hover:bg-[#075985] group-hover:text-white' }}">
                                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                                         stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -417,17 +413,17 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                                 </span>
                                 <span>Department Setup</span>
                             </span>
-                            <svg class="h-3.5 w-3.5 transition-all duration-150 {{ request()->is('admin/departments*') ? 'translate-x-0.5 text-[#019ed5] opacity-100' : 'text-slate-400 opacity-0 group-hover:translate-x-0.5 group-hover:text-[#019ed5] group-hover:opacity-100' }}"
+                            <svg class="h-3 w-3 text-slate-400 opacity-0 transition-opacity group-hover:opacity-100"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                             </svg>
                         </a>
 
                         <a href="/admin/roles" wire:navigate role="menuitem"
-                            class="group mt-0.5 flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition-all duration-150 focus:bg-sky-50 focus:text-[#073B65] focus:outline-none {{ request()->is('admin/roles*') ? 'bg-sky-50/90 text-[#073B65]' : 'text-slate-700 hover:bg-sky-50 hover:text-[#073B65]' }}">
-                            <span class="flex items-center gap-2.5">
+                            class="group flex items-center justify-between rounded-lg px-2 py-1 text-xs font-bold transition-colors focus:bg-sky-50 focus:text-[#073B65] focus:outline-none {{ request()->is('admin/roles*') ? 'bg-sky-50/90 text-[#073B65]' : 'text-slate-700 hover:bg-sky-50 hover:text-[#073B65]' }}">
+                            <span class="flex items-center gap-2">
                                 <span
-                                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 {{ request()->is('admin/roles*') ? 'bg-[#019ed5] text-white' : 'bg-sky-50 text-[#019ed5] group-hover:bg-[#019ed5] group-hover:text-white' }}">
+                                    class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors {{ request()->is('admin/roles*') ? 'bg-[#019ed5] text-white' : 'bg-sky-50 text-[#019ed5] group-hover:bg-[#019ed5] group-hover:text-white' }}">
                                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                                         stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -436,30 +432,48 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                                 </span>
                                 <span>Roles &amp; Permissions</span>
                             </span>
-                            <svg class="h-3.5 w-3.5 transition-all duration-150 {{ request()->is('admin/roles*') ? 'translate-x-0.5 text-[#019ed5] opacity-100' : 'text-slate-400 opacity-0 group-hover:translate-x-0.5 group-hover:text-[#019ed5] group-hover:opacity-100' }}"
+                            <svg class="h-3 w-3 text-slate-400 opacity-0 transition-opacity group-hover:opacity-100"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                             </svg>
                         </a>
+
+                        @can('schedule.view')
+                        <a href="/admin/cron" wire:navigate role="menuitem"
+                            class="group flex items-center justify-between rounded-lg px-2 py-1 text-xs font-bold transition-colors focus:bg-sky-50 focus:text-[#073B65] focus:outline-none {{ request()->is('admin/complaint-schedule*') ? 'bg-sky-50/90 text-[#073B65]' : 'text-slate-700 hover:bg-sky-50 hover:text-[#073B65]' }}">
+                            <span class="flex items-center gap-2">
+                                <span
+                                    class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors {{ request()->is('admin/complaint-schedule*') ? 'bg-[#073B65] text-[#F4C542]' : 'bg-amber-50 text-[#073B65] group-hover:bg-[#073B65] group-hover:text-[#F4C542]' }}">
+                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                        stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </span>
+                                <span>Cron jobs &amp; Schedules</span>
+                            </span>
+                            <svg class="h-3 w-3 text-slate-400 opacity-0 transition-opacity group-hover:opacity-100"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </a>
+                        @endcan
                     </div>
-                    {{-- Logout Footer --}}
                     @if (Route::has('logout'))
-                    <div class="border-t border-slate-100 bg-slate-50/70 p-1.5">
+                    <div class="border-t border-slate-100 bg-slate-50/70 p-1">
                         <form method="POST" action="{{ route('logout') }}" class="w-full">
                             @csrf
                             <button type="submit" role="menuitem"
-                                class="group flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold text-rose-600 transition-all duration-150 hover:bg-rose-50 hover:text-rose-700 focus:bg-rose-50 focus:outline-none">
-                                <span class="flex items-center gap-2.5">
-                                    <span
-                                        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-rose-100/80 text-rose-600 transition-colors duration-150 group-hover:bg-rose-600 group-hover:text-white">
-                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                                            stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                                        </svg>
-                                    </span>
-                                    <span>Logout</span>
+                                class="group flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-xs font-bold text-rose-600 transition-colors hover:bg-rose-50 hover:text-rose-700 focus:bg-rose-50 focus:outline-none">
+                                <span
+                                    class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-rose-100/80 text-rose-600 transition-colors group-hover:bg-rose-600 group-hover:text-white">
+                                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                    </svg>
                                 </span>
+                                <span>Logout</span>
                             </button>
                         </form>
                     </div>
@@ -475,7 +489,6 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
             </a>
         </div>
     </div>
-
     <!-- Live Action Feedback Toast -->
     @if ($flashMessage)
     <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)"

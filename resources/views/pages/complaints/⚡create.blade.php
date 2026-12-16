@@ -1,6 +1,7 @@
 <?php
 
 use App\Mail\ComplaintStatusMail;
+use App\Mail\DepartmentComplaintAssignedMail;
 use Illuminate\Support\Facades\Mail;
 use App\Models\Complaint;
 use App\Models\Department;
@@ -47,7 +48,6 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
     {
         $this->formLoadedAt = microtime(true);
     }
-
     #[Computed]
     public function departments()
     {
@@ -56,7 +56,6 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
             ->orderBy('name')
             ->get();
     }
-
     public function getCategoriesProperty(): array
     {
         return [
@@ -70,7 +69,6 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
             'other'                    => 'Other General Concern',
         ];
     }
-
     public function getRolesProperty(): array
     {
         return [
@@ -222,34 +220,88 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
             return $complaint;
         });
         // 4. Queue confirmation email AFTER transaction commits so the record exists in DB
-        if (! $complaint->is_anonymous && filled($complaint->submitter_email)) {
-            try {
-                Mail::to($complaint->submitter_email)->queue(
-                    new ComplaintStatusMail($complaint, 'submitted')
-                );
-            } catch (\Throwable $e) {
-                Log::warning('Failed to queue complaint confirmation email.', [
-                    'reference_number' => $complaint->reference_number,
-                    'email'            => $complaint->submitter_email,
-                    'error'            => $e->getMessage(),
-                ]);
-            }
+// 4. Queue confirmation email AFTER transaction commits so the record exists in DB
+Log::info('Evaluating submitter confirmation email.', [
+    'reference_number' => $complaint->reference_number,
+    'is_anonymous'     => (bool) $complaint->is_anonymous,
+    'submitter_email'  => $complaint->submitter_email,
+    'queue_connection' => config('queue.default'),
+    'mail_mailer'      => config('mail.default'),
+]);
+
+if (! $complaint->is_anonymous && filled($complaint->submitter_email)) {
+    try {
+        Mail::to($complaint->submitter_email)->queue(
+            new ComplaintStatusMail($complaint, 'submitted')
+        );
+
+        Log::info('Queued complaint confirmation email.', [
+            'reference_number' => $complaint->reference_number,
+            'email'            => $complaint->submitter_email,
+        ]);
+    } catch (\Throwable $e) {
+        Log::error('Failed to queue complaint confirmation email.', [
+            'reference_number' => $complaint->reference_number,
+            'email'            => $complaint->submitter_email,
+            'error'            => $e->getMessage(),
+            'trace'            => $e->getTraceAsString(),
+        ]);
+    }
+} else {
+    Log::info('Skipped submitter confirmation email.', [
+        'reference_number' => $complaint->reference_number,
+        'reason'           => $complaint->is_anonymous ? 'complaint is anonymous' : 'submitter_email is empty',
+    ]);
+}
+
+// QUEUE NOTIFICATION TO THE ACTIVE DEPARTMENTAL OFFICER
+if ($selectedDepartment !== null) {
+    $recipientEmails = $selectedDepartment->users()
+        ->where('is_active', true)
+        ->whereNotNull('email')
+        ->pluck('email')
+        ->filter()
+        ->unique()
+        ->values();
+
+    Log::info('Resolved department notification recipients.', [
+        'reference_number' => $complaint->reference_number,
+        'department_id'    => $selectedDepartment->id,
+        'recipient_count'  => $recipientEmails->count(),
+        'recipient_emails' => $recipientEmails->all(),
+    ]);
+
+    if ($recipientEmails->isNotEmpty()) {
+        try {
+            Mail::to($recipientEmails->all())->queue(
+                new DepartmentComplaintAssignedMail($complaint, $selectedDepartment)
+            );
+
+            Log::info('Queued department user complaint email notification.', [
+                'reference_number' => $complaint->reference_number,
+                'department_id'    => $selectedDepartment->id,
+                'recipient_emails' => $recipientEmails->all(),
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Failed to queue department user complaint email notification.', [
+                'reference_number' => $complaint->reference_number,
+                'department_id'    => $selectedDepartment->id,
+                'recipient_emails' => $recipientEmails->all(),
+                'error'            => $e->getMessage(),
+                'trace'            => $e->getTraceAsString(),
+            ]);
         }
-        $officerEmail = $selectedDepartment?->officer_email ?? $selectedDepartment?->email;
-        if(filled($officerEmail)){
-            try {
-                Mail::to($officerEmail)->queue(
-                    new ComplaintStatusMail($complaint,'submitted')
-                );
-            } catch (\Throwable $e) {
-                Log::warning('Failed to queque department officer complaint notification. ',[
-                    'reference_number' => $complaint->reference_number,
-                    'department_id'    => $selectedDepartment?->id,
-                    'officer_email'    => $officerEmail,
-                    'error'            => $e->getMessage(),
-                ]);
-            }
-        }
+    } else {
+        Log::warning('No active users with email found for department; skipped notification.', [
+            'reference_number' => $complaint->reference_number,
+            'department_id'    => $selectedDepartment->id,
+        ]);
+    }
+} else {
+    Log::warning('No department selected; skipped department email notification.', [
+        'reference_number' => $complaint->reference_number,
+    ]);
+}
         $wasAnonymous = $this->is_anonymous;
         $reference = $complaint->reference_number;
         $this->reset();

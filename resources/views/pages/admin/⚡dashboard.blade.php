@@ -229,14 +229,13 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
             </div>
         </div>
     </header>
-
     <!-- Top Header Bar -->
     <div
-        class="flex flex-col gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:px-7">
-        <div>
-            <div class="flex flex-wrap items-center gap-2">
+        class="flex flex-col gap-2.5 rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
                 <div
-                    class="inline-flex items-center gap-2 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#075985] ring-1 ring-sky-200/70">
+                    class="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#075985] ring-1 ring-sky-200/70">
                     <span class="h-1.5 w-1.5 rounded-full bg-[#019ed5]"></span>
                     Administration Console
                 </div>
@@ -245,46 +244,44 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                 $deptName = auth()->user()?->departmentRelation?->name ?? auth()->user()?->department;
                 @endphp
                 <span
-                    class="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold text-[#075985]">
+                    class="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-[#075985]">
                     {{ $deptName ? 'Department: '.$deptName : 'No Department Assigned' }}
                 </span>
                 @endif
             </div>
-            <h1 class="mt-1.5 text-xl font-extrabold tracking-tight text-[#073B65] sm:text-2xl">
+            <h1 class="mt-1 text-lg font-extrabold leading-tight tracking-tight text-[#073B65] sm:text-xl">
                 Complaints &amp; Feedback Overview
             </h1>
-            <p class="mt-0.5 text-xs text-slate-500 sm:text-sm">
+            <p class="mt-0.5 text-xs leading-snug text-slate-500">
                 Welcome back, <span class="font-semibold text-slate-700">{{ auth()->user()->name }}</span>. Monitor open
                 cases, service ratings, and incoming feedback.
             </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex shrink-0 flex-wrap items-center gap-2">
             <a href="/" target="_blank"
-                class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-white">
+                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-white">
                 <span>Public Portal</span>
                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                 </svg>
             </a>
+
             <a href="{{ route('admin.reports') }}"
-                class="group inline-flex items-center gap-2 rounded-xl border border-[#019ed5]/40 bg-gradient-to-b from-sky-50 to-sky-100/70 px-3.5 py-2 text-xs font-bold text-[#073B65] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#019ed5] hover:bg-gradient-to-r hover:from-[#073B65] hover:to-[#019ed5] hover:text-white hover:shadow-md hover:shadow-[#019ed5]/20 focus:outline-none focus:ring-4 focus:ring-[#019ed5]/20 active:translate-y-0">
-                <span
-                    class="flex h-5 w-5 items-center justify-center rounded-lg bg-white/80 text-[#019ed5] ring-1 ring-[#019ed5]/20 transition-all duration-200 group-hover:scale-105 group-hover:bg-white/15 group-hover:text-white group-hover:ring-white/25">
-                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                </span>
-
+                class="group inline-flex items-center gap-1.5 rounded-lg border border-[#019ed5]/40 bg-gradient-to-b from-sky-50 to-sky-100/70 px-3 py-1.5 text-xs font-bold text-[#073B65] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#019ed5] hover:bg-gradient-to-r hover:from-[#073B65] hover:to-[#019ed5] hover:text-white hover:shadow-md hover:shadow-[#019ed5]/20 focus:outline-none focus:ring-4 focus:ring-[#019ed5]/20 active:translate-y-0">
+                <svg class="h-3.5 w-3.5 text-[#019ed5] transition-colors group-hover:text-white" fill="none"
+                    stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
                 <span>View Reports</span>
-
-                <svg class="h-3.5 w-3.5 text-[#019ed5] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-white"
+                <svg class="h-3 w-3 text-[#019ed5] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-white"
                     fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
             </a>
+
             <!-- Settings Dropdown -->
             <div class="relative shrink-0" x-data="{ open: false }" @click.outside="open = false"
                 @keydown.escape.window="open = false">
@@ -440,10 +437,10 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
 
                         @can('schedule.view')
                         <a href="/admin/cron" wire:navigate role="menuitem"
-                            class="group flex items-center justify-between rounded-lg px-2 py-1 text-xs font-bold transition-colors focus:bg-sky-50 focus:text-[#073B65] focus:outline-none {{ request()->is('admin/complaint-schedule*') ? 'bg-sky-50/90 text-[#073B65]' : 'text-slate-700 hover:bg-sky-50 hover:text-[#073B65]' }}">
+                            class="group flex items-center justify-between rounded-lg px-2 py-1 text-xs font-bold transition-colors focus:bg-sky-50 focus:text-[#073B65] focus:outline-none {{ request()->is('admin/cron*') ? 'bg-sky-50/90 text-[#073B65]' : 'text-slate-700 hover:bg-sky-50 hover:text-[#073B65]' }}">
                             <span class="flex items-center gap-2">
                                 <span
-                                    class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors {{ request()->is('admin/complaint-schedule*') ? 'bg-[#073B65] text-[#F4C542]' : 'bg-amber-50 text-[#073B65] group-hover:bg-[#073B65] group-hover:text-[#F4C542]' }}">
+                                    class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors {{ request()->is('admin/cron*') ? 'bg-[#073B65] text-[#F4C542]' : 'bg-amber-50 text-[#073B65] group-hover:bg-[#073B65] group-hover:text-[#F4C542]' }}">
                                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                                         stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -459,6 +456,7 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                         </a>
                         @endcan
                     </div>
+
                     @if (Route::has('logout'))
                     <div class="border-t border-slate-100 bg-slate-50/70 p-1">
                         <form method="POST" action="{{ route('logout') }}" class="w-full">
@@ -480,8 +478,9 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                     @endif
                 </div>
             </div>
+
             <a href="{{ route('admin.complaints') }}"
-                class="inline-flex items-center gap-1.5 rounded-xl bg-[#073B65] px-4 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-[#052e50]">
+                class="inline-flex items-center gap-1.5 rounded-lg bg-[#073B65] px-3.5 py-1.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#052e50]">
                 <span>Manage All Complaints</span>
                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -506,7 +505,7 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
     <!-- ========================================================= -->
     <!-- LIVE KPI CARDS                                            -->
     <!-- ========================================================= -->
-    <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         @php
         $totalComplaints = max(1, (int) ($this->stats['total_complaints'] ?? 0));
         $newSubmitted = (int) ($this->stats['new_submitted'] ?? 0);
@@ -522,31 +521,24 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
 
         <!-- KPI 1: Total Complaints -->
         <a href="/admin/complaints"
-            class="group relative block overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#073B65]/40 hover:shadow-xl hover:shadow-[#073B65]/10 focus:outline-none focus:ring-4 focus:ring-[#019ed5]/20">
-            <!-- Top accent bar -->
+            class="group relative block overflow-hidden rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#073B65]/40 hover:shadow-lg hover:shadow-[#073B65]/10 focus:outline-none focus:ring-4 focus:ring-[#019ed5]/20">
             <div
-                class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#073B65] via-[#0a4d82] to-[#019ed5] transition-all duration-300 group-hover:h-1.5">
-            </div>
-            <!-- Subtle hover glow -->
-            <div
-                class="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[#019ed5]/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-[#073B65] via-[#0a4d82] to-[#019ed5] transition-all duration-200 group-hover:h-1">
             </div>
 
-            <div class="flex items-start justify-between gap-3">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <p
-                            class="text-xs font-bold uppercase tracking-wider text-slate-400 transition-colors group-hover:text-[#073B65]">
-                            Total Complaints
-                        </p>
-                    </div>
-                    <div class="mt-2 flex items-baseline gap-2">
-                        <p class="text-3xl font-extrabold tracking-tight text-[#073B65]">
+            <div class="flex items-start justify-between gap-2.5">
+                <div class="min-w-0">
+                    <p
+                        class="text-[11px] font-bold uppercase tracking-wider text-slate-400 transition-colors group-hover:text-[#073B65]">
+                        Total Complaints
+                    </p>
+                    <div class="mt-1 flex items-baseline gap-2">
+                        <p class="text-2xl font-extrabold leading-none tracking-tight text-[#073B65]">
                             {{ number_format($this->stats['total_complaints']) }}
                         </p>
                         @if ($newSubmitted > 0)
                         <span
-                            class="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-[#075985]">
+                            class="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#075985]">
                             <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-[#019ed5]"></span>
                             +{{ $newSubmitted }} new
                         </span>
@@ -555,84 +547,81 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                 </div>
 
                 <div
-                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#073B65] ring-1 ring-sky-100 transition-all duration-300 group-hover:scale-110 group-hover:bg-[#073B65] group-hover:text-white group-hover:shadow-md group-hover:shadow-[#073B65]/25">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-[#073B65] ring-1 ring-sky-100 transition-all duration-200 group-hover:scale-105 group-hover:bg-[#073B65] group-hover:text-white">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                 </div>
             </div>
-            <!-- Triage share bar -->
-            <div class="mt-4">
-                <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                    <div class="h-full rounded-full bg-gradient-to-r from-[#073B65] to-[#019ed5] transition-all duration-500"
-                        style="width: {{ $triageShare }}%"></div>
-                </div>
+
+            <div class="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-slate-100">
+                <div class="h-full rounded-full bg-gradient-to-r from-[#073B65] to-[#019ed5] transition-all duration-500"
+                    style="width: {{ $triageShare }}%"></div>
             </div>
+
             <div
-                class="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs text-slate-500">
+                class="mt-2 flex items-center justify-between gap-2 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
                 <p class="truncate">
                     <span class="font-bold text-[#019ed5]">{{ $newSubmitted }}</span> newly submitted awaiting triage
                 </p>
                 <span
-                    class="inline-flex shrink-0 items-center gap-0.5 font-bold text-[#073B65] opacity-75 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100">
+                    class="inline-flex shrink-0 items-center gap-0.5 font-bold text-[#073B65] opacity-75 transition-all group-hover:translate-x-0.5 group-hover:opacity-100">
                     <span>View</span>
-                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                    <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                     </svg>
                 </span>
             </div>
         </a>
+
         <!-- KPI 2: Open / Active Cases -->
         <a href="/admin/complaints?status=open"
-            class="group relative block overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-amber-300 hover:shadow-xl hover:shadow-amber-500/10 focus:outline-none focus:ring-4 focus:ring-amber-400/20">
+            class="group relative block overflow-hidden rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-lg hover:shadow-amber-500/10 focus:outline-none focus:ring-4 focus:ring-amber-400/20">
             <div
-                class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 via-[#F4C542] to-orange-400 transition-all duration-300 group-hover:h-1.5">
+                class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-amber-400 via-[#F4C542] to-orange-400 transition-all duration-200 group-hover:h-1">
             </div>
-            <div
-                class="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-amber-400/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-            </div>
-            <div class="flex items-start justify-between gap-3">
-                <div>
+
+            <div class="flex items-start justify-between gap-2.5">
+                <div class="min-w-0">
                     <p
-                        class="text-xs font-bold uppercase tracking-wider text-slate-400 transition-colors group-hover:text-amber-700">
+                        class="text-[11px] font-bold uppercase tracking-wider text-slate-400 transition-colors group-hover:text-amber-700">
                         Open Cases
                     </p>
-                    <div class="mt-2 flex items-baseline gap-2">
-                        <p class="text-3xl font-extrabold tracking-tight text-amber-600">
+                    <div class="mt-1 flex items-baseline gap-2">
+                        <p class="text-2xl font-extrabold leading-none tracking-tight text-amber-600">
                             {{ number_format($openComplaints) }}
                         </p>
                         <span
-                            class="rounded-full border border-amber-200/80 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+                            class="rounded-full border border-amber-200/80 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold leading-none text-amber-700">
                             {{ $openShare }}% active
                         </span>
                     </div>
                 </div>
+
                 <div
-                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-100 transition-all duration-300 group-hover:scale-110 group-hover:bg-amber-500 group-hover:text-white group-hover:shadow-md group-hover:shadow-amber-500/25">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600 ring-1 ring-amber-100 transition-all duration-200 group-hover:scale-105 group-hover:bg-amber-500 group-hover:text-white">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                 </div>
             </div>
-            <!-- Active workload bar -->
-            <div class="mt-4">
-                <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                    <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-400 transition-all duration-500"
-                        style="width: {{ $openShare }}%"></div>
-                </div>
+
+            <div class="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-slate-100">
+                <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-400 transition-all duration-500"
+                    style="width: {{ $openShare }}%"></div>
             </div>
 
             <div
-                class="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs text-slate-500">
+                class="mt-2 flex items-center justify-between gap-2 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
                 <p class="truncate">
                     Submitted, under review, or in progress
                 </p>
                 <span
-                    class="inline-flex shrink-0 items-center gap-0.5 font-bold text-amber-700 opacity-75 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100">
+                    class="inline-flex shrink-0 items-center gap-0.5 font-bold text-amber-700 opacity-75 transition-all group-hover:translate-x-0.5 group-hover:opacity-100">
                     <span>Queue</span>
-                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                    <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                     </svg>
                 </span>
@@ -641,57 +630,51 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
 
         <!-- KPI 3: Resolved & Closed -->
         <a href="/admin/complaints?status=resolved"
-            class="group relative block overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-500/10 focus:outline-none focus:ring-4 focus:ring-emerald-400/20">
+            class="group relative block overflow-hidden rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-500/10 focus:outline-none focus:ring-4 focus:ring-emerald-400/20">
             <div
-                class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300 group-hover:h-1.5">
-            </div>
-            <div
-                class="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-emerald-500/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-200 group-hover:h-1">
             </div>
 
-            <div class="flex items-start justify-between gap-3">
-                <div>
+            <div class="flex items-start justify-between gap-2.5">
+                <div class="min-w-0">
                     <p
-                        class="text-xs font-bold uppercase tracking-wider text-slate-400 transition-colors group-hover:text-emerald-700">
+                        class="text-[11px] font-bold uppercase tracking-wider text-slate-400 transition-colors group-hover:text-emerald-700">
                         Resolved &amp; Closed
                     </p>
-                    <div class="mt-2 flex items-baseline gap-2">
-                        <p class="text-3xl font-extrabold tracking-tight text-emerald-600">
+                    <div class="mt-1 flex items-baseline gap-2">
+                        <p class="text-2xl font-extrabold leading-none tracking-tight text-emerald-600">
                             {{ number_format($resolvedComplaints) }}
                         </p>
                         <span
-                            class="rounded-full border border-emerald-200/80 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                            class="rounded-full border border-emerald-200/80 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold leading-none text-emerald-700">
                             {{ $resolutionRate }}% rate
                         </span>
                     </div>
                 </div>
 
                 <div
-                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100 transition-all duration-300 group-hover:scale-110 group-hover:bg-emerald-600 group-hover:text-white group-hover:shadow-md group-hover:shadow-emerald-500/25">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100 transition-all duration-200 group-hover:scale-105 group-hover:bg-emerald-600 group-hover:text-white">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                 </div>
             </div>
 
-            <!-- Resolution progress bar -->
-            <div class="mt-4">
-                <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                    <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500"
-                        style="width: {{ $resolutionRate }}%"></div>
-                </div>
+            <div class="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-slate-100">
+                <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500"
+                    style="width: {{ $resolutionRate }}%"></div>
             </div>
 
             <div
-                class="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs text-slate-500">
+                class="mt-2 flex items-center justify-between gap-2 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
                 <p class="truncate">
                     <span class="font-bold text-emerald-700">{{ $resolutionRate }}%</span> overall resolution rate
                 </p>
                 <span
-                    class="inline-flex shrink-0 items-center gap-0.5 font-bold text-emerald-700 opacity-75 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100">
+                    class="inline-flex shrink-0 items-center gap-0.5 font-bold text-emerald-700 opacity-75 transition-all group-hover:translate-x-0.5 group-hover:opacity-100">
                     <span>History</span>
-                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                    <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                     </svg>
                 </span>
@@ -700,27 +683,24 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
 
         <!-- KPI 4: Feedback & Service Rating -->
         <a href="/admin/feedback"
-            class="group relative block overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#019ed5]/50 hover:shadow-xl hover:shadow-[#019ed5]/15 focus:outline-none focus:ring-4 focus:ring-[#019ed5]/20">
+            class="group relative block overflow-hidden rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#019ed5]/50 hover:shadow-lg hover:shadow-[#019ed5]/15 focus:outline-none focus:ring-4 focus:ring-[#019ed5]/20">
             <div
-                class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#019ed5] via-sky-400 to-[#F4C542] transition-all duration-300 group-hover:h-1.5">
-            </div>
-            <div
-                class="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[#019ed5]/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-[#019ed5] via-sky-400 to-[#F4C542] transition-all duration-200 group-hover:h-1">
             </div>
 
-            <div class="flex items-start justify-between gap-3">
-                <div>
+            <div class="flex items-start justify-between gap-2.5">
+                <div class="min-w-0">
                     <p
-                        class="text-xs font-bold uppercase tracking-wider text-slate-400 transition-colors group-hover:text-[#075985]">
+                        class="text-[11px] font-bold uppercase tracking-wider text-slate-400 transition-colors group-hover:text-[#075985]">
                         Feedback &amp; Rating
                     </p>
-                    <div class="mt-2 flex items-baseline gap-2">
-                        <p class="text-3xl font-extrabold tracking-tight text-[#073B65]">
+                    <div class="mt-1 flex items-baseline gap-2">
+                        <p class="text-2xl font-extrabold leading-none tracking-tight text-[#073B65]">
                             {{ $this->stats['avg_rating'] }}
                         </p>
                         @if (($this->stats['new_feedback'] ?? 0) > 0)
                         <span
-                            class="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-[#075985]">
+                            class="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#075985]">
                             <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-[#019ed5]"></span>
                             +{{ $this->stats['new_feedback'] }} new
                         </span>
@@ -729,35 +709,35 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                 </div>
 
                 <div
-                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#019ed5] ring-1 ring-sky-100 transition-all duration-300 group-hover:scale-110 group-hover:bg-[#019ed5] group-hover:text-white group-hover:shadow-md group-hover:shadow-[#019ed5]/25">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-[#019ed5] ring-1 ring-sky-100 transition-all duration-200 group-hover:scale-105 group-hover:bg-[#019ed5] group-hover:text-white">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
                     </svg>
                 </div>
             </div>
 
-            <!-- Visual 5-star rating strip -->
-            <div class="mt-3.5 flex items-center gap-1" aria-label="Average rating {{ $numericRating }} out of 5">
+            <div class="mt-2 flex items-center gap-0.5" aria-label="Average rating {{ $numericRating }} out of 5">
                 @for ($star = 1; $star <= 5; $star++) <svg
-                    class="h-3.5 w-3.5 {{ $numericRating >= ($star - 0.25) ? 'text-[#F4C542]' : 'text-slate-200' }} fill-current transition-transform duration-200 group-hover:scale-110"
+                    class="h-3 w-3 {{ $numericRating >= ($star - 0.25) ? 'text-[#F4C542]' : 'text-slate-200' }} fill-current"
                     viewBox="0 0 20 20">
                     <path
                         d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                     </svg>
                     @endfor
-                    <span class="ml-1 text-[11px] font-semibold text-slate-400">out of 5.0</span>
+                    <span class="ml-1 text-[10px] font-semibold text-slate-400">out of 5.0</span>
             </div>
+
             <div
-                class="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs text-slate-500">
+                class="mt-1.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
                 <p class="truncate">
                     <span class="font-bold text-[#073B65]">{{ $this->stats['total_feedback'] }}</span> total
                     (<span class="font-bold text-[#019ed5]">{{ $this->stats['new_feedback'] }}</span> new)
                 </p>
                 <span
-                    class="inline-flex shrink-0 items-center gap-0.5 font-bold text-[#019ed5] opacity-75 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100">
+                    class="inline-flex shrink-0 items-center gap-0.5 font-bold text-[#019ed5] opacity-75 transition-all group-hover:translate-x-0.5 group-hover:opacity-100">
                     <span>Review</span>
-                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                    <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                     </svg>
                 </span>
@@ -765,52 +745,51 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
         </a>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- ACTIVE COMPLAINTS QUEUE & RECENT FEEDBACK                 -->
-    <!-- ========================================================= -->
-    <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+
+    <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
 
         <!-- LEFT: ACTIVE COMPLAINTS QUEUE -->
         <div
-            class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50 transition-all duration-300 lg:col-span-7">
-            <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#0a4d82] to-[#019ed5]"></div>
+            class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 lg:col-span-7">
+            <div class="h-0.5 w-full bg-gradient-to-r from-[#073B65] via-[#0a4d82] to-[#019ed5]"></div>
 
-            <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
-                <div class="flex items-center gap-3">
+            <div class="flex items-center justify-between gap-2.5 border-b border-slate-100 px-4 py-3 sm:px-5">
+                <div class="flex items-center gap-2.5">
                     <div
-                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#073B65] to-[#0a4d82] text-white shadow-md shadow-[#073B65]/20">
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#073B65] to-[#0a4d82] text-white shadow-xs">
+                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            stroke-width="2.2">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                         </svg>
                     </div>
                     <div>
-                        <h2 class="text-base font-extrabold tracking-tight text-[#073B65]">
+                        <h2 class="text-sm font-extrabold leading-tight tracking-tight text-[#073B65]">
                             Active Complaints Queue
                         </h2>
-                        <p class="text-xs text-slate-500">
+                        <p class="text-[11px] leading-tight text-slate-500">
                             Latest open cases requiring review or status updates.
                         </p>
                     </div>
                 </div>
 
                 <a href="/admin/complaints"
-                    class="inline-flex shrink-0 items-center gap-1 rounded-xl border border-sky-200/80 bg-sky-50/70 px-3 py-1.5 text-xs font-bold text-[#075985] transition-all duration-150 hover:border-[#019ed5] hover:bg-sky-50 hover:text-[#073B65]">
+                    class="inline-flex shrink-0 items-center gap-1 rounded-lg border border-sky-200/80 bg-sky-50/70 px-2.5 py-1 text-[11px] font-bold text-[#075985] transition-colors hover:border-[#019ed5] hover:bg-sky-50 hover:text-[#073B65]">
                     <span>View all</span>
                     <span>&rarr;</span>
                 </a>
             </div>
 
             @if ($this->activeComplaints->isEmpty())
-            <div class="p-10 text-center">
+            <div class="p-6 text-center">
                 <div
-                    class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-4 ring-emerald-50/80">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    class="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-2 ring-emerald-50/80">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
                 </div>
-                <p class="mt-3 text-sm font-extrabold text-[#073B65]">No open complaints right now</p>
-                <p class="mt-1 text-xs text-slate-500">All visible complaints have been resolved or closed.</p>
+                <p class="mt-2 text-xs font-extrabold text-[#073B65]">No open complaints right now</p>
+                <p class="mt-0.5 text-[11px] text-slate-500">All visible complaints have been resolved or closed.</p>
             </div>
             @else
             <div class="divide-y divide-slate-100">
@@ -820,43 +799,44 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                 $deptName = $complaint->departmentRelation?->name ?? $complaint->department;
                 @endphp
                 <div wire:key="queue-complaint-{{ $complaint->id }}"
-                    class="flex flex-col gap-3.5 px-5 py-4 transition-colors duration-150 hover:bg-sky-50/30 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                    class="flex flex-col gap-2 px-4 py-2.5 transition-colors duration-150 hover:bg-sky-50/30 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                     <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
                             <span
-                                class="rounded-lg border border-sky-200/80 bg-sky-50/70 px-2 py-0.5 font-mono text-xs font-extrabold text-[#073B65]">
+                                class="rounded-md border border-sky-200/80 bg-sky-50/70 px-1.5 py-0.5 font-mono text-[11px] font-extrabold leading-none text-[#073B65]">
                                 {{ $complaint->reference_number }}
                             </span>
                             <span
-                                class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold ring-1 {{ $badge['classes'] }}">
+                                class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold leading-none ring-1 {{ $badge['classes'] }}">
                                 {{ $badge['label'] }}
                             </span>
-                            <span class="text-[11px] font-semibold text-slate-400">
+                            <span class="text-[10px] font-semibold text-slate-400">
                                 &bull; {{ $this->getCategoryLabel($complaint->category) }}
                             </span>
                             @if ($deptName)
-                            <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-[#073B65]">
+                            <span
+                                class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#073B65]">
                                 {{ $deptName }}
                             </span>
                             @endif
                             @if ($complaint->attachments_count > 0)
                             <span
-                                class="inline-flex items-center gap-1 rounded-md border border-slate-200/80 bg-slate-100/80 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
-                                <svg class="h-3 w-3 text-[#019ed5]" fill="none" viewBox="0 0 24 24"
+                                class="inline-flex items-center gap-0.5 rounded-md border border-slate-200/80 bg-slate-100/80 px-1.5 py-0.5 text-[10px] font-bold leading-none text-slate-600">
+                                <svg class="h-2.5 w-2.5 text-[#019ed5]" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
                                 </svg>
-                                {{ $complaint->attachments_count }} file(s)
+                                {{ $complaint->attachments_count }}
                             </span>
                             @endif
                         </div>
 
-                        <p class="mt-1.5 truncate text-sm font-extrabold text-slate-800">
+                        <p class="mt-1 truncate text-xs font-extrabold text-slate-800 sm:text-[13px]">
                             {{ $complaint->subject }}
                         </p>
 
-                        <p class="mt-0.5 text-xs text-slate-500">
+                        <p class="mt-0.5 text-[11px] leading-tight text-slate-500">
                             <span class="font-semibold text-slate-600">
                                 {{ $complaint->is_anonymous ? 'Anonymous Submitter' : ($complaint->submitter_name ?:
                                 'Unknown') }}
@@ -867,26 +847,26 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                     </div>
 
                     <!-- Quick Stage Buttons -->
-                    <div class="flex shrink-0 items-center gap-2">
+                    <div class="flex shrink-0 items-center gap-1.5">
                         @if ($complaint->status === 'submitted')
                         <button type="button" wire:click="advanceComplaintStatus({{ $complaint->id }}, 'under_review')"
-                            class="cursor-pointer rounded-xl border border-indigo-200 bg-indigo-50/90 px-3 py-1.5 text-xs font-bold text-indigo-700 shadow-2xs transition-all duration-150 hover:border-indigo-600 hover:bg-indigo-600 hover:text-white focus:outline-none focus:ring-4 focus:ring-indigo-100">
+                            class="cursor-pointer rounded-lg border border-indigo-200 bg-indigo-50/90 px-2.5 py-1 text-[11px] font-bold text-indigo-700 transition-colors hover:border-indigo-600 hover:bg-indigo-600 hover:text-white focus:outline-none">
                             Start Review
                         </button>
                         @elseif ($complaint->status === 'under_review')
                         <button type="button" wire:click="advanceComplaintStatus({{ $complaint->id }}, 'in_progress')"
-                            class="cursor-pointer rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-1.5 text-xs font-bold text-amber-800 shadow-2xs transition-all duration-150 hover:border-amber-500 hover:bg-amber-500 hover:text-white focus:outline-none focus:ring-4 focus:ring-amber-100">
+                            class="cursor-pointer rounded-lg border border-amber-200 bg-amber-50/90 px-2.5 py-1 text-[11px] font-bold text-amber-800 transition-colors hover:border-amber-500 hover:bg-amber-500 hover:text-white focus:outline-none">
                             Mark In Progress
                         </button>
                         @elseif ($complaint->status === 'in_progress')
                         <button type="button" wire:click="advanceComplaintStatus({{ $complaint->id }}, 'resolved')"
-                            class="cursor-pointer rounded-xl border border-emerald-200 bg-emerald-50/90 px-3 py-1.5 text-xs font-bold text-emerald-700 shadow-2xs transition-all duration-150 hover:border-emerald-600 hover:bg-emerald-600 hover:text-white focus:outline-none focus:ring-4 focus:ring-emerald-100">
+                            class="cursor-pointer rounded-lg border border-emerald-200 bg-emerald-50/90 px-2.5 py-1 text-[11px] font-bold text-emerald-700 transition-colors hover:border-emerald-600 hover:bg-emerald-600 hover:text-white focus:outline-none">
                             Quick Resolve
                         </button>
                         @endif
 
                         <a href="/admin/complaints?search={{ urlencode($complaint->reference_number) }}"
-                            class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-xs font-bold text-[#073B65] transition-all duration-150 hover:border-[#019ed5] hover:bg-white hover:text-[#019ed5] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                            class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1 text-[11px] font-bold text-[#073B65] transition-colors hover:border-[#019ed5] hover:bg-white hover:text-[#019ed5] focus:outline-none">
                             Open
                         </a>
                     </div>
@@ -898,46 +878,48 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
 
         <!-- RIGHT: RECENT FEEDBACK -->
         <div
-            class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50 transition-all duration-300 lg:col-span-5">
-            <div class="h-1 w-full bg-gradient-to-r from-[#019ed5] via-[#075985] to-[#F4C542]"></div>
+            class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 lg:col-span-5">
+            <div class="h-0.5 w-full bg-gradient-to-r from-[#019ed5] via-[#075985] to-[#F4C542]"></div>
 
-            <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
-                <div class="flex items-center gap-3">
+            <div class="flex items-center justify-between gap-2.5 border-b border-slate-100 px-4 py-3 sm:px-5">
+                <div class="flex items-center gap-2.5">
                     <div
-                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#019ed5] to-[#075985] text-white shadow-md shadow-[#019ed5]/20">
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#019ed5] to-[#075985] text-white shadow-xs">
+                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            stroke-width="2.2">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M8 10h8M8 14h5m-9 5l3.5-3H17a3 3 0 003-3V6a3 3 0 00-3-3H7a3 3 0 00-3 3v10a3 3 0 001 3z" />
                         </svg>
                     </div>
                     <div>
-                        <h2 class="text-base font-extrabold tracking-tight text-[#073B65]">
+                        <h2 class="text-sm font-extrabold leading-tight tracking-tight text-[#073B65]">
                             Recent Feedback
                         </h2>
-                        <p class="text-xs text-slate-500">
+                        <p class="text-[11px] leading-tight text-slate-500">
                             Latest service ratings and suggestions.
                         </p>
                     </div>
                 </div>
 
                 <a href="/admin/feedback"
-                    class="inline-flex shrink-0 items-center gap-1 rounded-xl border border-sky-200/80 bg-sky-50/70 px-3 py-1.5 text-xs font-bold text-[#075985] transition-all duration-150 hover:border-[#019ed5] hover:bg-sky-50 hover:text-[#073B65]">
+                    class="inline-flex shrink-0 items-center gap-1 rounded-lg border border-sky-200/80 bg-sky-50/70 px-2.5 py-1 text-[11px] font-bold text-[#075985] transition-colors hover:border-[#019ed5] hover:bg-sky-50 hover:text-[#073B65]">
                     <span>View all</span>
                     <span>&rarr;</span>
                 </a>
             </div>
 
             @if ($this->recentFeedback->isEmpty())
-            <div class="p-10 text-center">
+            <div class="p-6 text-center">
                 <div
-                    class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 text-[#019ed5] ring-4 ring-sky-50/80">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    class="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-[#019ed5] ring-2 ring-sky-50/80">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M8 10h8M8 14h5m-9 5l3.5-3H17a3 3 0 003-3V6a3 3 0 00-3-3H7a3 3 0 00-3 3v10a3 3 0 001 3z" />
                     </svg>
                 </div>
-                <p class="mt-3 text-sm font-extrabold text-[#073B65]">No feedback received yet</p>
-                <p class="mt-1 text-xs text-slate-500">Service ratings and comments from users will appear here.</p>
+                <p class="mt-2 text-xs font-extrabold text-[#073B65]">No feedback received yet</p>
+                <p class="mt-0.5 text-[11px] text-slate-500">Service ratings and comments from users will appear here.
+                </p>
             </div>
             @else
             <div class="divide-y divide-slate-100">
@@ -947,15 +929,15 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                 $rating = (int) ($item->rating ?? 0);
                 @endphp
                 <div wire:key="recent-feedback-{{ $item->id }}"
-                    class="px-5 py-4 transition-colors duration-150 hover:bg-sky-50/30 sm:px-6">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex flex-wrap items-center gap-2">
+                    class="px-4 py-2.5 transition-colors duration-150 hover:bg-sky-50/30 sm:px-5">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                        <div class="flex flex-wrap items-center gap-1.5">
                             <span
-                                class="rounded-lg border border-sky-200/80 bg-sky-50/70 px-2 py-0.5 font-mono text-xs font-extrabold text-[#073B65]">
+                                class="rounded-md border border-sky-200/80 bg-sky-50/70 px-1.5 py-0.5 font-mono text-[11px] font-extrabold leading-none text-[#073B65]">
                                 {{ $item->reference_number }}
                             </span>
                             <span
-                                class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold ring-1 {{ $badge['classes'] }}">
+                                class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold leading-none ring-1 {{ $badge['classes'] }}">
                                 {{ $badge['label'] }}
                             </span>
                         </div>
@@ -963,7 +945,7 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                         @if ($rating > 0)
                         <div class="flex items-center gap-0.5" aria-label="{{ $rating }} out of 5 stars">
                             @for ($i = 1; $i <= 5; $i++) <svg
-                                class="h-3.5 w-3.5 {{ $i <= $rating ? 'text-[#F4C542] fill-[#F4C542]' : 'text-slate-200 fill-slate-200' }}"
+                                class="h-3 w-3 {{ $i <= $rating ? 'text-[#F4C542] fill-[#F4C542]' : 'text-slate-200 fill-slate-200' }}"
                                 viewBox="0 0 20 20">
                                 <path
                                     d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
@@ -974,11 +956,12 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
                     </div>
 
                     @if (filled($item->comment ?? $item->message))
-                    <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-700">
+                    <p class="mt-1 line-clamp-2 text-xs leading-snug text-slate-700">
                         "{{ $item->comment ?? $item->message }}"
                     </p>
                     @endif
-                    <div class="mt-2.5 flex items-center justify-between gap-2 text-xs text-slate-500">
+
+                    <div class="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-slate-500">
                         <div class="truncate">
                             <span class="font-semibold text-slate-600">
                                 {{ $item->is_anonymous ? 'Anonymous' : ($item->submitter_name ?: 'Visitor') }}
@@ -993,7 +976,7 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
 
                         @if (($item->status ?? 'new') !== 'reviewed')
                         <button type="button" wire:click="markFeedbackReviewed({{ $item->id }})"
-                            class="shrink-0 cursor-pointer rounded-xl border border-emerald-200 bg-emerald-50/90 px-2.5 py-1 text-[11px] font-bold text-emerald-700 transition hover:border-emerald-600 hover:bg-emerald-600 hover:text-white">
+                            class="shrink-0 cursor-pointer rounded-lg border border-emerald-200 bg-emerald-50/90 px-2 py-0.5 text-[10px] font-bold text-emerald-700 transition-colors hover:border-emerald-600 hover:bg-emerald-600 hover:text-white">
                             Mark Reviewed
                         </button>
                         @endif

@@ -58,6 +58,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         //Scheduled Tasks
         Route::livewire('/cron', 'pages::admin.complaintschedule')
+            ->middleware('can:"schedule.view')
             ->name('schedules');
 
         // Complaints & Attachments

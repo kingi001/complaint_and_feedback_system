@@ -322,19 +322,20 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
     </header>
 
     <!-- Header Bar -->
+    <!-- Compact Header Bar -->
     <div
-        class="flex flex-col gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:px-7">
-        <div>
-            <div class="flex flex-wrap items-center gap-2">
+        class="flex flex-col gap-2.5 rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
                 @can('dashboard.view')
                 <a href="/admin"
-                    class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:text-[#019ed5]">
+                    class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-bold text-[#073B65] transition hover:border-[#019ed5] hover:text-[#019ed5]">
                     &larr; Overview
                 </a>
                 @endcan
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Community Insights</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Community Insights</span>
                 @if ($this->canViewAllFeedback)
-                <span class="rounded-full bg-[#073B65] px-2.5 py-0.5 text-[10px] font-bold text-[#F4C542]">
+                <span class="rounded-full bg-[#073B65] px-2 py-0.5 text-[10px] font-bold leading-none text-[#F4C542]">
                     All Departments Access
                 </span>
                 @else
@@ -342,39 +343,39 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
                 $officerDept = auth()->user()?->departmentRelation?->name ?? auth()->user()?->department;
                 @endphp
                 <span
-                    class="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold text-[#075985]">
+                    class="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-bold leading-none text-[#075985]">
                     {{ $officerDept ? 'Department: '.$officerDept : 'Department Scoped' }}
                 </span>
                 @endif
             </div>
-            <h2 class="mt-2 text-xl font-extrabold tracking-tight text-[#073B65] sm:text-2xl">
+            <h2 class="mt-1 text-lg font-extrabold leading-tight tracking-tight text-[#073B65] sm:text-xl">
                 Feedback &amp; Suggestions Inbox
             </h2>
-            <p class="mt-0.5 text-xs text-slate-500 sm:text-sm">
+            <p class="mt-0.5 text-xs leading-snug text-slate-500">
                 Review service ratings, compliments, and improvement ideas submitted by cadets, staff, and visitors.
             </p>
         </div>
 
         @can('complaints.view')
         <a href="/admin/complaints"
-            class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#073B65] px-4 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#052e50]">
+            class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#073B65] px-3 py-1.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#052e50]">
             <span>Complaints Register</span>
             <span>&rarr;</span>
         </a>
         @endcan
     </div>
 
-    <!-- Search & Filter Bar -->
-    <div class="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs sm:p-5">
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-12">
+    <!-- Compact Search & Filter Bar -->
+    <div class="rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 shadow-2xs sm:px-4">
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-12">
             <!-- Search -->
             <div class="{{ $this->canViewAllFeedback ? 'sm:col-span-3' : 'sm:col-span-4' }}">
                 <label for="fbSearch" class="sr-only">Search feedback</label>
                 <div class="relative">
                     <input id="fbSearch" type="text" wire:model.live.debounce.300ms="search"
                         placeholder="Search reference, message, department..."
-                        class="block w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-3.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-sky-100 sm:text-sm" />
-                    <svg class="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" fill="none"
+                        class="block w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#019ed5] focus:outline-none focus:ring-2 focus:ring-sky-100" />
+                    <svg class="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400" fill="none"
                         stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -386,7 +387,7 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
             <div class="{{ $this->canViewAllFeedback ? 'sm:col-span-2' : 'sm:col-span-3' }}">
                 <label for="typeFilter" class="sr-only">Filter by type</label>
                 <select id="typeFilter" wire:model.live="typeFilter"
-                    class="block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-sky-100 sm:text-sm">
+                    class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-2 focus:ring-sky-100">
                     <option value="">All Feedback Types</option>
                     @foreach ($this->feedbackTypes as $value => $label)
                     <option value="{{ $value }}">{{ $label }}</option>
@@ -398,7 +399,7 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
             <div class="sm:col-span-2">
                 <label for="ratingFilter" class="sr-only">Filter by rating</label>
                 <select id="ratingFilter" wire:model.live="ratingFilter"
-                    class="block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-sky-100 sm:text-sm">
+                    class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-2 focus:ring-sky-100">
                     <option value="">All Ratings</option>
                     <option value="5">5 Stars ★★★★★</option>
                     <option value="4">4 Stars ★★★★</option>
@@ -412,7 +413,7 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
             <div class="sm:col-span-2">
                 <label for="fbStatusFilter" class="sr-only">Filter by status</label>
                 <select id="fbStatusFilter" wire:model.live="statusFilter"
-                    class="block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-sky-100 sm:text-sm">
+                    class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-2 focus:ring-sky-100">
                     <option value="">All Statuses</option>
                     <option value="new">New</option>
                     <option value="reviewed">Reviewed</option>
@@ -425,7 +426,7 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
             <div class="sm:col-span-2">
                 <label for="fbDepartmentFilter" class="sr-only">Filter by department</label>
                 <select id="fbDepartmentFilter" wire:model.live="departmentFilter"
-                    class="block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-sky-100 sm:text-sm">
+                    class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-2 focus:ring-sky-100">
                     <option value="">All Departments</option>
                     @foreach ($this->departments as $dept)
                     <option value="{{ $dept->id }}">{{ $dept->name }}</option>
@@ -438,7 +439,7 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
             <!-- Reset -->
             <div class="sm:col-span-1">
                 <button type="button" wire:click="resetFilters"
-                    class="inline-flex h-full w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-100">
+                    class="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-600 transition hover:border-[#019ed5] hover:bg-slate-100 hover:text-[#073B65]">
                     Reset
                 </button>
             </div>
@@ -450,18 +451,18 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
     @endphp
 
     <!-- Feedback Table -->
-    <div class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs">
+    <div class="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-2xs">
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200 text-left text-xs sm:text-sm">
-                <thead class="bg-slate-50/90 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+            <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+                <thead class="bg-slate-50/90 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
                     <tr>
-                        <th class="px-5 py-3.5">Reference &amp; Type</th>
-                        <th class="px-5 py-3.5">Feedback Message</th>
-                        <th class="px-5 py-3.5">Rating</th>
-                        <th class="px-5 py-3.5">Submitter</th>
-                        <th class="px-5 py-3.5">Status</th>
+                        <th class="px-3.5 py-2">Reference &amp; Type</th>
+                        <th class="px-3.5 py-2">Feedback Message</th>
+                        <th class="px-3.5 py-2">Rating</th>
+                        <th class="px-3.5 py-2">Submitter</th>
+                        <th class="px-3.5 py-2">Status</th>
                         @if ($canShowActionColumn)
-                        <th class="px-5 py-3.5 text-right">Action</th>
+                        <th class="px-3.5 py-2 text-right">Action</th>
                         @endif
                     </tr>
                 </thead>
@@ -473,71 +474,73 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
                     @endphp
                     <tr wire:key="feedback-row-{{ $item->id }}"
                         class="transition hover:bg-sky-50/40 {{ $selectedFeedbackId === $item->id ? 'bg-sky-50/70' : '' }}">
-                        <td class="whitespace-nowrap px-5 py-4 align-top">
-                            <p class="font-mono text-xs font-extrabold text-[#073B65]">
+                        <td class="whitespace-nowrap px-3.5 py-2 align-top">
+                            <p class="font-mono text-[11px] font-extrabold leading-tight text-[#073B65]">
                                 {{ $item->reference_number }}
                             </p>
-                            <span
-                                class="mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 {{ $typeBadge['classes'] }}">
-                                {{ $typeBadge['label'] }}
-                            </span>
-                            <p class="mt-1 text-[11px] text-slate-400">
-                                {{ $item->created_at->format('M d, Y') }}
-                            </p>
+                            <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
+                                <span
+                                    class="inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ring-1 {{ $typeBadge['classes'] }}">
+                                    {{ $typeBadge['label'] }}
+                                </span>
+                                <span class="text-[10px] leading-tight text-slate-400">
+                                    {{ $item->created_at->format('M d, Y') }}
+                                </span>
+                            </div>
                         </td>
 
-                        <td class="max-w-md px-5 py-4 align-top">
+                        <td class="max-w-md px-3.5 py-2 align-top">
                             @if ($item->subject)
-                            <p class="font-bold text-slate-800">{{ $item->subject }}</p>
+                            <p class="truncate font-bold leading-tight text-slate-800">{{ $item->subject }}</p>
                             @endif
-                            <p class="mt-0.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                            <p class="mt-0.5 line-clamp-2 text-[11px] leading-snug text-slate-600">
                                 {{ $item->message }}
                             </p>
                             @if ($item->department)
-                            <p class="mt-1 text-[11px] font-semibold text-slate-400">
+                            <p class="mt-0.5 text-[10px] font-semibold leading-tight text-slate-400">
                                 Area: {{ $item->department }}
                             </p>
                             @endif
                         </td>
 
-                        <td class="whitespace-nowrap px-5 py-4 align-top">
+                        <td class="whitespace-nowrap px-3.5 py-2 align-top">
                             @if ($item->rating)
-                            <span class="text-xs font-extrabold text-amber-500">
+                            <span class="text-[11px] font-extrabold leading-tight text-amber-500">
                                 {{ str_repeat('★', $item->rating) }}<span class="text-slate-200">{{ str_repeat('★', 5 -
                                     $item->rating) }}</span>
                             </span>
-                            <p class="text-[11px] text-slate-400">{{ $item->rating }} / 5</p>
+                            <p class="text-[10px] leading-tight text-slate-400">{{ $item->rating }} / 5</p>
                             @else
-                            <span class="text-xs text-slate-400">—</span>
+                            <span class="text-[11px] text-slate-400">—</span>
                             @endif
                         </td>
 
-                        <td class="whitespace-nowrap px-5 py-4 align-top text-xs">
+                        <td class="whitespace-nowrap px-3.5 py-2 align-top text-[11px]">
                             @if ($item->is_anonymous)
                             <span
-                                class="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">
+                                class="inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
                                 Anonymous
                             </span>
                             @else
-                            <p class="font-bold text-slate-700">{{ $item->submitter_name }}</p>
-                            <p class="text-[11px] text-slate-400">{{ $item->submitter_email }}</p>
+                            <p class="font-bold leading-tight text-slate-700">{{ $item->submitter_name }}</p>
+                            <p class="text-[10px] leading-tight text-slate-400">{{ $item->submitter_email }}</p>
                             @endif
                         </td>
 
-                        <td class="whitespace-nowrap px-5 py-4 align-top">
+                        <td class="whitespace-nowrap px-3.5 py-2 align-top">
                             <span
-                                class="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 {{ $statusBadge['classes'] }}">
+                                class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold leading-none ring-1 {{ $statusBadge['classes'] }}">
                                 {{ $statusBadge['label'] }}
                             </span>
                         </td>
 
                         @if ($canShowActionColumn)
-                        <td class="whitespace-nowrap px-5 py-4 text-right align-top">
-                            <div class="inline-flex items-center gap-2">
+                        <td class="whitespace-nowrap px-3.5 py-2 text-right align-top">
+                            <div class="inline-flex items-center gap-1.5">
                                 @if ($item->status === 'new')
                                 @can('feedback.update-status')
                                 <button type="button" wire:click="quickMarkReviewed({{ $item->id }})"
-                                    class="cursor-pointer rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#019ed5] transition hover:border-[#019ed5]">
+                                    class="cursor-pointer rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-[#019ed5] transition hover:border-[#019ed5]">
                                     Mark Reviewed
                                 </button>
                                 @endcan
@@ -545,7 +548,7 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
 
                                 @can('feedback.inspect')
                                 <button type="button" wire:click="openFeedback({{ $item->id }})"
-                                    class="cursor-pointer rounded-xl bg-[#073B65] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#052e50]">
+                                    class="cursor-pointer rounded-lg bg-[#073B65] px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-[#052e50]">
                                     Inspect
                                 </button>
                                 @endcan
@@ -555,10 +558,10 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="{{ $canShowActionColumn ? 6 : 5 }}" class="px-6 py-12 text-center">
-                            <p class="text-sm font-bold text-[#073B65]">No feedback entries match your filters</p>
-                            <p class="mt-1 text-xs text-slate-500">Try clearing your search or resetting the filters
-                                above.</p>
+                        <td colspan="{{ $canShowActionColumn ? 6 : 5 }}" class="px-4 py-8 text-center">
+                            <p class="text-xs font-bold text-[#073B65]">No feedback entries match your filters</p>
+                            <p class="mt-0.5 text-[11px] text-slate-500">Try clearing your search or resetting the
+                                filters above.</p>
                         </td>
                     </tr>
                     @endforelse
@@ -567,7 +570,7 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
         </div>
 
         @if ($this->feedbackItems->hasPages())
-        <div class="border-t border-slate-100 px-5 py-3.5">
+        <div class="border-t border-slate-100 px-3.5 py-2.5">
             {{ $this->feedbackItems->links() }}
         </div>
         @endif
@@ -586,38 +589,48 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
         <div wire:click="closeInspector" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity">
         </div>
 
-        <div class="fixed inset-y-0 right-0 flex max-w-full pl-10">
+        <div class="fixed inset-y-0 right-0 flex max-w-full pl-6 sm:pl-10">
             <div class="w-screen max-w-xl overflow-y-auto bg-white shadow-2xl">
                 <!-- Sticky Inspector Header -->
                 <div
-                    class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/95 px-6 py-4 backdrop-blur-md">
-                    <div>
-                        <p class="text-[11px] font-bold uppercase tracking-widest text-[#019ed5]">
-                            Feedback Entry
-                        </p>
-                        <h3 id="fb-inspector-title" class="font-mono text-lg font-extrabold text-[#073B65]">
-                            {{ $fb->reference_number }}
-                        </h3>
+                    class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur-md sm:px-5">
+                    <div class="flex items-center gap-2.5">
+                        <div>
+                            <p class="text-[10px] font-bold uppercase tracking-widest text-[#019ed5]">
+                                Feedback Entry
+                            </p>
+                            <h3 id="fb-inspector-title"
+                                class="font-mono text-base font-extrabold leading-tight text-[#073B65]">
+                                {{ $fb->reference_number }}
+                            </h3>
+                        </div>
+
+                        @if ($fb->rating)
+                        <span
+                            class="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-extrabold leading-none text-amber-600 ring-1 ring-amber-200/80">
+                            {{ str_repeat('★', $fb->rating) }} {{ $fb->rating }}/5
+                        </span>
+                        @endif
                     </div>
 
                     <button type="button" wire:click="closeInspector"
-                        class="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-slate-100">
+                        class="cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-600 transition hover:border-[#019ed5] hover:bg-slate-100 hover:text-[#073B65]">
                         Close &times;
                     </button>
                 </div>
 
-                <div class="space-y-6 p-6">
+                <div class="space-y-3.5 p-4 sm:p-5">
                     @if ($savedNotice)
                     <div
-                        class="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-bold text-emerald-800">
+                        class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800">
                         {{ $savedNotice }}
                     </div>
                     @endif
 
                     <!-- Submitter Summary -->
-                    <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs">
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
+                            <div class="min-w-0 truncate">
                                 <span class="text-slate-400">From:</span>
                                 <span class="font-bold text-slate-800">
                                     {{ $fb->is_anonymous ? 'Anonymous Submitter' : $fb->submitter_name }}
@@ -626,45 +639,40 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
                                 <span class="text-slate-500">({{ $fb->submitter_email }})</span>
                                 @endif
                             </div>
-
-                            @if ($fb->rating)
-                            <span class="font-extrabold text-amber-500">
-                                {{ str_repeat('★', $fb->rating) }} ({{ $fb->rating }}/5)
-                            </span>
-                            @endif
                         </div>
 
-                        <div class="mt-2 flex flex-wrap gap-3 text-slate-500">
+                        <div class="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-slate-500">
                             <span>Type: <strong class="text-slate-700">{{ $this->feedbackTypes[$fb->feedback_type] ??
                                     $fb->feedback_type }}</strong></span>
                             @if ($fb->department)
-                            <span>• Area: <strong class="text-slate-700">{{ $fb->department }}</strong></span>
+                            <span>&bull; Area: <strong class="text-slate-700">{{ $fb->department }}</strong></span>
                             @endif
                             @if ($fb->role_type)
-                            <span>• Role: <strong class="text-slate-700">{{ ucfirst(str_replace('_', ' ',
+                            <span>&bull; Role: <strong class="text-slate-700">{{ ucfirst(str_replace('_', ' ',
                                     $fb->role_type)) }}</strong></span>
                             @endif
                         </div>
                     </div>
 
                     <!-- Full Feedback Message -->
-                    <div class="space-y-2">
+                    <div class="rounded-xl border border-slate-200/80 bg-white px-3.5 py-3">
                         @if ($fb->subject)
-                        <h4 class="text-base font-extrabold text-[#073B65]">
+                        <h4 class="text-sm font-extrabold leading-snug text-[#073B65]">
                             {{ $fb->subject }}
                         </h4>
                         @endif
 
-                        <div
-                            class="whitespace-pre-line rounded-xl border border-slate-200/80 bg-white p-4 text-sm leading-relaxed text-slate-700">
+                        <p
+                            class="{{ $fb->subject ? 'mt-1.5' : '' }} whitespace-pre-line text-xs leading-relaxed text-slate-700">
                             {{ $fb->message }}
-                        </div>
+                        </p>
                     </div>
 
                     <!-- Internal Review & Notes Form (feedback.update-status only) -->
                     @can('feedback.update-status')
-                    <form wire:submit="saveReview" class="space-y-4 rounded-2xl border border-sky-200 bg-sky-50/40 p-5">
-                        <h4 class="text-sm font-extrabold text-[#073B65]">
+                    <form wire:submit="saveReview"
+                        class="space-y-2.5 rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-3">
+                        <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-[#073B65]">
                             Review Status &amp; Internal Notes
                         </h4>
 
@@ -673,7 +681,7 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
                                 Inbox Status
                             </label>
                             <select id="fbEditStatus" wire:model="editStatus"
-                                class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-sky-100">
+                                class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-2 focus:ring-sky-100">
                                 <option value="new">New (Unread)</option>
                                 <option value="reviewed">Reviewed</option>
                                 <option value="archived">Archived</option>
@@ -685,24 +693,25 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
                                 Internal Administrative Notes
                                 <span class="font-normal text-slate-500">(Staff-only record)</span>
                             </label>
-                            <textarea id="adminNotes" rows="4" wire:model="adminNotes"
+                            <textarea id="adminNotes" rows="3" wire:model="adminNotes"
                                 placeholder="Record actions taken, department forwarded to, or follow-up notes..."
-                                class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-sky-100"></textarea>
+                                class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#019ed5] focus:outline-none focus:ring-2 focus:ring-sky-100"></textarea>
                         </div>
 
-                        <div class="flex items-center justify-end gap-3 pt-1">
+                        <div class="flex items-center justify-end gap-2 pt-0.5">
                             <button type="button" wire:click="closeInspector"
-                                class="cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                                class="cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50">
                                 Cancel
                             </button>
                             <button type="submit" wire:loading.attr="disabled" wire:target="saveReview"
-                                class="cursor-pointer rounded-xl bg-[#073B65] px-5 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-[#052e50] disabled:opacity-60">
-                                Save Review
+                                class="cursor-pointer rounded-lg bg-[#073B65] px-4 py-1.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#052e50] disabled:opacity-60">
+                                <span wire:loading.remove wire:target="saveReview">Save Review</span>
+                                <span wire:loading wire:target="saveReview">Saving...</span>
                             </button>
                         </div>
                     </form>
                     @else
-                    <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-500">
+                    <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
                         You have read-only inspection access to this entry. Updating review status or notes requires the
                         <code class="font-mono font-semibold text-slate-700">feedback.update-status</code> permission.
                     </div>

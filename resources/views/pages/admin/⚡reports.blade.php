@@ -336,19 +336,19 @@ new #[Layout('layouts.app')] #[Title('Reports & Exports — Bandari Maritime Aca
 
     <!-- Main Report Container -->
     <main
-        class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 print:max-w-none print:space-y-4 print:px-0 print:py-2">
+        class="mx-auto max-w-7xl space-y-3.5 px-4 py-4 sm:px-6 lg:px-8 print:max-w-none print:space-y-3 print:px-0 print:py-2">
 
         <!-- Header & Export Actions Card -->
         <div
-            class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50 print:rounded-none print:border-slate-300 print:shadow-none">
-            <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-6">
-                <div>
-                    <div class="flex flex-wrap items-center gap-2 print:hidden">
+            class="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-2xs print:rounded-none print:border-slate-300 print:shadow-none">
+            <div class="flex flex-col gap-2.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5 print:hidden">
                         @can('dashboard.view')
                         <a href="/admin" wire:navigate
-                            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-white hover:text-[#019ed5]">
-                            <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor" stroke-width="2.2">
+                            class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-white hover:text-[#019ed5]">
+                            <svg class="h-3 w-3 text-[#019ed5]" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                stroke-width="2.2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                             </svg>
                             <span>Overview</span>
@@ -356,18 +356,18 @@ new #[Layout('layouts.app')] #[Title('Reports & Exports — Bandari Maritime Aca
                         @endcan
 
                         <span
-                            class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-sky-50/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#075985]">
+                            class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-sky-50/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider leading-none text-[#075985]">
                             <span class="h-1.5 w-1.5 rounded-full bg-[#019ed5]"></span>
                             Analytics &amp; Exports
                         </span>
                     </div>
 
-                    <h2 class="mt-2.5 text-xl font-extrabold tracking-tight text-[#073B65] sm:text-2xl">
+                    <h2 class="mt-1 text-lg font-extrabold leading-tight tracking-tight text-[#073B65] sm:text-xl">
                         Bandari Maritime Academy &mdash; {{ $reportType === 'feedback' ? 'Feedback' : 'Complaints' }}
                         Report
                     </h2>
 
-                    <p class="mt-1 text-xs text-slate-500">
+                    <p class="mt-0.5 text-[11px] leading-snug text-slate-500">
                         Generated {{ now()->format('M d, Y \a\t H:i') }}
                         @if ($dateFrom || $dateTo)
                         &bull; Period: <strong class="font-bold text-slate-700">{{ $dateFrom ?: 'Beginning' }}</strong>
@@ -377,10 +377,10 @@ new #[Layout('layouts.app')] #[Title('Reports & Exports — Bandari Maritime Aca
                 </div>
 
                 @can('reports.export')
-                <div class="flex flex-wrap items-center gap-2.5 print:hidden">
+                <div class="flex shrink-0 flex-wrap items-center gap-2 print:hidden">
                     <button type="button" onclick="window.print()"
-                        class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-2.5 text-xs font-bold text-[#073B65] shadow-2xs transition-all duration-150 hover:border-[#019ed5] hover:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
-                        <svg class="h-4 w-4 text-[#019ed5]" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-1.5 text-xs font-bold text-[#073B65] shadow-2xs transition-colors hover:border-[#019ed5] hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#019ed5]/15">
+                        <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                             stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -389,8 +389,8 @@ new #[Layout('layouts.app')] #[Title('Reports & Exports — Bandari Maritime Aca
                     </button>
 
                     <a href="{{ $this->exportUrl }}"
-                        class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-[#073B65]/20 transition-all duration-150 hover:from-[#052e50] hover:to-[#073B65] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/20">
-                        <svg class="h-4 w-4 text-[#F4C542]" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        class="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-3 py-1.5 text-xs font-bold text-white shadow-xs transition-colors hover:from-[#052e50] hover:to-[#073B65] focus:outline-none focus:ring-2 focus:ring-[#019ed5]/20">
+                        <svg class="h-3.5 w-3.5 text-[#F4C542]" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                             stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -405,27 +405,27 @@ new #[Layout('layouts.app')] #[Title('Reports & Exports — Bandari Maritime Aca
         <!-- Report Parameters & Quick Presets -->
         @can('reports.generate')
         <div
-            class="space-y-4 overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/50 sm:px-7 sm:py-6 print:hidden">
+            class="space-y-2.5 overflow-hidden rounded-xl border border-slate-200/80 bg-white px-4 py-3 shadow-2xs sm:px-5 print:hidden">
             <!-- Module Switcher + Date Presets -->
             <div
-                class="flex flex-col gap-3.5 border-b border-slate-100 pb-4 lg:flex-row lg:items-center lg:justify-between">
-                <div class="inline-flex w-fit rounded-xl border border-slate-200/90 bg-slate-100/80 p-1">
+                class="flex flex-col gap-2 border-b border-slate-100 pb-2.5 lg:flex-row lg:items-center lg:justify-between">
+                <div class="inline-flex w-fit rounded-lg border border-slate-200/90 bg-slate-100/80 p-0.5">
                     @can('complaints.view')
                     <button type="button" wire:click="$set('reportType', 'complaints')"
-                        class="cursor-pointer rounded-lg px-4 py-1.5 text-xs font-bold transition-all duration-150 {{ $reportType === 'complaints' ? 'bg-[#073B65] text-white shadow-xs' : 'text-slate-600 hover:text-[#073B65]' }}">
+                        class="cursor-pointer rounded-md px-3 py-1 text-xs font-bold transition-all duration-150 {{ $reportType === 'complaints' ? 'bg-[#073B65] text-white shadow-xs' : 'text-slate-600 hover:text-[#073B65]' }}">
                         Complaints Report
                     </button>
                     @endcan
                     @can('feedback.view')
                     <button type="button" wire:click="$set('reportType', 'feedback')"
-                        class="cursor-pointer rounded-lg px-4 py-1.5 text-xs font-bold transition-all duration-150 {{ $reportType === 'feedback' ? 'bg-[#073B65] text-white shadow-xs' : 'text-slate-600 hover:text-[#073B65]' }}">
+                        class="cursor-pointer rounded-md px-3 py-1 text-xs font-bold transition-all duration-150 {{ $reportType === 'feedback' ? 'bg-[#073B65] text-white shadow-xs' : 'text-slate-600 hover:text-[#073B65]' }}">
                         Feedback Report
                     </button>
                     @endcan
                 </div>
 
-                <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                    <span class="mr-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Range:</span>
+                <div class="flex flex-wrap items-center gap-1 text-[11px]">
+                    <span class="mr-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Range:</span>
                     @foreach ([
                     'today' => 'Today',
                     '7days' => '7 Days',
@@ -435,7 +435,7 @@ new #[Layout('layouts.app')] #[Title('Reports & Exports — Bandari Maritime Aca
                     'all' => 'All Time',
                     ] as $presetKey => $presetLabel)
                     <button type="button" wire:click="applyPreset('{{ $presetKey }}')"
-                        class="cursor-pointer rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-1.5 font-semibold text-slate-600 transition hover:border-[#019ed5] hover:bg-sky-50/60 hover:text-[#073B65]">
+                        class="cursor-pointer rounded-md border border-slate-200 bg-slate-50/80 px-2 py-1 font-semibold text-slate-600 transition hover:border-[#019ed5] hover:bg-sky-50/60 hover:text-[#073B65]">
                         {{ $presetLabel }}
                     </button>
                     @endforeach
@@ -443,26 +443,26 @@ new #[Layout('layouts.app')] #[Title('Reports & Exports — Bandari Maritime Aca
             </div>
 
             <!-- Custom Dates & Dimension Filters -->
-            <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-6">
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-6">
                 <div>
                     <label for="dateFrom"
-                        class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">From Date</label>
+                        class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">From Date</label>
                     <input id="dateFrom" type="date" wire:model.live="dateFrom"
-                        class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 shadow-2xs transition focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15" />
+                        class="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 shadow-2xs transition focus:border-[#019ed5] focus:outline-none focus:ring-2 focus:ring-[#019ed5]/15" />
                 </div>
 
                 <div>
-                    <label for="dateTo" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">To
+                    <label for="dateTo" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">To
                         Date</label>
                     <input id="dateTo" type="date" wire:model.live="dateTo"
-                        class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 shadow-2xs transition focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15" />
+                        class="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 shadow-2xs transition focus:border-[#019ed5] focus:outline-none focus:ring-2 focus:ring-[#019ed5]/15" />
                 </div>
 
                 <div>
                     <label for="repStatus"
-                        class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Status</label>
+                        class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Status</label>
                     <select id="repStatus" wire:model.live="status"
-                        class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 shadow-2xs transition focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                        class="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs transition focus:border-[#019ed5] focus:outline-none focus:ring-2 focus:ring-[#019ed5]/15">
                         <option value="">All Statuses</option>
                         @if ($reportType === 'feedback')
                         <option value="new">New</option>
@@ -480,11 +480,11 @@ new #[Layout('layouts.app')] #[Title('Reports & Exports — Bandari Maritime Aca
 
                 <div>
                     <label for="repCategory"
-                        class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
                         {{ $reportType === 'feedback' ? 'Feedback Type' : 'Category' }}
                     </label>
                     <select id="repCategory" wire:model.live="category"
-                        class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 shadow-2xs transition focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                        class="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs transition focus:border-[#019ed5] focus:outline-none focus:ring-2 focus:ring-[#019ed5]/15">
                         <option value="">All</option>
                         @foreach ($reportType === 'feedback' ? $this->feedbackTypes : $this->complaintCategories as $key
                         => $label)
@@ -496,9 +496,9 @@ new #[Layout('layouts.app')] #[Title('Reports & Exports — Bandari Maritime Aca
                 @if ($reportType === 'feedback')
                 <div>
                     <label for="repRating"
-                        class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Star Rating</label>
+                        class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Star Rating</label>
                     <select id="repRating" wire:model.live="rating"
-                        class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 shadow-2xs transition focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                        class="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs transition focus:border-[#019ed5] focus:outline-none focus:ring-2 focus:ring-[#019ed5]/15">
                         <option value="">All Ratings</option>
                         <option value="5">5 Stars</option>
                         <option value="4">4 Stars</option>
@@ -513,7 +513,7 @@ new #[Layout('layouts.app')] #[Title('Reports & Exports — Bandari Maritime Aca
 
                 <div class="flex items-end">
                     <button type="button" wire:click="resetFilters"
-                        class="w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-sky-50">
+                        class="w-full cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-sky-50">
                         Reset Filters
                     </button>
                 </div>
@@ -522,53 +522,54 @@ new #[Layout('layouts.app')] #[Title('Reports & Exports — Bandari Maritime Aca
         @endcan
 
         <!-- Filtered Summary Strip -->
-        <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <div
-                class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/40 print:rounded-xl print:p-3 print:shadow-none">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">{{
+                class="rounded-xl border border-slate-200/80 bg-white px-4 py-2.5 shadow-2xs print:rounded-lg print:p-2.5 print:shadow-none">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{
                     $this->summary['primary_label'] }}</p>
-                <p class="mt-1.5 text-2xl font-extrabold tracking-tight text-[#073B65] sm:text-3xl">{{
+                <p class="mt-0.5 text-xl font-extrabold leading-tight tracking-tight text-[#073B65] sm:text-2xl">{{
                     number_format($this->summary['primary_value']) }}</p>
             </div>
 
             <div
-                class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/40 print:rounded-xl print:p-3 print:shadow-none">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600">{{
+                class="rounded-xl border border-slate-200/80 bg-white px-4 py-2.5 shadow-2xs print:rounded-lg print:p-2.5 print:shadow-none">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-amber-600">{{
                     $this->summary['secondary_label'] }}</p>
-                <p class="mt-1.5 text-2xl font-extrabold tracking-tight text-amber-600 sm:text-3xl">{{
+                <p class="mt-0.5 text-xl font-extrabold leading-tight tracking-tight text-amber-600 sm:text-2xl">{{
                     number_format($this->summary['secondary_value']) }}</p>
             </div>
 
             <div
-                class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/40 print:rounded-xl print:p-3 print:shadow-none">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">{{
+                class="rounded-xl border border-slate-200/80 bg-white px-4 py-2.5 shadow-2xs print:rounded-lg print:p-2.5 print:shadow-none">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">{{
                     $this->summary['tertiary_label'] }}</p>
-                <p class="mt-1.5 text-2xl font-extrabold tracking-tight text-emerald-600 sm:text-3xl">{{
+                <p class="mt-0.5 text-xl font-extrabold leading-tight tracking-tight text-emerald-600 sm:text-2xl">{{
                     number_format($this->summary['tertiary_value']) }}</p>
             </div>
 
             <div
-                class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/40 print:rounded-xl print:p-3 print:shadow-none">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-[#019ed5]">{{
+                class="rounded-xl border border-slate-200/80 bg-white px-4 py-2.5 shadow-2xs print:rounded-lg print:p-2.5 print:shadow-none">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-[#019ed5]">{{
                     $this->summary['quaternary_label'] }}</p>
-                <p class="mt-1.5 text-2xl font-extrabold tracking-tight text-[#019ed5] sm:text-3xl">{{
+                <p class="mt-0.5 text-xl font-extrabold leading-tight tracking-tight text-[#019ed5] sm:text-2xl">{{
                     $this->summary['quaternary_value'] }}</p>
             </div>
         </div>
 
         <!-- Report Preview Table Card -->
         <div
-            class="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50 print:rounded-none print:border-slate-300 print:shadow-none">
-            <div class="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-5 py-3.5 sm:px-6">
+            class="relative overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-2xs print:rounded-none print:border-slate-300 print:shadow-none">
+            <div class="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-4 py-2 sm:px-5">
                 <div class="flex items-center gap-2">
-                    <span class="h-2 w-2 rounded-full bg-[#073B65]"></span>
-                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#073B65]">
+                    <span class="h-1.5 w-1.5 rounded-full bg-[#073B65]"></span>
+                    <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-[#073B65]">
                         {{ $reportType === 'feedback' ? 'Feedback Records Preview' : 'Complaints Records Preview' }}
                     </h3>
                 </div>
 
-                <div wire:loading.flex class="items-center gap-2 text-xs font-semibold text-[#019ed5] print:hidden">
-                    <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                <div wire:loading.flex
+                    class="items-center gap-1.5 text-[11px] font-semibold text-[#019ed5] print:hidden">
+                    <svg class="h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
                         </circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
@@ -580,39 +581,40 @@ new #[Layout('layouts.app')] #[Title('Reports & Exports — Bandari Maritime Aca
             <div class="overflow-x-auto">
                 @if ($reportType === 'feedback')
                 <table class="min-w-full divide-y divide-slate-100 text-left text-xs">
-                    <thead class="bg-slate-50/60 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                    <thead class="bg-slate-50/60 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
                         <tr>
-                            <th class="px-5 py-3.5 sm:px-6">Reference</th>
-                            <th class="px-4 py-3.5">Date</th>
-                            <th class="px-4 py-3.5">Type</th>
-                            <th class="px-4 py-3.5">Rating</th>
-                            <th class="px-4 py-3.5">Status</th>
-                            <th class="px-5 py-3.5 sm:px-6">Message</th>
+                            <th class="px-3.5 py-2 sm:px-4">Reference</th>
+                            <th class="px-3 py-2">Date</th>
+                            <th class="px-3 py-2">Type</th>
+                            <th class="px-3 py-2">Rating</th>
+                            <th class="px-3 py-2">Status</th>
+                            <th class="px-3.5 py-2 sm:px-4">Message</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 bg-white">
                         @forelse ($this->rows as $item)
                         <tr class="transition-colors duration-150 hover:bg-sky-50/50">
-                            <td class="whitespace-nowrap px-5 py-3.5 font-mono font-extrabold text-[#073B65] sm:px-6">{{
-                                $item->reference_number }}</td>
-                            <td class="whitespace-nowrap px-4 py-3.5 font-medium text-slate-500">{{
+                            <td
+                                class="whitespace-nowrap px-3.5 py-2 font-mono text-[11px] font-extrabold text-[#073B65] sm:px-4">
+                                {{ $item->reference_number }}</td>
+                            <td class="whitespace-nowrap px-3 py-2 text-[11px] font-medium text-slate-500">{{
                                 $item->created_at->format('Y-m-d') }}</td>
-                            <td class="whitespace-nowrap px-4 py-3.5 font-semibold text-slate-700">{{
+                            <td class="whitespace-nowrap px-3 py-2 text-[11px] font-semibold text-slate-700">{{
                                 $this->feedbackTypes[$item->feedback_type] ?? $item->feedback_type }}</td>
-                            <td class="whitespace-nowrap px-4 py-3.5 font-bold text-amber-500">{{ $item->rating ?
-                                $item->rating . '/5 ★' : '—' }}</td>
-                            <td class="whitespace-nowrap px-4 py-3.5">
+                            <td class="whitespace-nowrap px-3 py-2 text-[11px] font-bold text-amber-500">{{
+                                $item->rating ? $item->rating . '/5 ★' : '—' }}</td>
+                            <td class="whitespace-nowrap px-3 py-2">
                                 <span
-                                    class="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-700">
+                                    class="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide leading-none text-slate-700">
                                     {{ $item->status }}
                                 </span>
                             </td>
-                            <td class="max-w-md px-5 py-3.5 text-slate-700 sm:px-6">{{
+                            <td class="max-w-md px-3.5 py-2 text-[11px] leading-snug text-slate-700 sm:px-4">{{
                                 \Illuminate\Support\Str::limit($item->message, 120) }}</td>
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="6" class="px-6 py-12 text-center text-xs font-medium text-slate-500">
+                            <td colspan="6" class="px-4 py-8 text-center text-xs font-medium text-slate-500">
                                 No feedback records match the selected report criteria.
                             </td>
                         </tr>
@@ -621,39 +623,41 @@ new #[Layout('layouts.app')] #[Title('Reports & Exports — Bandari Maritime Aca
                 </table>
                 @else
                 <table class="min-w-full divide-y divide-slate-100 text-left text-xs">
-                    <thead class="bg-slate-50/60 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                    <thead class="bg-slate-50/60 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
                         <tr>
-                            <th class="px-5 py-3.5 sm:px-6">Reference</th>
-                            <th class="px-4 py-3.5">Date</th>
-                            <th class="px-4 py-3.5">Category</th>
-                            <th class="px-4 py-3.5">Status</th>
-                            <th class="px-4 py-3.5">Subject</th>
-                            <th class="px-5 py-3.5 sm:px-6">Resolution Notes</th>
+                            <th class="px-3.5 py-2 sm:px-4">Reference</th>
+                            <th class="px-3 py-2">Date</th>
+                            <th class="px-3 py-2">Category</th>
+                            <th class="px-3 py-2">Status</th>
+                            <th class="px-3 py-2">Subject</th>
+                            <th class="px-3.5 py-2 sm:px-4">Resolution Notes</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 bg-white">
                         @forelse ($this->rows as $complaint)
                         <tr class="transition-colors duration-150 hover:bg-sky-50/50">
-                            <td class="whitespace-nowrap px-5 py-3.5 font-mono font-extrabold text-[#073B65] sm:px-6">{{
-                                $complaint->reference_number }}</td>
-                            <td class="whitespace-nowrap px-4 py-3.5 font-medium text-slate-500">{{
+                            <td
+                                class="whitespace-nowrap px-3.5 py-2 font-mono text-[11px] font-extrabold text-[#073B65] sm:px-4">
+                                {{ $complaint->reference_number }}</td>
+                            <td class="whitespace-nowrap px-3 py-2 text-[11px] font-medium text-slate-500">{{
                                 $complaint->created_at->format('Y-m-d') }}</td>
-                            <td class="whitespace-nowrap px-4 py-3.5 font-semibold text-slate-700">{{
+                            <td class="whitespace-nowrap px-3 py-2 text-[11px] font-semibold text-slate-700">{{
                                 $this->complaintCategories[$complaint->category] ?? $complaint->category }}</td>
-                            <td class="whitespace-nowrap px-4 py-3.5">
+                            <td class="whitespace-nowrap px-3 py-2">
                                 <span
-                                    class="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-700">
+                                    class="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide leading-none text-slate-700">
                                     {{ str_replace('_', ' ', $complaint->status) }}
                                 </span>
                             </td>
-                            <td class="max-w-xs px-4 py-3.5 font-bold text-slate-800">{{
+                            <td class="max-w-xs px-3 py-2 text-[11px] font-bold leading-snug text-slate-800">{{
                                 \Illuminate\Support\Str::limit($complaint->subject, 80) }}</td>
-                            <td class="max-w-xs px-5 py-3.5 text-slate-600 sm:px-6">{{ $complaint->resolution_notes ?
+                            <td class="max-w-xs px-3.5 py-2 text-[11px] leading-snug text-slate-600 sm:px-4">{{
+                                $complaint->resolution_notes ?
                                 \Illuminate\Support\Str::limit($complaint->resolution_notes, 90) : '—' }}</td>
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="6" class="px-6 py-12 text-center text-xs font-medium text-slate-500">
+                            <td colspan="6" class="px-4 py-8 text-center text-xs font-medium text-slate-500">
                                 No complaint records match the selected report criteria.
                             </td>
                         </tr>
@@ -664,7 +668,7 @@ new #[Layout('layouts.app')] #[Title('Reports & Exports — Bandari Maritime Aca
             </div>
 
             @if ($this->rows->hasPages())
-            <div class="border-t border-slate-100 bg-slate-50/60 px-5 py-3.5 sm:px-6 print:hidden">
+            <div class="border-t border-slate-100 bg-slate-50/60 px-4 py-2.5 sm:px-5 print:hidden">
                 {{ $this->rows->links() }}
             </div>
             @endif

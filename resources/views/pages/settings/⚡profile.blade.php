@@ -87,44 +87,42 @@ new #[Title('Profile Settings — Bandari Maritime Academy')] class extends Comp
 
 <div class="min-h-screen w-full bg-slate-50/80">
     <!-- Sticky BMA Brand Header -->
-    <header class="sticky top-0 z-50 w-full overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#073B65] via-[#075985] to-[#019ed5] shadow-md">
+    <header
+        class="sticky top-0 z-50 w-full overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#073B65] via-[#075985] to-[#019ed5] shadow-md">
         <!-- Decorative Rings -->
         <div class="pointer-events-none absolute inset-0 opacity-10">
-            <div class="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[30px] border-white"></div>
-            <div class="absolute -right-5 -bottom-32 h-72 w-72 rounded-full border-[20px] border-white"></div>
+            <div class="absolute -right-20 -top-20 h-48 w-48 rounded-full border-[24px] border-white"></div>
+            <div class="absolute -right-5 -bottom-24 h-56 w-56 rounded-full border-[16px] border-white"></div>
         </div>
 
-        <div class="relative mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-8 lg:px-10">
+        <div class="relative mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-1.5 sm:px-6 lg:px-8">
             <!-- Logo & Academy Branding -->
-            <a href="{{ route('admin.dashboard') }}" wire:navigate class="group flex min-w-0 items-center gap-3.5 sm:gap-4">
+            <a href="{{ route('admin.dashboard') }}" wire:navigate class="group flex min-w-0 items-center gap-3">
                 <div
-                    class="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-gradient-to-br from-white via-white to-sky-50 p-1.5 shadow-md shadow-[#04233d]/30 ring-2 ring-white/15 transition-all duration-300 group-hover:scale-105 group-hover:ring-white/30 sm:h-14 sm:w-14">
+                    class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/40 bg-gradient-to-br from-white via-white to-sky-50 p-1 shadow-sm shadow-[#04233d]/30 ring-1 ring-white/15 transition-transform duration-200 group-hover:scale-105 sm:h-11 sm:w-11">
                     <img src="{{ asset('images/BMA_Logo.png') }}" alt="Bandari Maritime Academy Logo"
                         class="h-full w-full object-contain" />
                 </div>
 
                 <div class="min-w-0">
-                    <h1 class="truncate text-sm font-extrabold leading-tight tracking-wide text-white sm:text-lg md:text-xl">
+                    <h1
+                        class="truncate text-sm font-extrabold leading-tight tracking-wide text-white sm:text-base md:text-lg">
                         BANDARI MARITIME ACADEMY
                     </h1>
 
-                    <div class="mt-1 flex items-center gap-2">
-                        <div class="h-[2px] w-7 shrink-0 rounded-full bg-[#F4C542]"></div>
-                        <p class="truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-white/85 sm:text-xs">
+                    <div class="mt-0.5 flex items-center gap-1.5">
+                        <div class="h-[2px] w-6 shrink-0 rounded-full bg-[#F4C542]"></div>
+                        <p class="truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-white/85">
                             Complaint &amp; Feedback Management Portal
                         </p>
                     </div>
-
-                    <p class="mt-0.5 hidden text-[11px] text-sky-100/90 sm:block">
-                        Administration Console • Staff Account Settings
-                    </p>
                 </div>
             </a>
 
             <!-- Right Actions: Navigation & Log Out -->
-            <div class="flex shrink-0 items-center gap-2.5">
+            <div class="flex shrink-0 items-center gap-2">
                 <a href="{{ route('admin.dashboard') }}" wire:navigate
-                    class="hidden items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/20 sm:inline-flex">
+                    class="hidden items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/20 sm:inline-flex">
                     <svg class="h-3.5 w-3.5 text-[#F4C542]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" />
                     </svg>
@@ -134,9 +132,9 @@ new #[Title('Profile Settings — Bandari Maritime Academy')] class extends Comp
                 <form method="POST" action="{{ route('logout') }}" class="inline">
                     @csrf
                     <button type="submit"
-                        class="group inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#F4C542]/40 bg-[#04233d]/60 px-3.5 py-2 text-xs font-bold text-white shadow-sm backdrop-blur-sm transition-all duration-200 hover:border-[#F4C542] hover:bg-[#F4C542] hover:text-[#073B65] focus:outline-none focus:ring-2 focus:ring-[#F4C542]/60 sm:px-4">
+                        class="group inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#F4C542]/40 bg-[#04233d]/60 px-3 py-1.5 text-xs font-bold text-white shadow-sm backdrop-blur-sm transition-all duration-150 hover:border-[#F4C542] hover:bg-[#F4C542] hover:text-[#073B65] focus:outline-none focus:ring-2 focus:ring-[#F4C542]/60">
                         <svg xmlns="http://www.w3.org/2000/svg"
-                            class="h-4 w-4 text-[#F4C542] transition-colors group-hover:text-[#073B65]" fill="none"
+                            class="h-3.5 w-3.5 text-[#F4C542] transition-colors group-hover:text-[#073B65]" fill="none"
                             viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -149,12 +147,14 @@ new #[Title('Profile Settings — Bandari Maritime Academy')] class extends Comp
     </header>
 
     <!-- Main Centered Content Container -->
-    <main class="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <main class="mx-auto max-w-4xl space-y-3.5 px-4 py-4 sm:px-6 lg:px-8">
 
         <!-- Sub-Navigation & Breadcrumb Bar -->
-        <div class="flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <div class="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                <a href="{{ route('admin.dashboard') }}" wire:navigate class="text-[#073B65] transition hover:text-[#019ed5]">
+        <div
+            class="flex flex-col gap-2 rounded-xl border border-slate-200/90 bg-white px-4 py-2.5 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                <a href="{{ route('admin.dashboard') }}" wire:navigate
+                    class="text-[#073B65] transition hover:text-[#019ed5]">
                     Overview
                 </a>
                 <span class="text-slate-300">/</span>
@@ -162,9 +162,9 @@ new #[Title('Profile Settings — Bandari Maritime Academy')] class extends Comp
             </div>
 
             <!-- Settings Section Switcher Pills -->
-            <nav aria-label="Account settings navigation" class="flex items-center gap-2">
+            <nav aria-label="Account settings navigation" class="flex items-center gap-1.5">
                 <a href="/settings/profile" wire:navigate
-                    class="inline-flex items-center gap-1.5 rounded-xl bg-[#073B65] px-3.5 py-1.5 text-xs font-bold text-white shadow-2xs">
+                    class="inline-flex items-center gap-1.5 rounded-lg bg-[#073B65] px-3 py-1 text-xs font-bold text-white shadow-2xs">
                     <svg class="h-3.5 w-3.5 text-[#F4C542]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -173,7 +173,7 @@ new #[Title('Profile Settings — Bandari Maritime Academy')] class extends Comp
                 </a>
 
                 <a href="/settings/security" wire:navigate
-                    class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-sky-50">
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-sky-50">
                     <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
@@ -185,51 +185,52 @@ new #[Title('Profile Settings — Bandari Maritime Academy')] class extends Comp
 
         <!-- Staff Identity Summary Banner -->
         <div
-            class="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-br from-[#073B65] via-[#063256] to-[#04233d] p-5 text-white shadow-2xs sm:px-7">
-            <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#019ed5] via-[#38bdf8] to-[#F4C542]"></div>
+            class="relative overflow-hidden rounded-xl border border-slate-200/90 bg-gradient-to-br from-[#073B65] via-[#063256] to-[#04233d] px-4 py-3.5 text-white shadow-2xs sm:px-5">
+            <div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-[#019ed5] via-[#38bdf8] to-[#F4C542]">
+            </div>
 
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div class="flex items-center gap-4">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-center gap-3">
                     <div
-                        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#F4C542]/40 bg-white/10 text-lg font-extrabold tracking-wider text-[#F4C542] shadow-2xs">
+                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#F4C542]/40 bg-white/10 text-sm font-extrabold tracking-wider text-[#F4C542] shadow-2xs">
                         {{ $this->initials }}
                     </div>
 
                     <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="truncate text-base font-extrabold text-white sm:text-lg">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <h2 class="truncate text-base font-extrabold leading-tight text-white">
                                 {{ auth()->user()->name }}
                             </h2>
                             <span
-                                class="inline-flex items-center rounded-full bg-[#F4C542]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F4C542] ring-1 ring-[#F4C542]/30">
+                                class="inline-flex items-center rounded-full bg-[#F4C542]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider leading-none text-[#F4C542] ring-1 ring-[#F4C542]/30">
                                 {{ auth()->user()->role?->label() ?? 'Staff Officer' }}
                             </span>
                         </div>
-                        <p class="mt-0.5 truncate text-xs text-sky-200/90 sm:text-sm">
+                        <p class="mt-0.5 truncate text-xs leading-tight text-sky-200/90">
                             {{ auth()->user()->email }}
                         </p>
-                        <p class="mt-1 text-[11px] text-sky-300/75">
-                            Bandari Maritime Academy • Administration Staff Member
+                        <p class="mt-0.5 text-[11px] leading-tight text-sky-300/75">
+                            Bandari Maritime Academy &bull; Administration Staff Member
                         </p>
                     </div>
                 </div>
 
-                <div class="flex flex-col items-start gap-2 sm:items-end">
+                <div class="flex flex-row items-center gap-2 sm:flex-col sm:items-end sm:gap-1">
                     @if ($this->hasUnverifiedEmail)
-                        <span
-                            class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 px-3 py-1 text-[11px] font-bold text-amber-200 ring-1 ring-amber-400/40">
-                            <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
-                            Unverified Email
-                        </span>
+                    <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-bold leading-none text-amber-200 ring-1 ring-amber-400/40">
+                        <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+                        Unverified Email
+                    </span>
                     @else
-                        <span
-                            class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-[11px] font-bold text-emerald-200 ring-1 ring-emerald-400/40">
-                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-                            Verified Account
-                        </span>
+                    <span
+                        class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold leading-none text-emerald-200 ring-1 ring-emerald-400/40">
+                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                        Verified Account
+                    </span>
                     @endif
 
-                    <span class="text-[11px] text-sky-200/70">
+                    <span class="text-[11px] leading-tight text-sky-200/70">
                         Member since {{ auth()->user()->created_at?->format('M Y') }}
                     </span>
                 </div>
@@ -237,91 +238,76 @@ new #[Title('Profile Settings — Bandari Maritime Academy')] class extends Comp
         </div>
 
         <!-- Personal & Contact Details Card -->
-        <div class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs">
-            <div class="border-b border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-7">
-                <div class="flex items-center justify-between">
+        <div class="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-2xs">
+            <div class="border-b border-slate-100 bg-slate-50/70 px-4 py-2.5 sm:px-5">
+                <div class="flex items-center justify-between gap-2">
                     <div>
-                        <h3 class="text-sm font-extrabold text-[#073B65] sm:text-base">
+                        <h3
+                            class="text-xs font-extrabold uppercase tracking-wider text-[#073B65] sm:text-sm sm:normal-case sm:tracking-normal">
                             {{ __('Personal & Contact Details') }}
                         </h3>
-                        <p class="mt-0.5 text-xs text-slate-500">
+                        <p class="text-[11px] leading-snug text-slate-500">
                             {{ __('Displayed on case activity logs, resolution records, and administrative notices.') }}
                         </p>
                     </div>
                     <span
-                        class="hidden rounded-lg bg-sky-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#019ed5] ring-1 ring-sky-200/70 sm:inline-block">
+                        class="hidden shrink-0 rounded-md bg-sky-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#019ed5] ring-1 ring-sky-200/70 sm:inline-block">
                         BMA Staff
                     </span>
                 </div>
             </div>
 
-            <form wire:submit="updateProfileInformation" class="space-y-5 p-5 sm:p-7">
-                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <form wire:submit="updateProfileInformation" class="space-y-3.5 px-4 py-3.5 sm:px-5">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <!-- Full Name -->
                     <div>
-                        <flux:input
-                            wire:model="name"
-                            :label="__('Full Name')"
-                            type="text"
-                            required
-                            autofocus
-                            autocomplete="name"
-                            placeholder="e.g. Khamis Kingi Bahati"
-                        />
+                        <flux:input wire:model="name" :label="__('Full Name')" type="text" required autofocus
+                            autocomplete="name" placeholder="e.g. Khamis Kingi Bahati" />
                     </div>
 
                     <!-- Email Address -->
                     <div>
-                        <flux:input
-                            wire:model="email"
-                            :label="__('Institutional Email Address')"
-                            type="email"
-                            required
-                            autocomplete="email"
-                            placeholder="officer@bma.ac.ke"
-                        />
+                        <flux:input wire:model="email" :label="__('Institutional Email Address')" type="email" required
+                            autocomplete="email" placeholder="officer@bma.ac.ke" />
                     </div>
                 </div>
 
                 @if ($this->hasUnverifiedEmail)
-                    <div class="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-900">
-                        <p class="font-semibold">
-                            {{ __('Your email address is unverified.') }}
-                            <button
-                                type="button"
-                                wire:click="resendVerificationNotification"
-                                class="ml-1 cursor-pointer font-bold text-[#073B65] underline decoration-[#019ed5] underline-offset-2 hover:text-[#019ed5]"
-                            >
-                                {{ __('Click here to re-send the verification email.') }}
-                            </button>
-                        </p>
+                <div class="rounded-lg border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs text-amber-900">
+                    <p class="font-semibold">
+                        {{ __('Your email address is unverified.') }}
+                        <button type="button" wire:click="resendVerificationNotification"
+                            class="ml-1 cursor-pointer font-bold text-[#073B65] underline decoration-[#019ed5] underline-offset-2 hover:text-[#019ed5]">
+                            {{ __('Click here to re-send the verification email.') }}
+                        </button>
+                    </p>
 
-                        @if (session('status') === 'verification-link-sent')
-                            <p class="mt-1.5 font-bold text-emerald-700">
-                                {{ __('A new verification link has been sent to your email address.') }}
-                            </p>
-                        @endif
-                    </div>
+                    @if (session('status') === 'verification-link-sent')
+                    <p class="mt-1 font-bold text-emerald-700">
+                        {{ __('A new verification link has been sent to your email address.') }}
+                    </p>
+                    @endif
+                </div>
                 @endif
 
-                <div class="flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row">
+                <div
+                    class="flex flex-col-reverse items-center justify-between gap-2 border-t border-slate-100 pt-3 sm:flex-row">
                     <a href="{{ route('admin.dashboard') }}" wire:navigate
-                        class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 hover:text-[#073B65] sm:w-auto">
+                        class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 hover:text-[#073B65] sm:w-auto">
                         <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                         </svg>
                         <span>{{ __('Back to Console') }}</span>
                     </a>
 
-                    <flux:button
-                        variant="primary"
-                        type="submit"
-                        class="w-full !rounded-xl !bg-[#073B65] !px-5 !py-2 !text-xs !font-bold !text-white shadow-2xs transition hover:!bg-[#052e50] focus:!ring-2 focus:!ring-[#019ed5] sm:w-auto"
-                        data-test="update-profile-button"
-                    >
-                        <span class="inline-flex items-center justify-center gap-2">
-                            <svg class="h-3.5 w-3.5 text-[#F4C542]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
+                    <flux:button variant="primary" type="submit"
+                        class="w-full !rounded-lg !bg-[#073B65] !px-4 !py-1.5 !text-xs !font-bold !text-white shadow-2xs transition hover:!bg-[#052e50] focus:!ring-2 focus:!ring-[#019ed5] sm:w-auto"
+                        data-test="update-profile-button">
+                        <span class="inline-flex items-center justify-center gap-1.5">
+                            <svg class="h-3.5 w-3.5 text-[#F4C542]" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                                    d="M5 13l4 4L19 7" />
                             </svg>
                             <span>{{ __('Save Changes') }}</span>
                         </span>
@@ -331,7 +317,7 @@ new #[Title('Profile Settings — Bandari Maritime Academy')] class extends Comp
         </div>
 
         <!-- Danger Zone / Account Deletion -->
-        <div class="overflow-hidden rounded-2xl border border-rose-200/80 bg-rose-50/30 p-5 shadow-2xs sm:p-7">
+        <div class="overflow-hidden rounded-xl border border-rose-200/80 bg-rose-50/30 px-4 py-3.5 shadow-2xs sm:px-5">
             <livewire:pages::settings.delete-user-form />
         </div>
     </main>

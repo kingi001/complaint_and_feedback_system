@@ -6,9 +6,12 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 new class extends Component
 {
+    use AuthorizesRequests;
+
     public string $unit = 'days';
 
     public int $amount = 3;
@@ -18,6 +21,8 @@ new class extends Component
     public bool $lastRunFailed = false;
 
     public ?string $lastRanAt = null;
+
+
 
     public function setPreset(string $unit, int $amount): void
     {
@@ -35,6 +40,7 @@ new class extends Component
 
     public function runNow(): void
     {
+        $this->authorize('schedule.view');
         $validated = $this->validate([
             'unit'   => ['required', 'in:days,hours,minutes'],
             'amount' => ['required', 'integer', 'min:0', 'max:3650'],
@@ -166,33 +172,33 @@ $activeTimezone = config('app.timezone', 'Africa/Nairobi');
 
         {{-- Compact Sub-Header & Navigation Bar --}}
         <div
-            class="flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white px-5 py-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <div class="flex flex-wrap items-center gap-2">
+            class="flex flex-col gap-2.5 rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
                     @can('dashboard.view')
                     <a href="/admin"
-                        class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:text-[#019ed5]">
+                        class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-bold text-[#073B65] transition hover:border-[#019ed5] hover:text-[#019ed5]">
                         &larr; Overview
                     </a>
                     @endcan
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">System Automation</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">System Automation</span>
                     <span
-                        class="inline-flex items-center gap-1 rounded-full bg-[#073B65] px-2.5 py-0.5 text-[10px] font-bold text-[#F4C542]">
+                        class="inline-flex items-center gap-1 rounded-full bg-[#073B65] px-2 py-0.5 text-[10px] font-bold leading-none text-[#F4C542]">
                         <span class="h-1.5 w-1.5 rounded-full bg-[#F4C542]"></span>
                         {{ $activeTimezone }}
                     </span>
                 </div>
-                <h2 class="mt-1.5 text-lg font-extrabold tracking-tight text-[#073B65] sm:text-xl">
+                <h2 class="mt-1 text-lg font-extrabold leading-tight tracking-tight text-[#073B65]">
                     Complaint Auto-Close Scheduler
                 </h2>
-                <p class="text-xs text-slate-500">
+                <p class="mt-0.5 text-xs leading-snug text-slate-500">
                     Monitor automated cron tasks and execute manual cutoff batches for resolved complaints.
                 </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex shrink-0 flex-wrap items-center gap-2">
                 <button type="button" wire:click="$refresh" wire:loading.attr="disabled"
-                    class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-white disabled:opacity-50">
+                    class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-white disabled:opacity-50">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-[#019ed5]" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -204,7 +210,7 @@ $activeTimezone = config('app.timezone', 'Africa/Nairobi');
 
                 @can('complaints.view')
                 <a href="/admin/complaints"
-                    class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-white">
+                    class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-white">
                     <span>Complaints Register</span>
                     <span>&rarr;</span>
                 </a>
@@ -213,34 +219,34 @@ $activeTimezone = config('app.timezone', 'Africa/Nairobi');
         </div>
 
         {{-- Row 1: Manual Batch Execution (Left, 5 cols) + Console Output (Right, 7 cols) — Equal Height --}}
-        <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
+        <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-12 lg:items-stretch">
 
             {{-- Left (5 cols): Manual Batch Execution --}}
             <section
-                class="flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs lg:col-span-5">
+                class="flex h-full flex-col justify-between rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-2xs sm:px-5 lg:col-span-5">
                 <div>
-                    <div class="border-b border-slate-100 pb-3">
-                        <h3 class="text-sm font-extrabold uppercase tracking-wide text-[#073B65]">
+                    <div class="border-b border-slate-100 pb-2">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#073B65]">
                             Manual Batch Execution
                         </h3>
-                        <p class="text-xs text-slate-500">
+                        <p class="text-[11px] leading-snug text-slate-500">
                             Close resolved complaints older than the chosen cutoff period.
                         </p>
                     </div>
 
                     {{-- Quick Presets --}}
-                    <div class="mt-3.5">
-                        <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <div class="mt-2.5">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
                             Quick Cutoff Presets
                         </span>
-                        <div class="mt-1.5 grid grid-cols-4 gap-1.5">
+                        <div class="mt-1 grid grid-cols-4 gap-1.5">
                             @foreach ([['days', 3, '3 Days'], ['days', 1, '1 Day'], ['hours', 6, '6 Hrs'], ['minutes',
                             15, '15 Mins']] as [$pUnit, $pAmount, $pLabel])
                             @php
                             $isActivePreset = $unit === $pUnit && (int) $amount === $pAmount;
                             @endphp
                             <button type="button" wire:click="setPreset('{{ $pUnit }}', {{ $pAmount }})"
-                                class="cursor-pointer rounded-lg border px-2 py-1.5 text-center text-xs font-bold transition {{ $isActivePreset ? 'border-[#073B65] bg-[#073B65] text-[#F4C542]' : 'border-slate-200 bg-slate-50 text-[#073B65] hover:border-[#019ed5] hover:bg-white' }}">
+                                class="cursor-pointer rounded-lg border px-2 py-1 text-center text-[11px] font-bold transition {{ $isActivePreset ? 'border-[#073B65] bg-[#073B65] text-[#F4C542]' : 'border-slate-200 bg-slate-50 text-[#073B65] hover:border-[#019ed5] hover:bg-white' }}">
                                 {{ $pLabel }}
                             </button>
                             @endforeach
@@ -249,39 +255,39 @@ $activeTimezone = config('app.timezone', 'Africa/Nairobi');
                 </div>
 
                 {{-- Execution Form --}}
-                <form wire:submit="runNow" class="mt-4 space-y-3.5">
-                    <div class="grid grid-cols-2 gap-3">
+                <form wire:submit="runNow" class="mt-3 space-y-2.5">
+                    <div class="grid grid-cols-2 gap-2.5">
                         <div>
-                            <label for="amount" class="mb-1 block text-xs font-bold text-[#073B65]">
+                            <label for="amount" class="mb-1 block text-[11px] font-bold text-[#073B65]">
                                 Cutoff Period
                             </label>
                             <input id="amount" type="number" min="0" max="3650" wire:model="amount"
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm font-bold text-slate-800 transition focus:border-[#019ed5] focus:bg-white focus:outline-none">
+                                class="w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-xs font-bold text-slate-800 transition focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100">
                             @error('amount')
-                            <p class="mt-1 text-[11px] font-semibold text-red-600">{{ $message }}</p>
+                            <p class="mt-1 text-[10px] font-semibold text-red-600">{{ $message }}</p>
                             @enderror
                         </div>
 
                         <div>
-                            <label for="unit" class="mb-1 block text-xs font-bold text-[#073B65]">
+                            <label for="unit" class="mb-1 block text-[11px] font-bold text-[#073B65]">
                                 Time Unit
                             </label>
                             <select id="unit" wire:model="unit"
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm font-bold text-slate-800 transition focus:border-[#019ed5] focus:bg-white focus:outline-none">
+                                class="w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-xs font-bold text-slate-800 transition focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-100">
                                 <option value="days">Days</option>
                                 <option value="hours">Hours</option>
                                 <option value="minutes">Minutes</option>
                             </select>
                             @error('unit')
-                            <p class="mt-1 text-[11px] font-semibold text-red-600">{{ $message }}</p>
+                            <p class="mt-1 text-[10px] font-semibold text-red-600">{{ $message }}</p>
                             @enderror
                         </div>
                     </div>
 
                     <button type="submit" wire:loading.attr="disabled" wire:target="runNow"
-                        class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#073B65] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#019ed5] disabled:opacity-50">
+                        class="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#073B65] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#019ed5] disabled:opacity-50">
                         <svg wire:loading.remove wire:target="runNow" xmlns="http://www.w3.org/2000/svg"
-                            class="h-4 w-4 text-[#F4C542]" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            class="h-3.5 w-3.5 text-[#F4C542]" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                             stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
@@ -296,48 +302,49 @@ $activeTimezone = config('app.timezone', 'Africa/Nairobi');
 
             {{-- Right (7 cols): Console Output --}}
             <section
-                class="flex h-full flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs lg:col-span-7">
-                <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                class="flex h-full flex-col rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-2xs sm:px-5 lg:col-span-7">
+                <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
                     <div>
-                        <h3 class="text-sm font-extrabold uppercase tracking-wide text-[#073B65]">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#073B65]">
                             Console Output
                         </h3>
-                        <p class="text-xs text-slate-500">
+                        <p class="text-[11px] leading-snug text-slate-500">
                             Live batch table and execution summary from <code
                                 class="font-mono text-[#075985]">app:complaints:auto-close</code>.
                         </p>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="flex shrink-0 items-center gap-1.5">
                         @if ($lastRanAt)
-                        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                        <span
+                            class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold leading-none text-slate-600">
                             {{ $lastRanAt }}
                         </span>
                         @endif
 
                         @if ($output !== '')
                         <button type="button" wire:click="clearOutput"
-                            class="cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-600 transition hover:border-[#019ed5] hover:text-[#019ed5]">
+                            class="cursor-pointer rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-bold text-slate-600 transition hover:border-[#019ed5] hover:text-[#019ed5]">
                             Clear
                         </button>
                         @endif
                     </div>
                 </div>
 
-                <div class="mt-3.5 flex flex-1 flex-col">
+                <div class="mt-2.5 flex flex-1 flex-col">
                     @if ($output !== '')
                     <span
-                        class="mb-1.5 inline-block text-[11px] font-extrabold uppercase tracking-wider {{ $lastRunFailed ? 'text-red-700' : 'text-[#073B65]' }}">
+                        class="mb-1 inline-block text-[10px] font-extrabold uppercase tracking-wider {{ $lastRunFailed ? 'text-red-700' : 'text-[#073B65]' }}">
                         {{ $lastRunFailed ? 'Execution Error' : 'Latest Run Log' }}
                     </span>
 
                     <pre
-                        class="min-h-40 flex-1 overflow-auto rounded-xl border p-4 font-mono text-xs leading-relaxed {{ $lastRunFailed ? 'border-red-200 bg-red-50 text-red-900' : 'border-slate-800 bg-[#04233d] text-[#F4C542]' }}">{{ $output }}</pre>
+                        class="min-h-32 flex-1 overflow-auto rounded-lg border p-3 font-mono text-[11px] leading-relaxed {{ $lastRunFailed ? 'border-red-200 bg-red-50 text-red-900' : 'border-slate-800 bg-[#04233d] text-[#F4C542]' }}">{{ $output }}</pre>
                     @else
                     <div
-                        class="flex min-h-40 flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-6 text-center">
+                        class="flex min-h-32 flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 px-4 py-4 text-center">
                         <p class="text-xs font-bold text-[#073B65]">No batch output yet</p>
-                        <p class="mt-1 text-xs text-slate-500">
+                        <p class="mt-0.5 text-[11px] text-slate-500">
                             Select a cutoff period on the left and click <strong class="text-slate-700">Run Auto-Close
                                 Now</strong> to view results here.
                         </p>
@@ -349,63 +356,64 @@ $activeTimezone = config('app.timezone', 'Africa/Nairobi');
         </div>
 
         {{-- Row 2: Full-Width Registered Cron Tasks (Increased Width & Matched Compact Height) --}}
-        <div class="grid grid-cols-1 gap-5 lg:grid-cols-8 lg:items-stretch">
+        <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-8 lg:items-stretch">
             <section
-                class="flex h-full flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs lg:col-span-12">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                class="flex h-full flex-col rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-2xs sm:px-5 lg:col-span-12">
+                <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
                     <div>
-                        <h3 class="text-sm font-extrabold uppercase tracking-wide text-[#073B65]">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#073B65]">
                             Registered Cron Tasks
                         </h3>
-                        <p class="text-xs text-slate-500">
+                        <p class="text-[11px] leading-snug text-slate-500">
                             Active schedule definitions from <code
                                 class="font-mono text-[#075985]">routes/console.php</code>
                         </p>
                     </div>
                     <span
-                        class="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-xs font-bold text-[#075985]">
+                        class="shrink-0 rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-bold leading-none text-[#075985]">
                         {{ $this->tasks->count() }} {{ Str::plural('Task', $this->tasks->count()) }}
                     </span>
                 </div>
 
-                <div class="mt-3.5 max-h-56 overflow-auto rounded-xl border border-slate-200/80">
+                <div class="mt-2.5 max-h-44 overflow-auto rounded-lg border border-slate-200/80">
                     <table class="w-full border-collapse text-left text-xs">
-                        <thead>
+                        <thead class="sticky top-0 z-10">
                             <tr
-                                class="border-b border-slate-200 bg-slate-50/90 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                <th class="px-4 py-2.5">Command</th>
-                                <th class="px-4 py-2.5">Cron</th>
-                                <th class="px-4 py-2.5">Timezone</th>
-                                <th class="px-4 py-2.5">Next Run ({{ $activeTimezone }})</th>
-                                <th class="px-4 py-2.5 text-right">Lock</th>
+                                class="border-b border-slate-200 bg-slate-50/95 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                                <th class="px-3.5 py-2">Command</th>
+                                <th class="px-3.5 py-2">Cron</th>
+                                <th class="px-3.5 py-2">Timezone</th>
+                                <th class="px-3.5 py-2">Next Run ({{ $activeTimezone }})</th>
+                                <th class="px-3.5 py-2 text-right">Lock</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100">
+                        <tbody class="divide-y divide-slate-100 bg-white">
                             @forelse ($this->tasks as $task)
                             <tr class="transition hover:bg-sky-50/40">
-                                <td class="px-4 py-3 font-mono font-bold text-[#073B65]">
+                                <td
+                                    class="whitespace-nowrap px-3.5 py-2 font-mono text-[11px] font-bold text-[#073B65]">
                                     {{ $task['command'] }}
                                 </td>
-                                <td class="px-4 py-3 font-mono text-slate-600">
-                                    <span class="rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">
+                                <td class="whitespace-nowrap px-3.5 py-2 font-mono text-[11px] text-slate-600">
+                                    <span class="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-700">
                                         {{ $task['cron'] }}
                                     </span>
                                 </td>
-                                <td class="px-4 py-3 text-slate-600">
+                                <td class="whitespace-nowrap px-3.5 py-2 text-[11px] text-slate-600">
                                     {{ $task['timezone'] }}
                                 </td>
-                                <td class="px-4 py-3 font-semibold text-slate-800">
+                                <td class="whitespace-nowrap px-3.5 py-2 text-[11px] font-semibold text-slate-800">
                                     {{ $task['next_run'] }}
                                 </td>
-                                <td class="px-4 py-3 text-right">
+                                <td class="whitespace-nowrap px-3.5 py-2 text-right">
                                     @if ($task['overlap'] === 'Yes')
                                     <span
-                                        class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                                        class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold leading-none text-emerald-700">
                                         Protected
                                     </span>
                                     @else
                                     <span
-                                        class="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                                        class="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold leading-none text-slate-600">
                                         Standard
                                     </span>
                                     @endif
@@ -413,7 +421,7 @@ $activeTimezone = config('app.timezone', 'Africa/Nairobi');
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="5" class="px-4 py-8 text-center text-xs font-medium text-slate-500">
+                                <td colspan="5" class="px-4 py-6 text-center text-xs font-medium text-slate-500">
                                     No scheduled tasks registered in <code
                                         class="font-mono text-[#073B65]">routes/console.php</code>.
                                 </td>
@@ -424,5 +432,7 @@ $activeTimezone = config('app.timezone', 'Africa/Nairobi');
                 </div>
             </section>
         </div>
-    </main>
+        </section>
+</div>
+</main>
 </div>

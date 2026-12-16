@@ -415,53 +415,50 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
     {
         return in_array(Str::lower((string) $roleName), ['super-admin', 'super_admin', 'super admin'], true);
     }
-}; ?>
+}; 
+?>
 
 <!-- Bandari Maritime Academy User Account Management -->
 <div class="min-h-screen w-full bg-gradient-to-b from-slate-100/80 via-slate-50 to-slate-100/60">
     <!-- Sticky BMA Brand Header -->
-    <header class="sticky top-0 z-50 w-full overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#073B65] via-[#075985] to-[#019ed5] shadow-lg shadow-[#073B65]/15">
+    <header class="sticky top-0 z-50 w-full overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#073B65] via-[#075985] to-[#019ed5] shadow-md">
         <div class="pointer-events-none absolute inset-0 opacity-10">
-            <div class="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[30px] border-white"></div>
-            <div class="absolute -right-5 -bottom-32 h-72 w-72 rounded-full border-[20px] border-white"></div>
+            <div class="absolute -right-20 -top-20 h-48 w-48 rounded-full border-[24px] border-white"></div>
+            <div class="absolute -right-5 -bottom-24 h-56 w-56 rounded-full border-[16px] border-white"></div>
         </div>
 
-        <div class="relative mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-8 lg:px-10">
-            <a href="{{ route('admin.dashboard') }}" wire:navigate class="group flex min-w-0 items-center gap-3.5 sm:gap-4">
-                <div class="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-gradient-to-br from-white via-white to-sky-50 p-1.5 shadow-md shadow-[#04233d]/30 ring-2 ring-white/15 transition-all duration-300 group-hover:scale-105 group-hover:ring-white/30 sm:h-14 sm:w-14">
+        <div class="relative mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-1.5 sm:px-6 lg:px-8">
+            <a href="{{ route('admin.dashboard') }}" wire:navigate class="group flex min-w-0 items-center gap-3">
+                <div class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/40 bg-gradient-to-br from-white via-white to-sky-50 p-1 shadow-sm shadow-[#04233d]/30 ring-1 ring-white/15 transition-transform duration-200 group-hover:scale-105 sm:h-11 sm:w-11">
                     <img src="{{ asset('images/BMA_Logo.png') }}" alt="Bandari Maritime Academy Logo"
                         class="h-full w-full object-contain" />
                 </div>
 
                 <div class="min-w-0">
-                    <h1 class="truncate text-sm font-extrabold leading-tight tracking-wide text-white sm:text-lg md:text-xl">
+                    <h1 class="truncate text-sm font-extrabold leading-tight tracking-wide text-white sm:text-base md:text-lg">
                         BANDARI MARITIME ACADEMY
                     </h1>
 
-                    <div class="mt-1 flex items-center gap-2">
-                        <div class="h-[2px] w-7 shrink-0 rounded-full bg-[#F4C542]"></div>
-                        <p class="truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-white/85 sm:text-xs">
+                    <div class="mt-0.5 flex items-center gap-1.5">
+                        <div class="h-[2px] w-6 shrink-0 rounded-full bg-[#F4C542]"></div>
+                        <p class="truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-white/85">
                             Complaint &amp; Feedback Management Portal
                         </p>
                     </div>
-
-                    <p class="mt-0.5 hidden text-[11px] text-sky-100/90 sm:block">
-                        Administration Console &bull; User Account Management
-                    </p>
                 </div>
             </a>
 
-            <div class="flex shrink-0 items-center gap-2.5">
+            <div class="flex shrink-0 items-center gap-2">
                 @can('department.view')
                 <a href="{{ route('admin.departments') }}" wire:navigate
-                    class="hidden items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-sm transition-all duration-150 hover:bg-white/20 sm:inline-flex">
+                    class="hidden items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/20 sm:inline-flex">
                     <span>Departments</span>
                 </a>
                 @endcan
 
                 @can('dashboard.view')
                 <a href="{{ route('admin.dashboard') }}" wire:navigate
-                    class="hidden items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-sm transition-all duration-150 hover:bg-white/20 sm:inline-flex">
+                    class="hidden items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/20 sm:inline-flex">
                     <svg class="h-3.5 w-3.5 text-[#F4C542]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                     </svg>
@@ -472,9 +469,9 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                 <form method="POST" action="{{ route('logout') }}" class="inline">
                     @csrf
                     <button type="submit"
-                        class="group inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#F4C542]/40 bg-[#04233d]/60 px-3.5 py-2 text-xs font-bold text-white shadow-sm backdrop-blur-sm transition-all duration-200 hover:border-[#F4C542] hover:bg-[#F4C542] hover:text-[#073B65] focus:outline-none focus:ring-2 focus:ring-[#F4C542]/60 sm:px-4">
+                        class="group inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#F4C542]/40 bg-[#04233d]/60 px-3 py-1.5 text-xs font-bold text-white shadow-sm backdrop-blur-sm transition-all duration-150 hover:border-[#F4C542] hover:bg-[#F4C542] hover:text-[#073B65] focus:outline-none focus:ring-2 focus:ring-[#F4C542]/60">
                         <svg xmlns="http://www.w3.org/2000/svg"
-                            class="h-4 w-4 text-[#F4C542] transition-colors group-hover:text-[#073B65]" fill="none"
+                            class="h-3.5 w-3.5 text-[#F4C542] transition-colors group-hover:text-[#073B65]" fill="none"
                             viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -484,48 +481,46 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                 </form>
             </div>
         </div>
-
-        <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
     </header>
 
     <!-- Main Container -->
-    <main class="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    <main class="mx-auto max-w-6xl space-y-3.5 px-4 py-4 sm:px-6 lg:px-8">
 
         <!-- Page Title & Primary Action Bar -->
-        <div class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50 transition-all duration-300 hover:border-slate-300/80">
-            <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-6">
-                <div>
-                    <div class="inline-flex items-center gap-2 rounded-full border border-sky-200/80 bg-sky-50/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#075985]">
+        <div class="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-2xs">
+            <div class="flex flex-col gap-2.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div class="min-w-0">
+                    <div class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-sky-50/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider leading-none text-[#075985]">
                         <span class="h-1.5 w-1.5 rounded-full bg-[#019ed5]"></span>
                         Administration Console &bull; Staff Directory
                     </div>
-                    <h2 class="mt-2 text-xl font-extrabold tracking-tight text-[#073B65] sm:text-2xl">
+                    <h2 class="mt-1 text-lg font-extrabold leading-tight tracking-tight text-[#073B65] sm:text-xl">
                         User Account Management
                     </h2>
-                    <p class="mt-1 text-xs leading-relaxed text-slate-500 sm:text-sm">
+                    <p class="mt-0.5 text-xs leading-snug text-slate-500">
                         Create staff accounts, assign RBAC roles and departments, and control active portal access.
                     </p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex shrink-0 flex-wrap items-center gap-2">
                     @can('department.view')
                     <a href="{{ route('admin.departments') }}" wire:navigate
-                        class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-xs font-bold text-[#073B65] transition-all duration-150 hover:border-[#019ed5] hover:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                        class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#019ed5]/15">
                         <span>Departments</span>
                     </a>
                     @endcan
 
                     @can('dashboard.view')
                     <a href="{{ route('admin.dashboard') }}" wire:navigate
-                        class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-xs font-bold text-[#073B65] transition-all duration-150 hover:border-[#019ed5] hover:bg-white focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                        class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#019ed5]/15">
                         <span>Overview</span>
                     </a>
                     @endcan
 
                     @can('users.create')
                     <button type="button" wire:click="openCreateModal"
-                        class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-[#073B65]/20 transition-all duration-150 hover:from-[#052e50] hover:to-[#073B65] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/20">
-                        <svg class="h-4 w-4 text-[#F4C542]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.4">
+                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-3 py-1.5 text-xs font-bold text-white shadow-2xs transition hover:from-[#052e50] hover:to-[#073B65] focus:outline-none focus:ring-2 focus:ring-[#019ed5]/20">
+                        <svg class="h-3.5 w-3.5 text-[#F4C542]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.4">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                         </svg>
                         <span>New Staff Account</span>
@@ -536,41 +531,41 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
         </div>
 
         <!-- Summary Metrics Row -->
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/40">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Accounts</p>
-                <p class="mt-1.5 text-2xl font-extrabold tracking-tight text-[#073B65] sm:text-3xl">{{ $this->totalCount }}</p>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="rounded-xl border border-slate-200/90 bg-white px-4 py-2.5 shadow-2xs">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Accounts</p>
+                <p class="mt-0.5 text-xl font-extrabold leading-tight tracking-tight text-[#073B65] sm:text-2xl">{{ number_format($this->totalCount) }}</p>
             </div>
 
-            <div class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/40">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Active Accounts</p>
-                <p class="mt-1.5 text-2xl font-extrabold tracking-tight text-emerald-700 sm:text-3xl">{{ $this->activeCount }}</p>
+            <div class="rounded-xl border border-slate-200/90 bg-white px-4 py-2.5 shadow-2xs">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Active Accounts</p>
+                <p class="mt-0.5 text-xl font-extrabold leading-tight tracking-tight text-emerald-700 sm:text-2xl">{{ number_format($this->activeCount) }}</p>
             </div>
 
-            <div class="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-200/40">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Inactive Accounts</p>
-                <p class="mt-1.5 text-2xl font-extrabold tracking-tight text-amber-700 sm:text-3xl">{{ $this->inactiveCount }}</p>
+            <div class="rounded-xl border border-slate-200/90 bg-white px-4 py-2.5 shadow-2xs">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-amber-600">Inactive Accounts</p>
+                <p class="mt-0.5 text-xl font-extrabold leading-tight tracking-tight text-amber-700 sm:text-2xl">{{ number_format($this->inactiveCount) }}</p>
             </div>
         </div>
 
         <!-- Filter & Accounts Table Card -->
-        <div class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50">
+        <div class="rounded-xl border border-slate-200/90 bg-white p-3 shadow-2xs sm:p-4">
             <!-- Toolbar -->
-            <div class="flex flex-col gap-3.5 border-b border-slate-100 bg-slate-50/70 p-4 lg:flex-row lg:items-center lg:justify-between lg:px-6">
+            <div class="mb-3 flex flex-col gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5 lg:flex-row lg:items-center lg:justify-between">
                 <div class="relative w-full lg:max-w-xs">
-                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-400">
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                     </div>
                     <input type="text" wire:model.live.debounce.300ms="search"
                         placeholder="Search name or email..."
-                        class="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-xs font-medium text-slate-800 placeholder-slate-400 shadow-2xs transition-all duration-150 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15" />
+                        class="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs font-medium text-slate-800 placeholder-slate-400 shadow-2xs transition focus:border-[#019ed5] focus:outline-none focus:ring-2 focus:ring-sky-100" />
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
                     <select wire:model.live="roleFilter" aria-label="Filter by role"
-                        class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#073B65] shadow-2xs transition focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                        class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#073B65] shadow-2xs transition focus:border-[#019ed5] focus:outline-none focus:ring-2 focus:ring-sky-100">
                         <option value="all">All Roles</option>
                         @foreach ($this->roles as $roleItem)
                             <option value="{{ $roleItem->name }}">{{ Str::headline($roleItem->name) }}</option>
@@ -579,7 +574,7 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                     </select>
 
                     <select wire:model.live="departmentFilter" aria-label="Filter by department"
-                        class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#073B65] shadow-2xs transition focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                        class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#073B65] shadow-2xs transition focus:border-[#019ed5] focus:outline-none focus:ring-2 focus:ring-sky-100">
                         <option value="all">All Departments</option>
                         @foreach ($this->departments as $deptItem)
                             <option value="{{ $deptItem->id }}">{{ $deptItem->name }}</option>
@@ -587,10 +582,10 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                         <option value="unassigned">No Department</option>
                     </select>
 
-                    <div class="flex flex-wrap items-center gap-1.5">
+                    <div class="flex flex-wrap items-center gap-1 rounded-lg bg-slate-200/60 p-0.5">
                         @foreach (['all' => 'All', 'active' => 'Active', 'inactive' => 'Inactive'] as $key => $label)
                             <button type="button" wire:click="$set('statusFilter', '{{ $key }}')"
-                                class="cursor-pointer rounded-xl px-3.5 py-2 text-xs font-bold transition-all duration-150 {{ $statusFilter === $key ? 'bg-[#073B65] text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-600 hover:border-[#019ed5] hover:text-[#073B65]' }}">
+                                class="cursor-pointer rounded-md px-2.5 py-1 text-xs font-bold transition {{ $statusFilter === $key ? 'bg-[#073B65] text-white shadow-2xs' : 'text-slate-600 hover:bg-white hover:text-[#073B65]' }}">
                                 {{ $label }}
                             </button>
                         @endforeach
@@ -598,163 +593,175 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
 
                     @if ($search !== '' || $statusFilter !== 'all' || $roleFilter !== 'all' || $departmentFilter !== 'all')
                         <button type="button" wire:click="resetFilters"
-                            class="ml-0.5 inline-flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-2 text-xs font-bold text-[#019ed5] transition hover:bg-sky-50 hover:text-[#073B65]">
+                            class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#019ed5] transition hover:border-[#019ed5] hover:bg-sky-50 hover:text-[#073B65]">
                             <span>Reset</span>
                         </button>
                     @endif
                 </div>
             </div>
 
-            <!-- Table -->
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-slate-100 text-left text-xs">
-                    <thead class="bg-slate-50/60 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                        <tr>
-                            <th class="px-5 py-3.5 sm:px-6">User &amp; Type</th>
-                            <th class="px-4 py-3.5">Role</th>
-                            <th class="px-4 py-3.5">Department</th>
-                            <th class="px-4 py-3.5">Status</th>
-                            <th class="px-4 py-3.5">2FA</th>
-                            @if ($this->canManageRowActions)
-                            <th class="px-5 py-3.5 text-right sm:px-6">Actions</th>
-                            @endif
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 bg-white">
-                        @forelse ($this->users as $account)
-                            @php
-                                $primaryRole = $account->roles->first()?->name;
-                                $userType = $this->userTypeLabel($primaryRole);
-                                $deptName = $account->departmentRelation?->name ?? $account->department;
-                                $hasTwoFactor = method_exists($account, 'hasEnabledTwoFactorAuthentication')
-                                    ? $account->hasEnabledTwoFactorAuthentication()
-                                    : ! empty($account->two_factor_secret);
-                            @endphp
-                            <tr wire:key="user-row-{{ $account->id }}" class="transition-colors duration-150 hover:bg-sky-50/50">
-                                <td class="px-5 py-3.5 sm:px-6">
-                                    <div class="flex items-center gap-3">
-                                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#073B65] to-[#0a4d82] text-xs font-extrabold text-[#F4C542] shadow-2xs">
-                                            {{ $account->initials() }}
-                                        </span>
-                                        <div>
-                                            <div class="flex flex-wrap items-center gap-1.5">
-                                                <p class="font-bold text-[#073B65]">{{ $account->name }}</p>
-                                                <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
-                                                    {{ $userType }}
-                                                </span>
-                                                @if (auth()->id() === $account->id)
-                                                    <span class="rounded-full border border-sky-200/80 bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-[#075985]">
-                                                        You
-                                                    </span>
-                                                @endif
-                                            </div>
-                                            <p class="mt-0.5 text-[11px] font-medium text-slate-500">
-                                                {{ $account->email }} &bull; Added {{ $account->created_at?->format('d M Y') }}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="px-4 py-3.5">
-                                    <span class="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold {{ $this->roleBadgeClasses($primaryRole) }}">
-                                        {{ $primaryRole ? Str::headline($primaryRole) : 'Unassigned' }}
-                                    </span>
-                                </td>
-                                <td class="px-4 py-3.5">
-                                    @if ($deptName)
-                                        <span class="inline-flex items-center rounded-lg border border-sky-200/70 bg-sky-50/60 px-2.5 py-1 text-[11px] font-bold text-[#073B65]">
-                                            {{ $deptName }}
-                                        </span>
-                                    @else
-                                        <span class="text-[11px] font-medium text-slate-400">
-                                            {{ $this->isSuperAdminRole($primaryRole) ? 'All Departments' : 'Unassigned' }}
-                                        </span>
-                                    @endif
-                                </td>
-                                <td class="px-4 py-3.5">
-                                    @if ($account->is_active)
-                                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/80">
-                                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                                            Active
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700 ring-1 ring-amber-200/80">
-                                            <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-                                            Inactive
-                                        </span>
-                                    @endif
-                                </td>
-                                <td class="px-4 py-3.5">
-                                    @if ($hasTwoFactor)
-                                        <span class="inline-flex items-center rounded-full bg-emerald-50/80 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200/70">
-                                            Enabled
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-500">
-                                            Off
-                                        </span>
-                                    @endif
-                                </td>
+            <!-- Table Frame -->
+            <div class="overflow-hidden rounded-xl border border-slate-200/80 bg-white">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+                        <thead class="bg-slate-50/90 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                            <tr>
+                                <th class="w-10 py-2 pl-3.5 pr-2 text-right">#</th>
+                                <th class="px-3.5 py-2">User &amp; Type</th>
+                                <th class="px-3.5 py-2">Role</th>
+                                <th class="px-3.5 py-2">Department</th>
+                                <th class="px-3.5 py-2">Status</th>
+                                <th class="px-3.5 py-2">2FA</th>
                                 @if ($this->canManageRowActions)
-                                <td class="px-5 py-3.5 text-right sm:px-6">
-                                    <div class="inline-flex items-center justify-end gap-2">
-                                        @can('users.edit')
-                                        <button type="button" wire:click="openEditModal({{ $account->id }})"
-                                            class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-sky-50">
-                                            Edit
-                                        </button>
-                                        @endcan
-
-                                        @can('users.deactivate')
-                                        <button type="button" wire:click="toggleActive({{ $account->id }})"
-                                            @if (auth()->id() === $account->id && $account->is_active) disabled @endif
-                                            class="cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-40 {{ $account->is_active ? 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100' }}">
-                                            {{ $account->is_active ? 'Deactivate' : 'Activate' }}
-                                        </button>
-                                        @endcan
-                                    </div>
-                                </td>
+                                <th class="px-3.5 py-2 text-right">Actions</th>
                                 @endif
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="{{ $this->canManageRowActions ? 6 : 5 }}" class="px-6 py-10 text-center text-xs text-slate-500">
-                                    No staff accounts found matching your filters.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 bg-white">
+                            @forelse ($this->users as $account)
+                                @php
+                                    $primaryRole = $account->roles->first()?->name;
+                                    $userType = $this->userTypeLabel($primaryRole);
+                                    $deptName = $account->departmentRelation?->name ?? $account->department;
+                                    $hasTwoFactor = method_exists($account, 'hasEnabledTwoFactorAuthentication')
+                                        ? $account->hasEnabledTwoFactorAuthentication()
+                                        : ! empty($account->two_factor_secret);
+                                    $rowNumber = method_exists($this->users, 'firstItem')
+                                        ? ($this->users->firstItem() ?? 1) + $loop->index
+                                        : $loop->iteration;
+                                @endphp
+                                <tr wire:key="user-row-{{ $account->id }}" class="transition-colors duration-150 hover:bg-sky-50/40">
+                                    <td class="whitespace-nowrap py-2 pl-3.5 pr-2 text-right align-top font-mono text-[11px] font-semibold text-slate-400">
+                                        {{ $rowNumber }}
+                                    </td>
+                                    <td class="px-3.5 py-2 align-top">
+                                        <div class="flex items-center gap-2.5">
+                                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#073B65] to-[#0a4d82] text-[11px] font-extrabold text-[#F4C542] shadow-2xs">
+                                                {{ $account->initials() }}
+                                            </span>
+                                            <div class="min-w-0">
+                                                <div class="flex flex-wrap items-center gap-1.5">
+                                                    <p class="font-bold leading-tight text-[#073B65]">{{ $account->name }}</p>
+                                                    <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-slate-600">
+                                                        {{ $userType }}
+                                                    </span>
+                                                    @if (auth()->id() === $account->id)
+                                                        <span class="rounded-full border border-sky-200/80 bg-sky-50 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#075985]">
+                                                            You
+                                                        </span>
+                                                    @endif
+                                                </div>
+                                                <p class="mt-0.5 text-[10px] font-medium leading-tight text-slate-500">
+                                                    {{ $account->email }} &bull; Added {{ $account->created_at?->format('d M Y') }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="whitespace-nowrap px-3.5 py-2 align-top">
+                                        <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold leading-none {{ $this->roleBadgeClasses($primaryRole) }}">
+                                            {{ $primaryRole ? Str::headline($primaryRole) : 'Unassigned' }}
+                                        </span>
+                                    </td>
+                                    <td class="whitespace-nowrap px-3.5 py-2 align-top">
+                                        @if ($deptName)
+                                            <span class="inline-flex items-center rounded-md border border-sky-200/70 bg-sky-50/60 px-2 py-0.5 text-[10px] font-bold leading-none text-[#073B65]">
+                                                {{ $deptName }}
+                                            </span>
+                                        @else
+                                            <span class="text-[11px] font-medium text-slate-400">
+                                                {{ $this->isSuperAdminRole($primaryRole) ? 'All Departments' : 'Unassigned' }}
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="whitespace-nowrap px-3.5 py-2 align-top">
+                                        @if ($account->is_active)
+                                            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold leading-none text-emerald-700 ring-1 ring-emerald-200/80">
+                                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                                Active
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold leading-none text-amber-700 ring-1 ring-amber-200/80">
+                                                <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                                                Inactive
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="whitespace-nowrap px-3.5 py-2 align-top">
+                                        @if ($hasTwoFactor)
+                                            <span class="inline-flex items-center rounded-full bg-emerald-50/80 px-2 py-0.5 text-[10px] font-bold leading-none text-emerald-700 ring-1 ring-emerald-200/70">
+                                                Enabled
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold leading-none text-slate-500">
+                                                Off
+                                            </span>
+                                        @endif
+                                    </td>
+                                    @if ($this->canManageRowActions)
+                                    <td class="whitespace-nowrap px-3.5 py-2 text-right align-top">
+                                        <div class="inline-flex items-center justify-end gap-1.5">
+                                            @can('users.edit')
+                                            <button type="button" wire:click="openEditModal({{ $account->id }})"
+                                                class="cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-sky-50">
+                                                Edit
+                                            </button>
+                                            @endcan
 
-            @if ($this->users->hasPages())
-                <div class="border-t border-slate-100 bg-slate-50/60 px-5 py-3 sm:px-6">
-                    {{ $this->users->links() }}
+                                            @can('users.deactivate')
+                                            <button type="button" wire:click="toggleActive({{ $account->id }})"
+                                                @if (auth()->id() === $account->id && $account->is_active) disabled @endif
+                                                class="cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-bold transition disabled:cursor-not-allowed disabled:opacity-40 {{ $account->is_active ? 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100' }}">
+                                                {{ $account->is_active ? 'Deactivate' : 'Activate' }}
+                                            </button>
+                                            @endcan
+                                        </div>
+                                    </td>
+                                    @endif
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="{{ $this->canManageRowActions ? 7 : 6 }}" class="px-4 py-8 text-center">
+                                        <p class="text-xs font-bold text-[#073B65]">No staff accounts found</p>
+                                        <p class="mt-0.5 text-[11px] text-slate-500">Try clearing your search or resetting the role, department, or status filters.</p>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
                 </div>
-            @endif
+
+                @if ($this->users->hasPages())
+                    <div class="border-t border-slate-100 bg-slate-50/40 px-3.5 py-2.5">
+                        {{ $this->users->links() }}
+                    </div>
+                @endif
+            </div>
         </div>
     </main>
 
     <!-- Create / Edit Account Modal -->
     @canany(['users.create', 'users.edit'])
     <flux:modal wire:model="showAccountModal" class="max-w-lg">
-        <form wire:submit="saveAccount" class="space-y-4">
+        <form wire:submit="saveAccount" class="space-y-3">
             <div>
-                <flux:heading size="lg" class="font-extrabold text-[#073B65]">
+                <flux:heading size="base" class="font-extrabold text-[#073B65]">
                     {{ $editingUserId ? __('Edit Staff Account') : __('New Staff Account') }}
                 </flux:heading>
-                <flux:subheading class="text-xs text-slate-500">
+                <flux:subheading class="text-[11px] text-slate-500">
                     {{ __('Configure staff credentials, role assignment, and department access.') }}
                 </flux:subheading>
             </div>
 
-            <flux:input wire:model="name" :label="__('Full Name')" type="text" required placeholder="e.g. Jane Mwangi" />
-            <flux:input wire:model="email" :label="__('Email Address')" type="email" required placeholder="e.g. j.mwangi@bma.ac.ke" />
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <flux:input wire:model="name" :label="__('Full Name')" type="text" required placeholder="e.g. Jane Mwangi" />
+                <flux:input wire:model="email" :label="__('Email Address')" type="email" required placeholder="e.g. j.mwangi@bma.ac.ke" />
+            </div>
 
             @can('users.assign-roles')
             <div>
                 <label class="block text-xs font-bold text-[#073B65]">{{ __('Assigned Role') }}</label>
                 <select wire:model="role"
-                    class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                    class="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-2 focus:ring-sky-100">
                     @if ($this->roles->isEmpty())
                         <option value="">{{ __('No roles available') }}</option>
                     @else
@@ -764,7 +771,7 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                     @endif
                 </select>
                 @error('role')
-                    <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
+                    <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                 @enderror
             </div>
             @endcan
@@ -773,32 +780,32 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
             <div>
                 <label class="block text-xs font-bold text-[#073B65]">{{ __('Department') }}</label>
                 <select wire:model="department_id"
-                    class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                    class="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 focus:border-[#019ed5] focus:outline-none focus:ring-2 focus:ring-sky-100">
                     <option value="">{{ __('Unassigned / Academy-wide') }}</option>
                     @foreach ($this->departments as $deptOption)
                         <option value="{{ $deptOption->id }}">{{ $deptOption->name }}</option>
                     @endforeach
                 </select>
                 @error('department_id')
-                    <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
+                    <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                 @enderror
             </div>
             @endcan
 
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <flux:input wire:model="password" :label="$editingUserId ? __('New Password (optional)') : __('Password')" type="password" :required="! $editingUserId" />
                 <flux:input wire:model="password_confirmation" :label="__('Confirm Password')" type="password" :required="! $editingUserId" />
             </div>
 
             <div class="flex justify-end">
                 <button type="button" wire:click="generatePassword"
-                    class="cursor-pointer text-xs font-bold text-[#019ed5] hover:underline">
+                    class="cursor-pointer text-[11px] font-bold text-[#019ed5] hover:underline">
                     {{ __('Generate Strong Password') }}
                 </button>
             </div>
 
             @can('users.deactivate')
-            <div class="flex items-center justify-between rounded-xl border border-slate-200/80 px-4 py-3">
+            <div class="flex items-center justify-between rounded-lg border border-slate-200/80 px-3.5 py-2">
                 <div>
                     <p class="text-xs font-bold text-[#073B65]">{{ __('Active Account') }}</p>
                     <p class="text-[11px] text-slate-500">{{ __('Inactive accounts cannot sign in to the portal.') }}</p>
@@ -806,15 +813,15 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                 <flux:switch wire:model="is_active" />
             </div>
             @error('is_active')
-                <p class="text-xs font-semibold text-rose-600">{{ $message }}</p>
+                <p class="text-[11px] font-semibold text-rose-600">{{ $message }}</p>
             @enderror
             @endcan
 
-            <div class="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
-                <flux:button type="button" variant="ghost" wire:click="$set('showAccountModal', false)">
+            <div class="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+                <flux:button type="button" variant="ghost" wire:click="$set('showAccountModal', false)" class="!rounded-lg !px-3 !py-1.5 !text-xs !font-bold">
                     {{ __('Cancel') }}
                 </flux:button>
-                <flux:button type="submit" variant="primary" class="!rounded-xl !bg-[#073B65] hover:!bg-[#052e50]">
+                <flux:button type="submit" variant="primary" class="!rounded-lg !bg-[#073B65] !px-4 !py-1.5 !text-xs !font-bold !text-white hover:!bg-[#052e50]">
                     {{ $editingUserId ? __('Save Changes') : __('Create Account') }}
                 </flux:button>
             </div>

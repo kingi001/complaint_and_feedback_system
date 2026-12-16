@@ -483,111 +483,153 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
         </div>
         @endif
 
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
-                <thead class="bg-slate-50/90 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
-                    <tr>
-                        <th class="px-3.5 py-2">Reference &amp; Date</th>
-                        <th class="px-3.5 py-2">Subject &amp; Category</th>
-                        <th class="px-3.5 py-2">Submitter</th>
-                        <th class="px-3.5 py-2">Status</th>
-                        @can('complaints.inspect')
-                        <th class="px-3.5 py-2 text-right">Action</th>
-                        @endcan
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 bg-white">
-                    @forelse ($this->complaints as $complaint)
-                    @php
-                    $badge = $this->getStatusBadge($complaint->status);
-                    $deptLabel = $complaint->departmentRelation?->name ?? $complaint->department;
-                    @endphp
-                    <tr wire:key="complaint-row-{{ $complaint->id }}"
-                        class="transition hover:bg-sky-50/40 {{ $selectedComplaintId === $complaint->id ? 'bg-sky-50/70' : '' }}">
-                        <td class="whitespace-nowrap px-3.5 py-2 align-top">
-                            <p class="font-mono text-[11px] font-extrabold leading-tight text-[#073B65]">
-                                {{ $complaint->reference_number }}
-                            </p>
-                            <p class="mt-0.5 text-[10px] leading-tight text-slate-400">
-                                {{ $complaint->created_at->format('M d, Y • H:i') }}
-                            </p>
-                        </td>
+        <!-- Complaints Table Card -->
+        <div class="rounded-xl border border-slate-200/90 bg-white p-3 shadow-2xs sm:p-4">
+            <div class="overflow-hidden rounded-xl border border-slate-200/80 bg-white">
+                @if (session('status'))
+                <div
+                    class="m-2.5 flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 shadow-2xs">
+                    <div class="flex items-center gap-1.5">
+                        <svg class="h-3.5 w-3.5 shrink-0 text-emerald-600" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                                d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span>{{ session('status') }}</span>
+                    </div>
+                </div>
+                @endif
 
-                        <td class="max-w-md px-3.5 py-2 align-top">
-                            <p class="truncate font-bold leading-tight text-slate-800">
-                                {{ $complaint->subject }}
-                            </p>
-                            <div
-                                class="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] leading-none text-slate-500">
-                                <span>{{ $this->categories[$complaint->category] ?? $complaint->category }}</span>
-                                @if ($deptLabel)
-                                <span class="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-[#073B65]">
-                                    {{ $deptLabel }}
-                                </span>
-                                @endif
-                                @if ($complaint->attachments_count > 0)
-                                <span class="rounded bg-sky-50 px-1.5 py-0.5 font-bold text-[#075985]">
-                                    {{ $complaint->attachments_count }} attachment(s)
-                                </span>
-                                @endif
-                            </div>
-                        </td>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+                        <thead
+                            class="bg-slate-50/90 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                            <tr>
+                                <th class="w-10 py-2 pl-3.5 pr-2 text-right">#</th>
+                                <th class="px-3.5 py-2">Reference &amp; Date</th>
+                                <th class="px-3.5 py-2">Subject &amp; Category</th>
+                                <th class="px-3.5 py-2">Submitter</th>
+                                <th class="px-3.5 py-2">Status</th>
+                                @can('complaints.inspect')
+                                <th class="px-3.5 py-2 text-right">Action</th>
+                                @endcan
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 bg-white">
+                            @forelse ($this->complaints as $complaint)
+                            @php
+                            $badge = $this->getStatusBadge($complaint->status);
+                            $deptLabel = $complaint->departmentRelation?->name ?? $complaint->department;
+                            $rowNumber = method_exists($this->complaints, 'firstItem')
+                            ? ($this->complaints->firstItem() ?? 1) + $loop->index
+                            : $loop->iteration;
+                            @endphp
+                            <tr wire:key="complaint-row-{{ $complaint->id }}"
+                                class="transition hover:bg-sky-50/40 {{ $selectedComplaintId === $complaint->id ? 'bg-sky-50/70' : '' }}">
+                                <td
+                                    class="whitespace-nowrap py-2 pl-3.5 pr-2 text-right align-top font-mono text-[11px] font-semibold text-slate-400">
+                                    {{ $rowNumber }}
+                                </td>
 
-                        <td class="whitespace-nowrap px-3.5 py-2 align-top text-[11px]">
-                            @if ($complaint->is_anonymous)
-                            <span
-                                class="inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
-                                Anonymous
-                            </span>
-                            @else
-                            <p class="font-bold leading-tight text-slate-700">{{ $complaint->submitter_name }}</p>
-                            <p class="text-[10px] leading-tight text-slate-400">{{ $complaint->submitter_email }}</p>
-                            @endif
-                        </td>
+                                <td class="whitespace-nowrap px-3.5 py-2 align-top">
+                                    <p class="font-mono text-[11px] font-extrabold leading-tight text-[#073B65]">
+                                        {{ $complaint->reference_number }}
+                                    </p>
+                                    <p class="mt-0.5 text-[10px] leading-tight text-slate-400">
+                                        {{ $complaint->created_at->format('M d, Y • H:i') }}
+                                    </p>
+                                </td>
 
-                        <td class="whitespace-nowrap px-3.5 py-2 align-top">
-                            <span
-                                class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold leading-none ring-1 {{ $badge['classes'] }}">
-                                {{ $badge['label'] }}
-                            </span>
-                        </td>
+                                <td class="max-w-md px-3.5 py-2 align-top">
+                                    <p class="truncate font-bold leading-tight text-slate-800">
+                                        {{ $complaint->subject }}
+                                    </p>
+                                    <div
+                                        class="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] leading-none text-slate-500">
+                                        <span>{{ $this->categories[$complaint->category] ?? $complaint->category
+                                            }}</span>
+                                        @if ($deptLabel)
+                                        <span class="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-[#073B65]">
+                                            {{ $deptLabel }}
+                                        </span>
+                                        @endif
+                                        @if ($complaint->attachments_count > 0)
+                                        <span class="rounded bg-sky-50 px-1.5 py-0.5 font-bold text-[#075985]">
+                                            {{ $complaint->attachments_count }} attachment(s)
+                                        </span>
+                                        @endif
+                                    </div>
+                                </td>
 
-                        @can('complaints.inspect')
-                        <td class="whitespace-nowrap px-3.5 py-2 text-right align-top">
-                            <button type="button" wire:click="openComplaint({{ $complaint->id }})"
-                                class="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#073B65] px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-[#052e50]">
-                                <span>Inspect &amp; Resolve</span>
-                            </button>
-                        </td>
-                        @endcan
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="{{ $this->canInspectComplaints ? 5 : 4 }}" class="px-4 py-8 text-center">
-                            @if (! $this->canViewAllDepartments && blank(auth()->user()?->department_id) &&
-                            blank(auth()->user()?->department))
-                            <p class="text-xs font-bold text-[#073B65]">No department assigned to your account</p>
-                            <p class="mt-0.5 text-[11px] text-slate-500">Ask an Administrator to assign your department
-                                in
-                                User Account Management to view department complaints.</p>
-                            @else
-                            <p class="text-xs font-bold text-[#073B65]">No complaints match your current filters</p>
-                            <p class="mt-0.5 text-[11px] text-slate-500">Try clearing the search box or resetting
-                                status,
-                                category, or department filters.</p>
-                            @endif
-                        </td>
-                    </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                                <td class="whitespace-nowrap px-3.5 py-2 align-top text-[11px]">
+                                    @if ($complaint->is_anonymous)
+                                    <span
+                                        class="inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                                        Anonymous
+                                    </span>
+                                    @else
+                                    <p class="font-bold leading-tight text-slate-700">{{ $complaint->submitter_name }}
+                                    </p>
+                                    <p class="text-[10px] leading-tight text-slate-400">{{ $complaint->submitter_email
+                                        }}</p>
+                                    @endif
+                                </td>
+
+                                <td class="whitespace-nowrap px-3.5 py-2 align-top">
+                                    <span
+                                        class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold leading-none ring-1 {{ $badge['classes'] }}">
+                                        {{ $badge['label'] }}
+                                    </span>
+                                </td>
+
+                                @can('complaints.inspect')
+                                <td class="whitespace-nowrap px-3.5 py-2 text-right align-top">
+                                    <button type="button" wire:click="openComplaint({{ $complaint->id }})"
+                                        class="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#073B65] px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-[#052e50]">
+                                        <span>Inspect &amp; Resolve</span>
+                                    </button>
+                                </td>
+                                @endcan
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="{{ $this->canInspectComplaints ? 6 : 5 }}" class="px-4 py-8 text-center">
+                                    @if (! $this->canViewAllDepartments && blank(auth()->user()?->department_id) &&
+                                    blank(auth()->user()?->department))
+                                    <p class="text-xs font-bold text-[#073B65]">No department assigned to your account
+                                    </p>
+                                    <p class="mt-0.5 text-[11px] text-slate-500">Ask an Administrator to assign your
+                                        department
+                                        in
+                                        User Account Management to view department complaints.</p>
+                                    @else
+                                    <p class="text-xs font-bold text-[#073B65]">No complaints match your current filters
+                                    </p>
+                                    <p class="mt-0.5 text-[11px] text-slate-500">Try clearing the search box or
+                                        resetting
+                                        status,
+                                        category, or department filters.</p>
+                                    @endif
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                @if ($this->complaints->hasPages())
+                <div class="border-t border-slate-100 bg-slate-50/40 px-3.5 py-2.5">
+                    {{ $this->complaints->links() }}
+                </div>
+                @endif
+            </div>
         </div>
 
-        @if ($this->complaints->hasPages())
+        {{-- @if ($this->complaints->hasPages())
         <div class="border-t border-slate-100 px-3.5 py-2.5">
             {{ $this->complaints->links() }}
         </div>
-        @endif
+        @endif --}}
     </div>
 
     <!-- ========================================================= -->

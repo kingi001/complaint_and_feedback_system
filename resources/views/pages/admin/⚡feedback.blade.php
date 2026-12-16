@@ -451,131 +451,143 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
     @endphp
 
     <!-- Feedback Table -->
-    <div class="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-2xs">
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
-                <thead class="bg-slate-50/90 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
-                    <tr>
-                        <th class="px-3.5 py-2">Reference &amp; Type</th>
-                        <th class="px-3.5 py-2">Feedback Message</th>
-                        <th class="px-3.5 py-2">Rating</th>
-                        <th class="px-3.5 py-2">Submitter</th>
-                        <th class="px-3.5 py-2">Status</th>
-                        @if ($canShowActionColumn)
-                        <th class="px-3.5 py-2 text-right">Action</th>
-                        @endif
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 bg-white">
-                    @forelse ($this->feedbackItems as $item)
-                    @php
-                    $typeBadge = $this->getTypeBadge($item->feedback_type);
-                    $statusBadge = $this->getStatusBadge($item->status);
-                    @endphp
-                    <tr wire:key="feedback-row-{{ $item->id }}"
-                        class="transition hover:bg-sky-50/40 {{ $selectedFeedbackId === $item->id ? 'bg-sky-50/70' : '' }}">
-                        <td class="whitespace-nowrap px-3.5 py-2 align-top">
-                            <p class="font-mono text-[11px] font-extrabold leading-tight text-[#073B65]">
-                                {{ $item->reference_number }}
-                            </p>
-                            <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
-                                <span
-                                    class="inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ring-1 {{ $typeBadge['classes'] }}">
-                                    {{ $typeBadge['label'] }}
-                                </span>
-                                <span class="text-[10px] leading-tight text-slate-400">
-                                    {{ $item->created_at->format('M d, Y') }}
-                                </span>
-                            </div>
-                        </td>
-
-                        <td class="max-w-md px-3.5 py-2 align-top">
-                            @if ($item->subject)
-                            <p class="truncate font-bold leading-tight text-slate-800">{{ $item->subject }}</p>
+    <!-- Feedback Table Card -->
+    <div class="rounded-xl border border-slate-200/90 bg-white p-3 shadow-2xs sm:p-4">
+        <div class="overflow-hidden rounded-xl border border-slate-200/80 bg-white">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+                    <thead class="bg-slate-50/90 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="w-10 py-2 pl-3.5 pr-2 text-right">#</th>
+                            <th class="px-3.5 py-2">Reference &amp; Type</th>
+                            <th class="px-3.5 py-2">Feedback Message</th>
+                            <th class="px-3.5 py-2">Rating</th>
+                            <th class="px-3.5 py-2">Submitter</th>
+                            <th class="px-3.5 py-2">Status</th>
+                            @if ($canShowActionColumn)
+                            <th class="px-3.5 py-2 text-right">Action</th>
                             @endif
-                            <p class="mt-0.5 line-clamp-2 text-[11px] leading-snug text-slate-600">
-                                {{ $item->message }}
-                            </p>
-                            @if ($item->department)
-                            <p class="mt-0.5 text-[10px] font-semibold leading-tight text-slate-400">
-                                Area: {{ $item->department }}
-                            </p>
-                            @endif
-                        </td>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 bg-white">
+                        @forelse ($this->feedbackItems as $item)
+                        @php
+                        $typeBadge = $this->getTypeBadge($item->feedback_type);
+                        $statusBadge = $this->getStatusBadge($item->status);
+                        $rowNumber = method_exists($this->feedbackItems, 'firstItem')
+                        ? ($this->feedbackItems->firstItem() ?? 1) + $loop->index
+                        : $loop->iteration;
+                        @endphp
+                        <tr wire:key="feedback-row-{{ $item->id }}"
+                            class="transition hover:bg-sky-50/40 {{ $selectedFeedbackId === $item->id ? 'bg-sky-50/70' : '' }}">
+                            <td
+                                class="whitespace-nowrap py-2 pl-3.5 pr-2 text-right align-top font-mono text-[11px] font-semibold text-slate-400">
+                                {{ $rowNumber }}
+                            </td>
 
-                        <td class="whitespace-nowrap px-3.5 py-2 align-top">
-                            @if ($item->rating)
-                            <span class="text-[11px] font-extrabold leading-tight text-amber-500">
-                                {{ str_repeat('★', $item->rating) }}<span class="text-slate-200">{{ str_repeat('★', 5 -
-                                    $item->rating) }}</span>
-                            </span>
-                            <p class="text-[10px] leading-tight text-slate-400">{{ $item->rating }} / 5</p>
-                            @else
-                            <span class="text-[11px] text-slate-400">—</span>
-                            @endif
-                        </td>
+                            <td class="whitespace-nowrap px-3.5 py-2 align-top">
+                                <p class="font-mono text-[11px] font-extrabold leading-tight text-[#073B65]">
+                                    {{ $item->reference_number }}
+                                </p>
+                                <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
+                                    <span
+                                        class="inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ring-1 {{ $typeBadge['classes'] }}">
+                                        {{ $typeBadge['label'] }}
+                                    </span>
+                                    <span class="text-[10px] leading-tight text-slate-400">
+                                        {{ $item->created_at->format('M d, Y') }}
+                                    </span>
+                                </div>
+                            </td>
 
-                        <td class="whitespace-nowrap px-3.5 py-2 align-top text-[11px]">
-                            @if ($item->is_anonymous)
-                            <span
-                                class="inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
-                                Anonymous
-                            </span>
-                            @else
-                            <p class="font-bold leading-tight text-slate-700">{{ $item->submitter_name }}</p>
-                            <p class="text-[10px] leading-tight text-slate-400">{{ $item->submitter_email }}</p>
-                            @endif
-                        </td>
-
-                        <td class="whitespace-nowrap px-3.5 py-2 align-top">
-                            <span
-                                class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold leading-none ring-1 {{ $statusBadge['classes'] }}">
-                                {{ $statusBadge['label'] }}
-                            </span>
-                        </td>
-
-                        @if ($canShowActionColumn)
-                        <td class="whitespace-nowrap px-3.5 py-2 text-right align-top">
-                            <div class="inline-flex items-center gap-1.5">
-                                @if ($item->status === 'new')
-                                @can('feedback.update-status')
-                                <button type="button" wire:click="quickMarkReviewed({{ $item->id }})"
-                                    class="cursor-pointer rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-[#019ed5] transition hover:border-[#019ed5]">
-                                    Mark Reviewed
-                                </button>
-                                @endcan
+                            <td class="max-w-md px-3.5 py-2 align-top">
+                                @if ($item->subject)
+                                <p class="truncate font-bold leading-tight text-slate-800">{{ $item->subject }}</p>
                                 @endif
+                                <p class="mt-0.5 line-clamp-2 text-[11px] leading-snug text-slate-600">
+                                    {{ $item->message }}
+                                </p>
+                                @if ($item->department)
+                                <p class="mt-0.5 text-[10px] font-semibold leading-tight text-slate-400">
+                                    Area: {{ $item->department }}
+                                </p>
+                                @endif
+                            </td>
 
-                                @can('feedback.inspect')
-                                <button type="button" wire:click="openFeedback({{ $item->id }})"
-                                    class="cursor-pointer rounded-lg bg-[#073B65] px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-[#052e50]">
-                                    Inspect
-                                </button>
-                                @endcan
-                            </div>
-                        </td>
-                        @endif
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="{{ $canShowActionColumn ? 6 : 5 }}" class="px-4 py-8 text-center">
-                            <p class="text-xs font-bold text-[#073B65]">No feedback entries match your filters</p>
-                            <p class="mt-0.5 text-[11px] text-slate-500">Try clearing your search or resetting the
-                                filters above.</p>
-                        </td>
-                    </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                            <td class="whitespace-nowrap px-3.5 py-2 align-top">
+                                @if ($item->rating)
+                                <span class="text-[11px] font-extrabold leading-tight text-amber-500">
+                                    {{ str_repeat('★', $item->rating) }}<span class="text-slate-200">{{ str_repeat('★',
+                                        5 -
+                                        $item->rating) }}</span>
+                                </span>
+                                <p class="text-[10px] leading-tight text-slate-400">{{ $item->rating }} / 5</p>
+                                @else
+                                <span class="text-[11px] text-slate-400">—</span>
+                                @endif
+                            </td>
 
-        @if ($this->feedbackItems->hasPages())
-        <div class="border-t border-slate-100 px-3.5 py-2.5">
-            {{ $this->feedbackItems->links() }}
+                            <td class="whitespace-nowrap px-3.5 py-2 align-top text-[11px]">
+                                @if ($item->is_anonymous)
+                                <span
+                                    class="inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                                    Anonymous
+                                </span>
+                                @else
+                                <p class="font-bold leading-tight text-slate-700">{{ $item->submitter_name }}</p>
+                                <p class="text-[10px] leading-tight text-slate-400">{{ $item->submitter_email }}</p>
+                                @endif
+                            </td>
+
+                            <td class="whitespace-nowrap px-3.5 py-2 align-top">
+                                <span
+                                    class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold leading-none ring-1 {{ $statusBadge['classes'] }}">
+                                    {{ $statusBadge['label'] }}
+                                </span>
+                            </td>
+
+                            @if ($canShowActionColumn)
+                            <td class="whitespace-nowrap px-3.5 py-2 text-right align-top">
+                                <div class="inline-flex items-center gap-1.5">
+                                    @if ($item->status === 'new')
+                                    @can('feedback.update-status')
+                                    <button type="button" wire:click="quickMarkReviewed({{ $item->id }})"
+                                        class="cursor-pointer rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-[#019ed5] transition hover:border-[#019ed5]">
+                                        Mark Reviewed
+                                    </button>
+                                    @endcan
+                                    @endif
+
+                                    @can('feedback.inspect')
+                                    <button type="button" wire:click="openFeedback({{ $item->id }})"
+                                        class="cursor-pointer rounded-lg bg-[#073B65] px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-[#052e50]">
+                                        Inspect
+                                    </button>
+                                    @endcan
+                                </div>
+                            </td>
+                            @endif
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="{{ $canShowActionColumn ? 7 : 6 }}" class="px-4 py-8 text-center">
+                                <p class="text-xs font-bold text-[#073B65]">No feedback entries match your filters</p>
+                                <p class="mt-0.5 text-[11px] text-slate-500">Try clearing your search or resetting the
+                                    filters above.</p>
+                            </td>
+                        </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if ($this->feedbackItems->hasPages())
+            <div class="border-t border-slate-100 bg-slate-50/40 px-3.5 py-2.5">
+                {{ $this->feedbackItems->links() }}
+            </div>
+            @endif
         </div>
-        @endif
     </div>
-
     <!-- ========================================================= -->
     <!-- SLIDE-OVER FEEDBACK INSPECTOR                             -->
     <!-- ========================================================= -->

@@ -15,9 +15,7 @@ return [
     | and convenient way to enable or disable Telescope data storage.
     |
     */
-
     'enabled' => env('TELESCOPE_ENABLED', true),
-
     /*
     |--------------------------------------------------------------------------
     | Telescope Domain
@@ -28,9 +26,7 @@ return [
     | application. Otherwise, this value will be used as the subdomain.
     |
     */
-
     'domain' => env('TELESCOPE_DOMAIN'),
-
     /*
     |--------------------------------------------------------------------------
     | Telescope Path
@@ -41,9 +37,7 @@ return [
     | affect the paths of its internal API that aren't exposed to users.
     |
     */
-
     'path' => env('TELESCOPE_PATH', 'telescope'),
-
     /*
     |--------------------------------------------------------------------------
     | Telescope Storage Driver
@@ -54,16 +48,13 @@ return [
     | custom options as needed by the particular driver you choose.
     |
     */
-
     'driver' => env('TELESCOPE_DRIVER', 'database'),
-
     'storage' => [
         'database' => [
             'connection' => env('DB_CONNECTION', 'mysql'),
             'chunk' => 1000,
         ],
     ],
-
     /*
     |--------------------------------------------------------------------------
     | Telescope Queue
@@ -74,7 +65,6 @@ return [
     | be changed if you would prefer to use a non-default connection.
     |
     */
-
     'queue' => [
         'connection' => env('TELESCOPE_QUEUE_CONNECTION'),
         'queue' => env('TELESCOPE_QUEUE'),

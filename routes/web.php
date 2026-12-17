@@ -32,35 +32,27 @@ Route::prefix('feedback')->name('feedback.')->group(function () {
 | Authenticated Admin & User Routes
 |--------------------------------------------------------------------------
 */
-
 Route::middleware(['auth', 'verified'])->group(function () {
-
     Route::view('/dashboard', 'dashboard')->name('dashboard');
-
     Route::prefix('admin')->name('admin.')->group(function () {
         // Overview
         Route::livewire('/', 'pages::admin.dashboard')
             ->middleware('permission:dashboard.view')
             ->name('dashboard');
-
         // Access Control & Organization
         Route::livewire('/users', 'pages::admin.users.index')
             ->middleware('permission:users.view')
             ->name('users');
-
         Route::livewire('/roles', 'pages::admin.roles.index')
             ->middleware('permission:roles.view')
             ->name('roles');
-
         Route::livewire('/departments', 'pages::admin.departments.index')
             ->middleware('permission:department.view')
             ->name('departments');
-
         //Scheduled Tasks
         Route::livewire('/cron', 'pages::admin.complaintschedule')
             ->middleware('can:"schedule.view')
             ->name('schedules');
-
         // Complaints & Attachments
         Route::livewire('/complaints', 'pages::admin.complaints')
             ->middleware('permission:complaints.view')

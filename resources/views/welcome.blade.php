@@ -112,16 +112,20 @@
                     class="mb-3 h-24 w-24 object-contain drop-shadow-sm transition-transform duration-300 hover:scale-105 sm:h-28 sm:w-28" />
 
                 <!-- Main Title -->
-                <h2 class="text-xl font-extrabold leading-snug tracking-tight text-[#073B65] sm:text-2xl md:text-3xl">
-                    Complaint &amp; Feedback <br class="hidden sm:inline" />
-                    <span class="text-[#019ed5]">Management System</span>
+                <!-- Main Title -->
+                <h2 class="mt-2 text-lg font-extrabold leading-tight tracking-tight text-[#073B65] sm:text-2xl">
+                    Complaint &amp; Feedback
+                    <span
+                        class="bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#0284c7] bg-clip-text text-transparent">
+                        Management System
+                    </span>
                 </h2>
                 <!-- Organization Subtitle -->
                 <p class="mt-1.5 text-xs font-semibold text-[#075985] sm:text-sm">
                     Bandari Maritime Academy — Customer Experience Portal
                 </p>
                 <!-- Actionable Description -->
-                <p class="mt-1 max-w-lg text-xs leading-relaxed text-slate-600 sm:text-sm">
+                <p class="mt-1 max-w-lg text-xs leading-snug text-slate-600">
                     Submit, track, and manage complaints, compliments, and service feedback. Your voice helps us serve
                     better.
                 </p>
@@ -129,8 +133,10 @@
                 <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
 
                     <!-- Badge 1: Secure -->
+                    <!-- Badge 1: Secure -->
+
                     <div
-                        class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-white px-3 py-1 text-[11px] font-medium text-[#073B65] shadow-2xs transition hover:border-[#019ed5]/50 hover:bg-sky-50/60 sm:text-xs">
+                        class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-white px-2.5 py-1 text-[11px] font-bold leading-none text-[#073B65] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#019ed5]/60 hover:bg-sky-50/70">
                         <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd"
                                 d="M10 1.944A11.954 11.954 0 012.166 5C2.056 5.649 2 6.319 2 7c0 5.225 3.34 9.67 8 11.317C14.66 16.67 18 12.225 18 7c0-.682-.057-1.35-.166-2.001A11.954 11.954 0 0110 1.944zM11 14a1 1 0 11-2 0 1 1 0 012 0zm0-7a1 1 0 10-2 0v3a1 1 0 102 0V7z"
@@ -141,8 +147,8 @@
 
                     <!-- Badge 2: Fast Response -->
                     <div
-                        class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-white px-3 py-1 text-[11px] font-medium text-[#073B65] shadow-2xs transition hover:border-[#019ed5]/50 hover:bg-sky-50/60 sm:text-xs">
-                        <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="currentColor" viewBox="0 0 20 20">
+                        class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-white px-2.5 py-1 text-[11px] font-bold leading-none text-[#073B65] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#019ed5]/60 hover:bg-sky-50/70">
+                        <svg class="h-3.5 w-3.5 text-[#F4C542]" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd"
                                 d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"
                                 clip-rule="evenodd" />
@@ -152,7 +158,7 @@
 
                     <!-- Badge 3: Anonymous & Transparent -->
                     <div
-                        class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-white px-3 py-1 text-[11px] font-medium text-[#073B65] shadow-2xs transition hover:border-[#019ed5]/50 hover:bg-sky-50/60 sm:text-xs">
+                        class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-white px-2.5 py-1 text-[11px] font-bold leading-none text-[#073B65] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#019ed5]/60 hover:bg-sky-50/70">
                         <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
                             <path fill-rule="evenodd"
@@ -164,7 +170,7 @@
 
                     <!-- Badge 4: Mobile Friendly -->
                     <div
-                        class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-white px-3 py-1 text-[11px] font-medium text-[#073B65] shadow-2xs transition hover:border-[#019ed5]/50 hover:bg-sky-50/60 sm:text-xs">
+                        class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-white px-2.5 py-1 text-[11px] font-bold leading-none text-[#073B65] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#019ed5]/60 hover:bg-sky-50/70">
                         <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd"
                                 d="M7 2a2 2 0 00-2 2v12a2 2 0 002 2h6a2 2 0 002-2V4a2 2 0 00-2-2H7zm3 14a1 1 0 100-2 1 1 0 000 2z"
@@ -179,45 +185,43 @@
         </section>
 
         <!-- CENTERED CONTENT CONTAINER FOR CARDS & PRIVACY SECTION -->
-        <!-- Change py-12 sm:py-16 to pt-6 pb-12 sm:pt-8 sm:pb-16 -->
-        <div class="mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-8 sm:pt-8 sm:pb-16 lg:px-10">
+        <div class="mx-auto max-w-6xl px-4 pt-6 pb-6 sm:px-8 sm:pt-8 sm:pb-16 lg:px-10">
             <!-- SERVICES SECTION -->
             <section>
-
                 <!-- Section heading -->
-                <div class="mb-6 flex flex-col items-center text-center">
+                <div class="mb-6 flex flex-col items-center text-center sm:mb-5">
 
                     <!-- Eyebrow Pill -->
                     <span
-                        class="inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1 text-xs font-bold uppercase tracking-[0.15em] text-[#019ed5] ring-1 ring-sky-100">
+                        class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] leading-none text-[#019ed5]">
+                        <span class="h-1.5 w-1.5 rounded-full bg-[#019ed5]"></span>
                         Online Services
                     </span>
 
                     <!-- Main Heading -->
-                    <h2 class="mt-2.5 text-2xl font-extrabold tracking-tight text-[#073B65] sm:text-2xl">
+                    <h2 class="mt-1.5 text-xl font-extrabold leading-tight tracking-tight text-[#073B65] sm:text-2xl">
                         How Can We Help You?
                     </h2>
 
-                    <!-- Subtitle -->
-                    <p class="mt-1.5 max-w-md text-sm text-slate-500 sm:text-base">
-                        No Account Needed, Select a service below to get started.
-                    </p>
+                    <!-- Subtitle & Live Status Pill -->
+                    <div class="mt-1.5 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
+                        <span>No account needed &mdash; select a service below to get started.</span>
 
-                    <!-- Live Status Pill -->
-                    <div
-                        class="mt-3 inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-slate-50/80 px-3 py-1 text-xs font-medium text-slate-500">
-                        <span class="relative flex h-2 w-2">
-                            <span
-                                class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                            <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+                        <span
+                            class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/70 px-2.5 py-0.5 text-[10px] font-bold leading-none text-emerald-700">
+                            <span class="relative flex h-1.5 w-1.5">
+                                <span
+                                    class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                            </span>
+                            Service portal available
                         </span>
-                        Service portal available
                     </div>
 
                 </div>
 
                 <!-- SERVICE CARDS -->
-                <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
 
                     <!-- COMPLAINT CARD -->
                     <article
@@ -452,92 +456,91 @@
             </section>
 
             <!-- PRIVACY & TRUST SECTION -->
-            <!-- PRIVACY & TRUST SECTION -->
-            <section aria-label="Confidentiality and Privacy Assurance" class="mt-8">
+            <section aria-label="Confidentiality and Privacy Assurance" class="mt-12 sm:mt-12">
                 <div
-                    class="group relative overflow-hidden rounded-2xl border border-sky-200/80 bg-gradient-to-br from-white via-sky-50/65 to-slate-50 shadow-sm transition-all duration-300 hover:border-[#019ed5]/40 hover:shadow-md">
+                    class="group relative overflow-hidden rounded-xl border border-sky-200/85 bg-gradient-to-br from-white via-sky-50/60 to-slate-50 shadow-2xs transition-all duration-200 hover:border-[#019ed5]/45 hover:shadow-xs">
 
-                    <!-- Top Tri-Color Bar (Mobile) & Left Tri-Color Bar (Desktop) -->
-                    <div class="h-1.5 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542] sm:hidden">
-                    </div>
-                    <div
-                        class="hidden sm:absolute sm:inset-y-0 sm:left-0 sm:block sm:w-1.5 sm:bg-gradient-to-b sm:from-[#073B65] sm:via-[#019ed5] sm:to-[#F4C542]">
-                    </div>
+                    <!-- Top Tri-Color Accent Strip -->
+                    <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
 
                     <!-- Subtle Decorative Corner Glow -->
                     <div
-                        class="pointer-events-none absolute -bottom-16 -right-16 h-48 w-48 rounded-full bg-[#019ed5]/[0.07] blur-2xl transition-transform duration-500 group-hover:scale-125">
+                        class="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-[#019ed5]/[0.08] blur-xl transition-transform duration-300 group-hover:scale-125">
                     </div>
 
                     <div
-                        class="relative flex flex-col items-center gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8 sm:pl-9">
+                        class="relative flex flex-col items-center gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-3.5">
 
                         <!-- Left Content: Shield Icon + Copy -->
                         <div
-                            class="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left">
+                            class="flex flex-col items-center gap-3 text-center sm:flex-row sm:items-start sm:text-left">
 
                             <!-- Shield Icon Badge -->
                             <div
-                                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#073B65] to-[#0a4d82] text-white shadow-md shadow-[#073B65]/15 ring-4 ring-sky-100/90 transition-transform duration-300 group-hover:scale-105 sm:h-14 sm:w-14">
-                                <svg class="h-6 w-6 text-[#F4C542] sm:h-7 sm:w-7" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
+                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#073B65] to-[#0a4d82] text-white shadow-2xs ring-2 ring-sky-100 transition-transform duration-200 group-hover:scale-105">
+                                <svg class="h-5 w-5 text-[#F4C542] transition-transform duration-200 group-hover:scale-110"
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
                                         d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                                 </svg>
                             </div>
 
-                            <div>
+                            <div class="min-w-0">
                                 <!-- Eyebrow Badge -->
                                 <div
-                                    class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/70 bg-sky-100/70 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#075985]">
-                                    <span class="h-1.5 w-1.5 rounded-full bg-[#019ed5]"></span>
-                                    Confidentiality &amp; Assurance
+                                    class="inline-flex items-center gap-1 rounded-full border border-sky-200/80 bg-sky-100/70 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider leading-none text-[#075985]">
+                                    <span class="relative flex h-1.5 w-1.5">
+                                        <span
+                                            class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#019ed5] opacity-75"></span>
+                                        <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#019ed5]"></span>
+                                    </span>
+                                    <span>Confidentiality &amp; Assurance</span>
                                 </div>
 
-                                <h3 class="mt-1.5 text-lg font-extrabold tracking-tight text-[#073B65]">
+                                <h3
+                                    class="mt-1 text-sm font-extrabold leading-tight tracking-tight text-[#073B65] sm:text-base">
                                     Your Privacy &amp; Voice Matter
                                 </h3>
 
-                                <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
-                                    You may submit a complaint or feedback anonymously. Every submission is treated with
-                                    strict confidentiality and routed directly to the appropriate office for review.
+                                <p class="mt-0.5 max-w-2xl text-xs leading-snug text-slate-600">
+                                    Submit a complaint or feedback anonymously. Every entry is treated with strict
+                                    confidentiality and routed directly to the responsible office.
                                 </p>
                             </div>
 
                         </div>
 
                         <!-- Right Content: Structured Trust Pills -->
-                        <div
-                            class="flex shrink-0 flex-wrap items-center justify-center gap-2 sm:flex-col sm:items-end lg:flex-row">
+                        <div class="flex shrink-0 flex-wrap items-center justify-center gap-1.5 sm:justify-end">
 
                             <span
-                                class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/90 bg-white px-3.5 py-1.5 text-xs font-bold text-[#073B65] shadow-2xs transition-colors hover:border-[#019ed5]">
-                                <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="none" stroke="currentColor"
+                                class="inline-flex items-center gap-1 rounded-full border border-sky-200/90 bg-white px-2.5 py-1 text-[11px] font-bold leading-none text-[#073B65] shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:border-[#019ed5] hover:bg-sky-50/50">
+                                <svg class="h-3 w-3 text-[#019ed5]" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                         d="M5 13l4 4L19 7" />
                                 </svg>
-                                Anonymous Option
+                                <span>Anonymous Option</span>
                             </span>
 
                             <span
-                                class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/90 bg-white px-3.5 py-1.5 text-xs font-bold text-[#073B65] shadow-2xs transition-colors hover:border-[#019ed5]">
-                                <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="none" stroke="currentColor"
+                                class="inline-flex items-center gap-1 rounded-full border border-sky-200/90 bg-white px-2.5 py-1 text-[11px] font-bold leading-none text-[#073B65] shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:border-[#019ed5] hover:bg-sky-50/50">
+                                <svg class="h-3 w-3 text-[#019ed5]" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                         d="M5 13l4 4L19 7" />
                                 </svg>
-                                Responsible Handling
+                                <span>Responsible Handling</span>
                             </span>
 
                             <span
-                                class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/90 bg-white px-3.5 py-1.5 text-xs font-bold text-[#073B65] shadow-2xs transition-colors hover:border-[#019ed5]">
-                                <svg class="h-3.5 w-3.5 text-emerald-600" fill="none" stroke="currentColor"
+                                class="inline-flex items-center gap-1 rounded-full border border-sky-200/90 bg-white px-2.5 py-1 text-[11px] font-bold leading-none text-[#073B65] shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:border-[#019ed5] hover:bg-sky-50/50">
+                                <svg class="h-3 w-3 text-emerald-600" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                         d="M5 13l4 4L19 7" />
                                 </svg>
-                                Service Improvement
+                                <span>Service Improvement</span>
                             </span>
                         </div>
                     </div>

@@ -44,7 +44,6 @@ class DepartmentComplaintAssignedMail extends Mailable implements ShouldQueue
             ],
         );
     }
-
     public function attachments(): array
     {
         return [];

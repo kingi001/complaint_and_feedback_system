@@ -1,6 +1,7 @@
 <?php
 
 use App\Mail\FeedbackSubmittedMail;
+use App\Mail\SendFeedbackNotificationInternally;
 use App\Models\Department;
 use App\Models\Feedback;
 use Illuminate\Support\Facades\Log;
@@ -135,6 +136,55 @@ new class extends Component
                     'error'            => $e->getMessage(),
                 ]);
             }
+        }
+
+        // Queue notification to active departmental officers
+        if ($selectedDept !== null) {
+            $recipientEmails = $selectedDept->users()
+                ->where('is_active', true)
+                ->whereNotNull('email')
+                ->pluck('email')
+                ->filter()
+                ->unique()
+                ->values();
+
+            Log::info('Resolved department feedback notification recipients.', [
+                'reference_number' => $feedback->reference_number,
+                'department_id'    => $selectedDept->id,
+                'recipient_count'  => $recipientEmails->count(),
+                'recipient_emails' => $recipientEmails->all(),
+            ]);
+
+            if ($recipientEmails->isNotEmpty()) {
+                try {
+                    Mail::to($recipientEmails->all())->queue(
+                        new SendFeedbackNotificationInternally($feedback, $selectedDept)
+                    );
+
+                    Log::info('Queued department user feedback email notification.', [
+                        'reference_number' => $feedback->reference_number,
+                        'department_id'    => $selectedDept->id,
+                        'recipient_emails' => $recipientEmails->all(),
+                    ]);
+                } catch (\Throwable $e) {
+                    Log::error('Failed to queue department user feedback email notification.', [
+                        'reference_number' => $feedback->reference_number,
+                        'department_id'    => $selectedDept->id,
+                        'recipient_emails' => $recipientEmails->all(),
+                        'error'            => $e->getMessage(),
+                        'trace'            => $e->getTraceAsString(),
+                    ]);
+                }
+            } else {
+                Log::warning('No active users with email found for department; skipped feedback notification.', [
+                    'reference_number' => $feedback->reference_number,
+                    'department_id'    => $selectedDept->id,
+                ]);
+            }
+        } else {
+            Log::warning('No department selected; skipped department feedback notification.', [
+                'reference_number' => $feedback->reference_number,
+            ]);
         }
 
         $reference = $feedback->reference_number;

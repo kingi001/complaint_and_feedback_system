@@ -326,44 +326,90 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                     </span>
                 </div>
 
-                <div class="mt-3 flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                    <div class="relative flex-1">
-                        <div
-                            class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
-                            </svg>
+                <div x-data="{
+                pasteNotice: '',
+                async pasteFromClipboard() {
+                    this.pasteNotice = '';
+                    const input = this.$refs.refInput;
+                    if (!input) return;
+
+                    if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+                        try {
+                            const text = (await navigator.clipboard.readText() || '').trim().toUpperCase();
+                            if (text) {
+                                input.value = text;
+                                input.dispatchEvent(new Event('input', { bubbles: true }));
+                                input.focus();
+                                return;
+                            }
+                            this.pasteNotice = 'Clipboard is empty.';
+                            setTimeout(() => this.pasteNotice = '', 2000);
+                            return;
+                        } catch (e) {
+                            // Fall back to focusing input so user can paste manually
+                        }
+                    }
+
+                    input.focus();
+                    this.pasteNotice = 'Press Ctrl+V (or Cmd+V) to paste.';
+                    setTimeout(() => this.pasteNotice = '', 2500);
+                }
+            }" class="mt-3">
+                    <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                        <div class="relative flex-1">
+                            <div
+                                class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
+                                </svg>
+                            </div>
+
+                            <input id="reference" x-ref="refInput" type="text"
+                                wire:model.live.debounce.250ms="reference" placeholder="e.g. BMA-CMP-2026-AB12"
+                                autocomplete="off"
+                                class="block w-full rounded-xl border @error('reference') border-rose-400 bg-rose-50/40 @else border-slate-200 bg-slate-50/50 hover:border-slate-300 @enderror py-2.5 pl-9 pr-20 font-mono text-sm font-extrabold uppercase tracking-wider text-[#073B65] placeholder:font-sans placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15" />
+
+                            <button type="button" @click="pasteFromClipboard()" title="Paste from clipboard"
+                                class="absolute inset-y-1.5 right-1.5 inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-[#073B65] transition hover:border-[#019ed5] hover:bg-sky-50 hover:text-[#019ed5]">
+                                <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                </svg>
+                                <span>Paste</span>
+                            </button>
                         </div>
 
-                        <input id="reference" type="text" wire:model.live.debounce.250ms="reference"
-                            placeholder="e.g. BMA-CMP-2026-AB12" autocomplete="off"
-                            class="block w-full rounded-xl border @error('reference') border-rose-400 bg-rose-50/40 @else border-slate-200 bg-slate-50/50 hover:border-slate-300 @enderror py-2.5 pl-9 pr-3.5 font-mono text-sm font-extrabold uppercase tracking-wider text-[#073B65] placeholder:font-sans placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15" />
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button type="submit" wire:loading.attr="disabled" wire:target="search"
-                            class="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:from-[#052e50] hover:to-[#073B65] disabled:opacity-60 sm:flex-initial">
-                            <svg wire:loading wire:target="search" class="h-3.5 w-3.5 animate-spin text-[#F4C542]"
-                                fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                                    stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                            </svg>
-                            <span wire:loading.remove wire:target="search">Track</span>
-                            <span wire:loading wire:target="search">Searching...</span>
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <button type="submit" wire:loading.attr="disabled" wire:target="search"
+                                class="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:from-[#052e50] hover:to-[#073B65] disabled:opacity-60 sm:flex-initial">
+                                <svg wire:loading wire:target="search" class="h-3.5 w-3.5 animate-spin text-[#F4C542]"
+                                    fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                        stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                                </svg>
+                                <span wire:loading.remove wire:target="search">Track</span>
+                                <span wire:loading wire:target="search">Searching...</span>
+                            </button>
 
-                        @if ($searched || filled($reference))
-                        <button type="button" wire:click="clearSearch"
-                            class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-100 hover:text-[#073B65]">
-                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                                stroke-width="2.2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                            <span>Clear</span>
-                        </button>
-                        @endif
+                            @if ($searched || filled($reference))
+                            <button type="button" wire:click="clearSearch"
+                                class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-100 hover:text-[#073B65]">
+                                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                    stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                                <span>Clear</span>
+                            </button>
+                            @endif
+                        </div>
                     </div>
+
+                    <p x-show="pasteNotice" x-cloak x-text="pasteNotice"
+                        class="mt-1.5 text-xs font-medium text-[#075985]"></p>
                 </div>
 
                 @error('reference')
@@ -543,7 +589,7 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
                         </p>
                     </div>
                 </div>
-                
+
                 <!-- Subject, Description & Resolution Note -->
                 <div class="space-y-3">
                     <div class="rounded-xl border border-slate-200/80 bg-white p-3.5 sm:p-4">

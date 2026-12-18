@@ -2,12 +2,13 @@
 
 use App\Mail\ComplaintStatusMail;
 use App\Mail\DepartmentComplaintAssignedMail;
-use Illuminate\Support\Facades\Mail;
 use App\Models\Complaint;
 use App\Models\Department;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -48,6 +49,7 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
     {
         $this->formLoadedAt = microtime(true);
     }
+
     #[Computed]
     public function departments()
     {
@@ -56,6 +58,7 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
             ->orderBy('name')
             ->get();
     }
+
     public function getCategoriesProperty(): array
     {
         return [
@@ -69,6 +72,7 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
             'other'                    => 'Other General Concern',
         ];
     }
+
     public function getRolesProperty(): array
     {
         return [
@@ -145,7 +149,11 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
             'is_anonymous'  => ['boolean'],
             'role_type'     => ['nullable', 'string', 'in:' . implode(',', array_keys($this->roles))],
             'category'      => ['required', 'string', 'in:' . implode(',', array_keys($this->categories))],
-            'department_id' => ['required', 'integer', 'exists:departments,id'],
+            'department_id' => [
+                'required',
+                'integer',
+                Rule::exists('departments', 'id')->where(fn ($query) => $query->where('is_active', true)),
+            ],
             'subject'       => ['required', 'string', 'min:5', 'max:200'],
             'incident_date' => ['nullable', 'date', 'before_or_equal:today'],
             'description'   => ['required', 'string', 'min:20', 'max:5000'],
@@ -161,7 +169,7 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
             'submitter_email.required'      => 'Please provide an email address so we can send status updates.',
             'category.required'             => 'Please select the category that best matches your complaint.',
             'department_id.required'        => 'Please select the relevant department.',
-            'department_id.exists'          => 'Please choose a valid department from the list.',
+            'department_id.exists'          => 'Please choose an active department from the list.',
             'subject.required'              => 'Please enter a short summary subject for your complaint.',
             'description.required'          => 'Please describe your complaint in detail.',
             'description.min'               => 'Please provide at least 20 characters so our team has enough context.',
@@ -175,11 +183,13 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
         if (filled($this->website)) {
             return;
         }
+
         // 2. Minimum fill-time check (2.5s)
         if ($this->formLoadedAt > 0 && (microtime(true) - $this->formLoadedAt) < 2.5) {
             $this->addError('description', 'Please take a moment to review your complaint before submitting.');
             return;
         }
+
         // 3. IP rate limiting (max 5 submissions per minute)
         $rateLimitKey = 'complaint-submit:' . request()->ip();
         if (RateLimiter::tooManyAttempts($rateLimitKey, 5)) {
@@ -187,11 +197,15 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
             $this->addError('description', "Too many submissions. Please try again in {$seconds} seconds.");
             return;
         }
+
         RateLimiter::hit($rateLimitKey, 60);
+
         $validated = $this->validate();
-        $selectedDepartment = ! empty($validated['department_id'])
-            ? Department::find((int) $validated['department_id'])
-            : null;
+
+        $selectedDepartment = Department::query()
+            ->where('is_active', true)
+            ->find((int) $validated['department_id']);
+
         $complaint = DB::transaction(function () use ($validated, $selectedDepartment) {
             $complaint = Complaint::create([
                 'is_anonymous'        => $this->is_anonymous,
@@ -202,12 +216,12 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                 'student_or_staff_id' => $this->is_anonymous ? null : ($validated['student_or_staff_id'] ?: null),
                 'category'            => $validated['category'],
                 'department_id'       => $selectedDepartment?->id,
-                'department'          => $selectedDepartment?->name,
                 'subject'             => $validated['subject'],
                 'description'         => $validated['description'],
                 'incident_date'       => $validated['incident_date'] ?: null,
                 'status'              => 'submitted',
             ]);
+
             foreach ($this->attachments as $file) {
                 $storedPath = $file->store('complaint-attachments', 'local');
                 $complaint->attachments()->create([
@@ -217,91 +231,93 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                     'file_size'     => (int) ceil($file->getSize() / 1024),
                 ]);
             }
+
             return $complaint;
         });
+
         // 4. Queue confirmation email AFTER transaction commits so the record exists in DB
-// 4. Queue confirmation email AFTER transaction commits so the record exists in DB
-Log::info('Evaluating submitter confirmation email.', [
-    'reference_number' => $complaint->reference_number,
-    'is_anonymous'     => (bool) $complaint->is_anonymous,
-    'submitter_email'  => $complaint->submitter_email,
-    'queue_connection' => config('queue.default'),
-    'mail_mailer'      => config('mail.default'),
-]);
-
-if (! $complaint->is_anonymous && filled($complaint->submitter_email)) {
-    try {
-        Mail::to($complaint->submitter_email)->queue(
-            new ComplaintStatusMail($complaint, 'submitted')
-        );
-
-        Log::info('Queued complaint confirmation email.', [
+        Log::info('Evaluating submitter confirmation email.', [
             'reference_number' => $complaint->reference_number,
-            'email'            => $complaint->submitter_email,
+            'is_anonymous'     => (bool) $complaint->is_anonymous,
+            'submitter_email'  => $complaint->submitter_email,
+            'queue_connection' => config('queue.default'),
+            'mail_mailer'      => config('mail.default'),
         ]);
-    } catch (\Throwable $e) {
-        Log::error('Failed to queue complaint confirmation email.', [
-            'reference_number' => $complaint->reference_number,
-            'email'            => $complaint->submitter_email,
-            'error'            => $e->getMessage(),
-            'trace'            => $e->getTraceAsString(),
-        ]);
-    }
-} else {
-    Log::info('Skipped submitter confirmation email.', [
-        'reference_number' => $complaint->reference_number,
-        'reason'           => $complaint->is_anonymous ? 'complaint is anonymous' : 'submitter_email is empty',
-    ]);
-}
 
-// QUEUE NOTIFICATION TO THE ACTIVE DEPARTMENTAL OFFICER
-if ($selectedDepartment !== null) {
-    $recipientEmails = $selectedDepartment->users()
-        ->where('is_active', true)
-        ->whereNotNull('email')
-        ->pluck('email')
-        ->filter()
-        ->unique()
-        ->values();
+        if (! $complaint->is_anonymous && filled($complaint->submitter_email)) {
+            try {
+                Mail::to($complaint->submitter_email)->queue(
+                    new ComplaintStatusMail($complaint, 'submitted')
+                );
 
-    Log::info('Resolved department notification recipients.', [
-        'reference_number' => $complaint->reference_number,
-        'department_id'    => $selectedDepartment->id,
-        'recipient_count'  => $recipientEmails->count(),
-        'recipient_emails' => $recipientEmails->all(),
-    ]);
-
-    if ($recipientEmails->isNotEmpty()) {
-        try {
-            Mail::to($recipientEmails->all())->queue(
-                new DepartmentComplaintAssignedMail($complaint, $selectedDepartment)
-            );
-
-            Log::info('Queued department user complaint email notification.', [
+                Log::info('Queued complaint confirmation email.', [
+                    'reference_number' => $complaint->reference_number,
+                    'email'            => $complaint->submitter_email,
+                ]);
+            } catch (\Throwable $e) {
+                Log::error('Failed to queue complaint confirmation email.', [
+                    'reference_number' => $complaint->reference_number,
+                    'email'            => $complaint->submitter_email,
+                    'error'            => $e->getMessage(),
+                    'trace'            => $e->getTraceAsString(),
+                ]);
+            }
+        } else {
+            Log::info('Skipped submitter confirmation email.', [
                 'reference_number' => $complaint->reference_number,
-                'department_id'    => $selectedDepartment->id,
-                'recipient_emails' => $recipientEmails->all(),
-            ]);
-        } catch (\Throwable $e) {
-            Log::error('Failed to queue department user complaint email notification.', [
-                'reference_number' => $complaint->reference_number,
-                'department_id'    => $selectedDepartment->id,
-                'recipient_emails' => $recipientEmails->all(),
-                'error'            => $e->getMessage(),
-                'trace'            => $e->getTraceAsString(),
+                'reason'           => $complaint->is_anonymous ? 'complaint is anonymous' : 'submitter_email is empty',
             ]);
         }
-    } else {
-        Log::warning('No active users with email found for department; skipped notification.', [
-            'reference_number' => $complaint->reference_number,
-            'department_id'    => $selectedDepartment->id,
-        ]);
-    }
-} else {
-    Log::warning('No department selected; skipped department email notification.', [
-        'reference_number' => $complaint->reference_number,
-    ]);
-}
+
+        // QUEUE NOTIFICATION TO THE ACTIVE DEPARTMENTAL OFFICER
+        if ($selectedDepartment !== null) {
+            $recipientEmails = $selectedDepartment->users()
+                ->where('is_active', true)
+                ->whereNotNull('email')
+                ->pluck('email')
+                ->filter()
+                ->unique()
+                ->values();
+
+            Log::info('Resolved department notification recipients.', [
+                'reference_number' => $complaint->reference_number,
+                'department_id'    => $selectedDepartment->id,
+                'recipient_count'  => $recipientEmails->count(),
+                'recipient_emails' => $recipientEmails->all(),
+            ]);
+
+            if ($recipientEmails->isNotEmpty()) {
+                try {
+                    Mail::to($recipientEmails->all())->queue(
+                        new DepartmentComplaintAssignedMail($complaint, $selectedDepartment)
+                    );
+
+                    Log::info('Queued department user complaint email notification.', [
+                        'reference_number' => $complaint->reference_number,
+                        'department_id'    => $selectedDepartment->id,
+                        'recipient_emails' => $recipientEmails->all(),
+                    ]);
+                } catch (\Throwable $e) {
+                    Log::error('Failed to queue department user complaint email notification.', [
+                        'reference_number' => $complaint->reference_number,
+                        'department_id'    => $selectedDepartment->id,
+                        'recipient_emails' => $recipientEmails->all(),
+                        'error'            => $e->getMessage(),
+                        'trace'            => $e->getTraceAsString(),
+                    ]);
+                }
+            } else {
+                Log::warning('No active users with email found for department; skipped notification.', [
+                    'reference_number' => $complaint->reference_number,
+                    'department_id'    => $selectedDepartment->id,
+                ]);
+            }
+        } else {
+            Log::warning('No department selected; skipped department email notification.', [
+                'reference_number' => $complaint->reference_number,
+            ]);
+        }
+
         $wasAnonymous = $this->is_anonymous;
         $reference = $complaint->reference_number;
         $this->reset();
@@ -309,6 +325,7 @@ if ($selectedDepartment !== null) {
         $this->submittedReference = $reference;
         $this->submittedAnonymously = $wasAnonymous;
     }
+
     public function submitAnother(): void
     {
         $this->reset();
@@ -436,6 +453,7 @@ if ($selectedDepartment !== null) {
             <div class="h-1.5 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
 
             <div class="p-6 text-center sm:p-10">
+                <!-- Success Icon -->
                 <div
                     class="relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/25 ring-4 ring-emerald-50">
                     <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
@@ -443,6 +461,7 @@ if ($selectedDepartment !== null) {
                     </svg>
                 </div>
 
+                <!-- Status Pill -->
                 <div class="mt-5">
                     <span
                         class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/90 px-3.5 py-1 text-xs font-bold text-emerald-700">
@@ -457,26 +476,58 @@ if ($selectedDepartment !== null) {
 
                 <p class="mx-auto mt-2.5 max-w-lg text-xs leading-relaxed text-slate-500 sm:text-sm">
                     Thank you for bringing this to our attention. Your submission has been assigned a unique tracking
-                    reference and routed to the appropriate office for review.
+                    reference and routed to the appropriate department for review.
                 </p>
 
-                <div x-data="{ copied: false }"
-                    class="mx-auto mt-7 max-w-md overflow-hidden rounded-2xl border border-sky-200/90 bg-gradient-to-b from-sky-50/80 via-white to-slate-50/60 shadow-sm">
+                <!-- Reference Number Box -->
+                <div x-data="{
+                copied: false,
+                refCode: @js($submittedReference),
+                async copyRef() {
+                    try {
+                        if (navigator.clipboard && window.isSecureContext) {
+                            await navigator.clipboard.writeText(this.refCode);
+                        } else {
+                            const input = document.createElement('textarea');
+                            input.value = this.refCode;
+                            input.style.position = 'fixed';
+                            input.style.opacity = '0';
+                            document.body.appendChild(input);
+                            input.select();
+                            document.execCommand('copy');
+                            document.body.removeChild(input);
+                        }
+                        this.copied = true;
+                        setTimeout(() => (this.copied = false), 2500);
+                    } catch (e) {
+                        this.copied = false;
+                    }
+                }
+            }" class="mx-auto mt-7 max-w-md overflow-hidden rounded-2xl border border-sky-200/90 bg-gradient-to-b from-sky-50/80 via-white to-slate-50/60 shadow-sm">
                     <div class="p-5 sm:p-6">
                         <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#075985]">
                             Your Complaint Reference Number
                         </p>
                         <div class="mt-3 flex flex-wrap items-center justify-center gap-2.5">
                             <span
-                                class="select-all rounded-xl border border-sky-200/80 bg-white px-4 py-2 font-mono text-lg font-extrabold tracking-wider text-[#073B65] shadow-2xs sm:text-2xl">
+                                class="select-all rounded-xl border border-sky-200/80 bg-white px-4 py-2 font-mono text-lg font-extrabold tracking-wider text-[#073B65] shadow-sm sm:text-2xl">
                                 {{ $submittedReference }}
                             </span>
-                            <button type="button"
-                                @click="navigator.clipboard.writeText('{{ $submittedReference }}'); copied = true; setTimeout(() => copied = false, 2500)"
+
+                            <button type="button" @click="copyRef()"
                                 :class="copied
-                                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                    : 'border-slate-200 bg-white text-[#073B65] hover:border-[#073B65] hover:bg-[#073B65] hover:text-white'"
-                                class="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-bold shadow-2xs transition-all duration-150 focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                            : 'border-slate-200 bg-white text-[#073B65] hover:border-[#073B65] hover:bg-[#073B65] hover:text-white'"
+                                class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-bold shadow-sm transition-all duration-150 focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                                <svg x-show="!copied" class="h-3.5 w-3.5" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                </svg>
+                                <svg x-show="copied" x-cloak class="h-3.5 w-3.5" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
                                 <span x-text="copied ? 'Copied!' : 'Copy'">Copy</span>
                             </button>
                         </div>
@@ -485,9 +536,7 @@ if ($selectedDepartment !== null) {
                     <div
                         class="border-t border-dashed border-sky-200/90 bg-sky-50/40 px-5 py-3 text-xs leading-relaxed text-slate-600">
                         @if ($submittedAnonymously)
-                        <span class="inline-flex items-center gap-1.5 font-semibold text-[#073B65]">
-                            Anonymous Submission:
-                        </span>
+                        <span class="font-semibold text-[#073B65]">Anonymous Submission:</span>
                         Save this code now&mdash;it is the only way to check your progress.
                         @else
                         Keep this reference number safe to check updates on our tracking portal anytime.
@@ -495,13 +544,18 @@ if ($selectedDepartment !== null) {
                     </div>
                 </div>
 
+                <!-- Actions -->
                 <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                    <a href="/complaints/track?ref={{ urlencode($submittedReference) }}"
-                        class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-6 py-3.5 text-xs font-bold text-white shadow-md shadow-[#073B65]/20 transition-all duration-150 hover:from-[#052e50] hover:to-[#073B65] sm:w-auto sm:text-sm">
+                    <a href="/complaints/track?ref={{ urlencode($submittedReference) }}" wire:navigate
+                        class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-6 py-3.5 text-xs font-bold text-white shadow-md shadow-[#073B65]/20 transition-all duration-150 hover:from-[#052e50] hover:to-[#073B65] sm:w-auto sm:text-sm">
                         <span>Track Complaint Progress</span>
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
                     </a>
+
                     <button type="button" wire:click="submitAnother"
-                        class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-5 py-3.5 text-xs font-bold text-[#073B65] transition-all duration-150 hover:border-slate-300 hover:bg-slate-100 sm:w-auto sm:text-sm">
+                        class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-5 py-3.5 text-xs font-bold text-[#073B65] transition-all duration-150 hover:border-slate-300 hover:bg-slate-100 sm:w-auto sm:text-sm">
                         <span>Submit Another Complaint</span>
                     </button>
                 </div>
@@ -520,7 +574,7 @@ if ($selectedDepartment !== null) {
 
             @if ($errors->any())
             <div
-                class="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50/90 p-4 text-rose-800 shadow-2xs">
+                class="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50/95 p-4 text-rose-800 shadow-sm">
                 <svg class="mt-0.5 h-5 w-5 shrink-0 text-rose-600" fill="none" stroke="currentColor"
                     viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -540,11 +594,9 @@ if ($selectedDepartment !== null) {
             <!-- CARD 1: PRIVACY & SUBMITTER INFORMATION -->
             <div
                 class="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:border-slate-300/80">
-                {{-- Top Brand Accent Bar --}}
                 <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#0a4d82] to-[#019ed5]"></div>
 
                 <div class="p-4 sm:p-5">
-                    {{-- Card Header & Mode Switcher --}}
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
                         <div class="flex items-center gap-2.5">
                             <div
@@ -576,12 +628,12 @@ if ($selectedDepartment !== null) {
                             </div>
                         </div>
 
-                        {{-- Segmented Control Toggle --}}
+                        <!-- Segmented Control Toggle -->
                         <div role="group" aria-label="Submission privacy mode"
                             class="flex items-center rounded-xl border border-slate-200/90 bg-slate-100/80 p-0.5">
                             <button type="button" wire:click="$set('is_anonymous', false)"
                                 aria-pressed="{{ ! $is_anonymous ? 'true' : 'false' }}"
-                                class="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all duration-150 {{ ! $is_anonymous ? 'bg-white text-[#073B65] shadow-2xs ring-1 ring-slate-200/60' : 'text-slate-500 hover:text-slate-700' }}">
+                                class="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all duration-150 {{ ! $is_anonymous ? 'bg-white text-[#073B65] shadow-xs ring-1 ring-slate-200/60' : 'text-slate-500 hover:text-slate-700' }}">
                                 <svg class="h-3.5 w-3.5 {{ ! $is_anonymous ? 'text-[#019ed5]' : 'text-slate-400' }}"
                                     fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -592,7 +644,7 @@ if ($selectedDepartment !== null) {
 
                             <button type="button" wire:click="$set('is_anonymous', true)"
                                 aria-pressed="{{ $is_anonymous ? 'true' : 'false' }}"
-                                class="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all duration-150 {{ $is_anonymous ? 'bg-[#073B65] text-white shadow-2xs' : 'text-slate-500 hover:text-slate-700' }}">
+                                class="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all duration-150 {{ $is_anonymous ? 'bg-[#073B65] text-white shadow-xs' : 'text-slate-500 hover:text-slate-700' }}">
                                 <svg class="h-3.5 w-3.5 {{ $is_anonymous ? 'text-[#019ed5]' : 'text-slate-400' }}"
                                     fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -603,7 +655,6 @@ if ($selectedDepartment !== null) {
                         </div>
                     </div>
 
-                    {{-- Compact Anonymous Mode Assurance Banner --}}
                     @if ($is_anonymous)
                     <div
                         class="mt-3 flex items-start gap-2.5 rounded-xl border border-[#019ed5]/25 bg-gradient-to-r from-[#073B65]/[0.04] via-[#019ed5]/[0.06] to-slate-50 px-3.5 py-2.5">
@@ -643,9 +694,7 @@ if ($selectedDepartment !== null) {
                     </div>
                     @endif
 
-                    {{-- Compact Form Fields Grid --}}
                     <div class="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        {{-- Relationship / Role Field (Visible in Both Modes) --}}
                         <div class="{{ $is_anonymous ? 'sm:col-span-2 lg:col-span-3' : '' }}">
                             <label for="role_type"
                                 class="flex items-center justify-between text-[11px] font-bold text-[#073B65]">
@@ -656,7 +705,7 @@ if ($selectedDepartment !== null) {
                             </label>
                             <div class="relative mt-1">
                                 <select id="role_type" wire:model="role_type"
-                                    class="block w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-3 pr-8 text-xs text-slate-800 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm">
+                                    class="block w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-3 pr-8 text-xs text-slate-800 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-[#019ed5]/15 sm:text-sm">
                                     <option value="">Select your role...</option>
                                     @foreach ($this->roles as $value => $label)
                                     <option value="{{ $value }}">{{ $label }}</option>
@@ -681,7 +730,6 @@ if ($selectedDepartment !== null) {
                             @enderror
                         </div>
 
-                        {{-- Identified Mode Fields --}}
                         @unless ($is_anonymous)
                         <div>
                             <label for="student_or_staff_id"
@@ -693,7 +741,7 @@ if ($selectedDepartment !== null) {
                             </label>
                             <input id="student_or_staff_id" type="text" wire:model="student_or_staff_id"
                                 placeholder="e.g. BMA/2026/0123"
-                                class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm" />
+                                class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-[#019ed5]/15 sm:text-sm" />
                             @error('student_or_staff_id')
                             <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                             @enderror
@@ -705,7 +753,7 @@ if ($selectedDepartment !== null) {
                             </label>
                             <input id="submitter_name" type="text" wire:model="submitter_name"
                                 placeholder="Enter your full name"
-                                class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm" />
+                                class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-[#019ed5]/15 sm:text-sm" />
                             @error('submitter_name')
                             <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                             @enderror
@@ -717,7 +765,7 @@ if ($selectedDepartment !== null) {
                             </label>
                             <input id="submitter_email" type="email" wire:model="submitter_email"
                                 placeholder="you@example.com"
-                                class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm" />
+                                class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-[#019ed5]/15 sm:text-sm" />
                             @error('submitter_email')
                             <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                             @enderror
@@ -733,7 +781,7 @@ if ($selectedDepartment !== null) {
                             </label>
                             <input id="submitter_phone" type="text" wire:model="submitter_phone"
                                 placeholder="e.g. +254 7XX XXX XXX"
-                                class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm" />
+                                class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-[#019ed5]/15 sm:text-sm" />
                             @error('submitter_phone')
                             <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                             @enderror
@@ -743,15 +791,12 @@ if ($selectedDepartment !== null) {
                 </div>
             </div>
 
-
-            <!-- CARD 2: COMPACT COMPLAINT DETAILS & DEPARTMENT ROUTING -->
+            <!-- CARD 2: COMPLAINT DETAILS & DEPARTMENT ROUTING -->
             <div
                 class="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:border-slate-300/80">
-                {{-- Top Brand Accent Bar --}}
                 <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#0a4d82] to-[#019ed5]"></div>
 
                 <div class="p-4 sm:p-5">
-                    {{-- Card Header --}}
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
                         <div class="flex items-center gap-2.5">
                             <div
@@ -762,7 +807,6 @@ if ($selectedDepartment !== null) {
                                 <div class="flex flex-wrap items-center gap-2">
                                     <h4 class="text-sm font-extrabold tracking-tight text-[#073B65] sm:text-base">
                                         Complaint Details
-                                        {{-- &amp; Routing --}}
                                     </h4>
                                     <span
                                         class="hidden rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 sm:inline-block">
@@ -781,17 +825,16 @@ if ($selectedDepartment !== null) {
                         </span>
                     </div>
 
-                    {{-- Section 1: Classification & Routing --}}
+                    <!-- Classification & Routing -->
                     <div class="mt-3.5">
                         <div class="mb-2 flex items-center gap-2">
-                            <span class="text-[10px] font-extrabold tracking-wider text-slate-400 uppercase">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
                                 Classification &amp; Routing
                             </span>
                             <div class="h-px flex-1 bg-slate-100"></div>
                         </div>
 
                         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                            {{-- Complaint Category --}}
                             <div>
                                 <label for="category" class="block text-[11px] font-bold text-[#073B65]">
                                     Complaint Category <span class="text-rose-600">*</span>
@@ -799,7 +842,7 @@ if ($selectedDepartment !== null) {
                                 <div class="relative mt-1">
                                     <select id="category" wire:model="category" @error('category') aria-invalid="true"
                                         aria-describedby="category-error" @enderror
-                                        class="block w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-3 pr-8 text-xs text-slate-800 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm">
+                                        class="block w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-3 pr-8 text-xs text-slate-800 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-[#019ed5]/15 sm:text-sm">
                                         <option value="">Select a category...</option>
                                         @foreach ($this->categories as $value => $label)
                                         <option value="{{ $value }}">{{ $label }}</option>
@@ -820,7 +863,6 @@ if ($selectedDepartment !== null) {
                                 @enderror
                             </div>
 
-                            {{-- Relevant Department --}}
                             <div>
                                 <label for="department_id" class="block text-[11px] font-bold text-[#073B65]">
                                     Relevant Department <span class="text-rose-600">*</span>
@@ -828,7 +870,7 @@ if ($selectedDepartment !== null) {
                                 <div class="relative mt-1">
                                     <select id="department_id" wire:model="department_id" @error('department_id')
                                         aria-invalid="true" aria-describedby="department-error" @enderror
-                                        class="block w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-3 pr-8 text-xs text-slate-800 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm">
+                                        class="block w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-3 pr-8 text-xs text-slate-800 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-[#019ed5]/15 sm:text-sm">
                                         <option value="">Select a department...</option>
                                         @foreach ($this->departments as $department)
                                         <option value="{{ $department->id }}">{{ $department->name }}</option>
@@ -851,32 +893,30 @@ if ($selectedDepartment !== null) {
                         </div>
                     </div>
 
-                    {{-- Section 2: Incident Narrative --}}
+                    <!-- Incident Narrative -->
                     <div class="mt-3.5">
                         <div class="mb-2 flex items-center gap-2">
-                            <span class="text-[10px] font-extrabold tracking-wider text-slate-400 uppercase">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
                                 Incident Summary &amp; Narrative
                             </span>
                             <div class="h-px flex-1 bg-slate-100"></div>
                         </div>
 
                         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                            {{-- Complaint Subject --}}
                             <div>
                                 <label for="subject" class="block text-[11px] font-bold text-[#073B65]">
                                     Complaint Subject <span class="text-rose-600">*</span>
                                 </label>
-                                <input id="subject" type="text" wire:model="subject" maxlength="150"
+                                <input id="subject" type="text" wire:model="subject" maxlength="200"
                                     placeholder="e.g. Delayed exam transcript issuance" @error('subject')
                                     aria-invalid="true" aria-describedby="subject-error" @enderror
-                                    class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm" />
+                                    class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-[#019ed5]/15 sm:text-sm" />
                                 @error('subject')
                                 <p id="subject-error" class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message
                                     }}</p>
                                 @enderror
                             </div>
 
-                            {{-- Date of Incident --}}
                             <div>
                                 <label for="incident_date"
                                     class="flex items-center justify-between text-[11px] font-bold text-[#073B65]">
@@ -889,33 +929,31 @@ if ($selectedDepartment !== null) {
                                 <input id="incident_date" type="date" wire:model="incident_date"
                                     max="{{ now()->toDateString() }}" @error('incident_date') aria-invalid="true"
                                     aria-describedby="incident-date-error" @enderror
-                                    class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm" />
+                                    class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-[#019ed5]/15 sm:text-sm" />
                                 @error('incident_date')
                                 <p id="incident-date-error" class="mt-1 text-[11px] font-semibold text-rose-600">{{
                                     $message }}</p>
                                 @enderror
                             </div>
 
-                            {{-- Detailed Description with Live Character Counter --}}
-                            <div class="sm:col-span-2"
-                                x-data="{ count: $wire.description ? $wire.description.length : 0 }">
+                            <div class="sm:col-span-2" x-data="{ count: ($wire.description ?? '').length }"
+                                x-init="$watch('$wire.description', value => count = (value ?? '').length)">
                                 <div class="flex items-center justify-between">
                                     <label for="description" class="block text-[11px] font-bold text-[#073B65]">
                                         Detailed Description <span class="text-rose-600">*</span>
                                     </label>
                                     <span class="text-[11px] font-medium text-slate-400 tabular-nums">
-                                        <span x-text="count">0</span> characters
+                                        <span x-text="count">0</span> / 5000 characters
                                     </span>
                                 </div>
 
-                                <textarea id="description" rows="3" wire:model="description"
+                                <textarea id="description" rows="4" maxlength="5000" wire:model="description"
                                     x-on:input="count = $event.target.value.length"
                                     placeholder="Describe what happened clearly, including dates, locations, reference numbers, or prior steps taken..."
                                     @error('description') aria-invalid="true" aria-describedby="description-error"
                                     @enderror
-                                    class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs leading-relaxed text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm"></textarea>
+                                    class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs leading-relaxed text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-[#019ed5]/15 sm:text-sm"></textarea>
 
-                                {{-- Compact Documentation Hint --}}
                                 <div
                                     class="mt-1.5 flex items-center gap-1.5 rounded-lg border border-slate-200/70 bg-slate-50/80 px-3 py-1.5 text-[11px] text-slate-500">
                                     <svg class="h-3.5 w-3.5 shrink-0 text-[#019ed5]" fill="none" viewBox="0 0 24 24"
@@ -925,7 +963,8 @@ if ($selectedDepartment !== null) {
                                     </svg>
                                     <span>
                                         <strong class="font-semibold text-slate-700">Tip:</strong> Include dates,
-                                        campus/office locations, or reference numbers for faster resolution.
+                                        campus/office locations, or reference numbers for faster resolution (minimum 20
+                                        characters).
                                     </span>
                                 </div>
 
@@ -939,15 +978,12 @@ if ($selectedDepartment !== null) {
                 </div>
             </div>
 
-
-            <!-- CARD 3: COMPACT SUPPORTING EVIDENCE -->
+            <!-- CARD 3: SUPPORTING ATTACHMENTS & SUBMIT -->
             <div
                 class="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:border-slate-300/80">
-                {{-- Top Brand Accent Bar --}}
                 <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#0a4d82] to-[#019ed5]"></div>
 
                 <div class="p-4 sm:p-5">
-                    {{-- Card Header --}}
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
                         <div class="flex items-center gap-2.5">
                             <div
@@ -960,218 +996,78 @@ if ($selectedDepartment !== null) {
                                         Supporting Attachments
                                     </h4>
                                     <span
-                                        class="hidden rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 sm:inline-block">
-                                        Step 3
-                                    </span>
-                                    <span
-                                        class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
-                                        Optional
+                                        class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+                                        Optional · Max 5 files
                                     </span>
                                 </div>
                                 <p class="mt-0.5 text-[11px] text-slate-500">
-                                    Attach receipts, screenshots, or documents to support your submission.
+                                    JPG, PNG, PDF, DOC, or DOCX up to 5MB each.
                                 </p>
                             </div>
                         </div>
-
-                        <span
-                            class="inline-flex items-center rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold text-[#073B65] tabular-nums">
-                            {{ count($attachments) }} / 5 Files Attached
-                        </span>
                     </div>
 
-                    {{-- Compact Upload Zone & File List --}}
-                    <div class="mt-3.5">
-                        <label for="newAttachments"
-                            class="group/dropzone flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/60 px-4 py-4 text-center transition-all duration-150 hover:border-[#019ed5] hover:bg-sky-50/40 focus-within:border-[#019ed5] focus-within:bg-white focus-within:ring-3 focus-within:ring-[#019ed5]/15 sm:flex-row sm:justify-between sm:text-left">
-                            <div class="flex flex-col items-center gap-2 sm:flex-row sm:gap-3">
-                                <div
-                                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#073B65]/10 text-[#019ed5] transition-colors group-hover/dropzone:bg-[#019ed5] group-hover/dropzone:text-white">
-                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z" />
-                                    </svg>
-                                </div>
-
-                                <div>
-                                    <span class="block text-xs font-bold text-[#073B65] sm:text-sm">
-                                        Click to select files from your device
-                                    </span>
-                                    <span class="block text-[11px] text-slate-500">
-                                        JPG, JPEG, PNG, PDF, DOC, DOCX &bull; Up to 5 files &bull; Max 5 MB each
-                                    </span>
-                                </div>
-                            </div>
-
-                            <span
-                                class="inline-flex shrink-0 items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-[#073B65] shadow-2xs transition group-hover/dropzone:border-[#019ed5] group-hover/dropzone:text-[#019ed5]">
-                                Choose Files
+                    <div class="mt-3.5 space-y-3">
+                        <label
+                            class="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/60 px-4 py-5 text-center transition hover:border-[#019ed5] hover:bg-sky-50/40">
+                            <svg class="mb-1.5 h-6 w-6 text-[#019ed5]" fill="none" viewBox="0 0 24 24"
+                                stroke-width="1.8" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z" />
+                            </svg>
+                            <span wire:loading.remove wire:target="newAttachments"
+                                class="text-xs font-bold text-[#073B65]">
+                                Click to choose files
                             </span>
-
-                            <input id="newAttachments" type="file" wire:model="newAttachments" multiple
+                            <span wire:loading wire:target="newAttachments" class="text-xs font-bold text-[#019ed5]">
+                                Uploading files...
+                            </span>
+                            <span class="mt-0.5 text-[11px] text-slate-500">
+                                {{ count($attachments) }} / 5 attached
+                            </span>
+                            <input type="file" wire:model="newAttachments" multiple
                                 accept=".jpg,.jpeg,.png,.pdf,.doc,.docx" class="sr-only" />
                         </label>
 
-                        {{-- Uploading State --}}
-                        <div wire:loading wire:target="newAttachments"
-                            class="mt-2.5 flex items-center gap-2 rounded-xl border border-[#019ed5]/25 bg-[#019ed5]/5 px-3.5 py-2 text-xs font-semibold text-[#073B65]">
-                            <svg class="h-4 w-4 animate-spin text-[#019ed5]" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                                    stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor"
-                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                                </path>
-                            </svg>
-                            <span>Uploading and validating selected file(s)...</span>
-                        </div>
-
-                        {{-- Validation Errors --}}
                         @error('newAttachments')
-                        <p class="mt-1.5 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
+                        <p class="text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                         @enderror
                         @error('newAttachments.*')
-                        <p class="mt-1.5 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
-                        @enderror
-                        @error('attachments')
-                        <p class="mt-1.5 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
-                        @enderror
-                        @error('attachments.*')
-                        <p class="mt-1.5 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
+                        <p class="text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                         @enderror
 
-                        {{-- Attached Files List --}}
                         @if (count($attachments) > 0)
-                        <div class="mt-3">
-                            <div class="mb-1.5 flex items-center justify-between">
-                                <span class="text-[10px] font-extrabold tracking-wider text-slate-400 uppercase">
-                                    Selected Files
+                        <ul class="divide-y divide-slate-100 rounded-xl border border-slate-200/80 bg-white">
+                            @foreach ($attachments as $index => $file)
+                            <li wire:key="attachment-{{ $index }}"
+                                class="flex items-center justify-between gap-2 px-3 py-2 text-xs">
+                                <span class="truncate font-medium text-slate-700">
+                                    {{ $file->getClientOriginalName() }}
                                 </span>
-                                <span class="text-[10px] text-slate-400">
-                                    Stored upon submission
-                                </span>
-                            </div>
-
-                            <ul class="space-y-1.5">
-                                @foreach ($attachments as $index => $file)
-                                @php
-                                $extension = strtoupper(pathinfo($file->getClientOriginalName(), PATHINFO_EXTENSION));
-                                $sizeKb = number_format($file->getSize() / 1024, 1);
-                                @endphp
-                                <li
-                                    class="flex items-center justify-between gap-2.5 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 py-2 transition-colors hover:bg-slate-50">
-                                    <div class="flex min-w-0 items-center gap-2.5">
-                                        <span
-                                            class="inline-flex shrink-0 items-center rounded-md bg-[#073B65] px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-white">
-                                            {{ $extension ?: 'FILE' }}
-                                        </span>
-                                        <div class="min-w-0">
-                                            <p class="truncate text-xs font-bold text-slate-800">
-                                                {{ $file->getClientOriginalName() }}
-                                            </p>
-                                            <p class="text-[10px] text-slate-500 tabular-nums">
-                                                {{ $sizeKb }} KB
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <button type="button" wire:click="removeAttachment({{ $index }})"
-                                        wire:loading.attr="disabled"
-                                        class="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold text-rose-600 transition-colors hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50">
-                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
-                                        </svg>
-                                        <span>Remove</span>
-                                    </button>
-                                </li>
-                                @endforeach
-                            </ul>
-                        </div>
+                                <button type="button" wire:click="removeAttachment({{ $index }})"
+                                    class="cursor-pointer text-[11px] font-bold text-rose-600 hover:underline">
+                                    Remove
+                                </button>
+                            </li>
+                            @endforeach
+                        </ul>
                         @endif
                     </div>
-                </div>
-            </div>
 
-            <!-- COMPACT SUBMIT ACTION BAR -->
-            <div
-                class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:border-slate-300/80">
-                {{-- Subtle Brand Accent Line --}}
-                <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#0a4d82] to-[#019ed5]"></div>
-
-                <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-3.5">
-                    {{-- Status & Verification Guidance --}}
-                    <div class="space-y-1 text-xs">
-                        <div wire:loading.remove wire:target="submit,newAttachments"
-                            class="flex items-center gap-2 text-slate-600">
-                            <svg class="h-4 w-4 shrink-0 text-[#019ed5]" fill="none" viewBox="0 0 24 24"
-                                stroke-width="2" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    <div class="mt-5 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+                        <button type="submit" wire:loading.attr="disabled" wire:target="submit,newAttachments"
+                            class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#019ed5] px-6 py-2.5 text-xs font-bold text-white shadow-sm transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm">
+                            <svg wire:loading wire:target="submit" class="h-4 w-4 animate-spin text-[#F4C542]"
+                                fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                    stroke-width="4" />
+                                <path class="opacity-75" fill="currentColor"
+                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                             </svg>
-                            <p class="text-[11px] sm:text-xs">
-                                <span class="font-bold text-[#073B65]">Ready to submit?</span>
-                                You will receive a tracking reference code immediately after submission.
-                            </p>
-                        </div>
-
-                        <div wire:loading.inline-flex wire:target="submit"
-                            class="items-center gap-2 text-[11px] font-semibold text-[#073B65] sm:text-xs">
-                            <span class="h-2 w-2 animate-pulse rounded-full bg-[#019ed5]"></span>
-                            <span>Logging your complaint, generating reference number, and sending
-                                confirmation...</span>
-                        </div>
-
-                        <div wire:loading.inline-flex wire:target="newAttachments"
-                            class="items-center gap-2 text-[11px] font-semibold text-[#019ed5] sm:text-xs">
-                            <span class="h-2 w-2 animate-pulse rounded-full bg-[#019ed5]"></span>
-                            <span>Uploading attachment(s), please wait before submitting...</span>
-                        </div>
+                            <span wire:loading.remove wire:target="submit">Submit Complaint</span>
+                            <span wire:loading wire:target="submit">Submitting...</span>
+                        </button>
                     </div>
-
-                    {{-- Primary Submit Button --}}
-                    <button type="submit" wire:loading.attr="disabled" wire:target="submit,newAttachments"
-                        aria-live="polite"
-                        class="group inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition-all duration-150 hover:from-[#052e50] hover:to-[#073B65] focus:outline-none focus:ring-3 focus:ring-[#019ed5]/25 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm">
-                        {{-- Default State --}}
-                        <span wire:loading.remove wire:target="submit,newAttachments"
-                            class="inline-flex items-center gap-2">
-                            <span>Submit Complaint</span>
-                            <svg class="h-4 w-4 text-[#F4C542] transition-transform duration-150 group-hover:translate-x-0.5"
-                                fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                            </svg>
-                        </span>
-
-                        {{-- Uploading Attachments State --}}
-                        <span wire:loading.inline-flex wire:target="newAttachments" class="items-center gap-2">
-                            <svg class="h-4 w-4 animate-spin text-[#F4C542]" xmlns="http://www.w3.org/2000/svg"
-                                fill="none" viewBox="0 0 24 24" aria-hidden="true">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                                    stroke-width="3">
-                                </circle>
-                                <path class="opacity-90" fill="currentColor"
-                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                                </path>
-                            </svg>
-                            <span>Uploading Files...</span>
-                        </span>
-
-                        {{-- Submitting Complaint State --}}
-                        <span wire:loading.inline-flex wire:target="submit" class="items-center gap-2">
-                            <svg class="h-4 w-4 animate-spin text-[#F4C542]" xmlns="http://www.w3.org/2000/svg"
-                                fill="none" viewBox="0 0 24 24" aria-hidden="true">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                                    stroke-width="3">
-                                </circle>
-                                <path class="opacity-90" fill="currentColor"
-                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                                </path>
-                            </svg>
-                            <span>Submitting Complaint...</span>
-                        </span>
-                    </button>
                 </div>
             </div>
         </form>

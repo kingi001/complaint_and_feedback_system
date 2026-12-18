@@ -138,8 +138,8 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
             ->with(['roles', 'departmentRelation'])
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($sub) use ($search) {
-                    $sub->where('name', 'like', '%'.$search.'%')
-                        ->orWhere('email', 'like', '%'.$search.'%');
+                    $sub->where('name', 'like', '%' . $search . '%')
+                        ->orWhere('email', 'like', '%' . $search . '%');
                 });
             })
             ->when($this->statusFilter === 'active', fn ($query) => $query->where('is_active', true))
@@ -227,16 +227,16 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
         $isEditing = $this->editingUserId !== null;
         $this->authorize($isEditing ? 'users.edit' : 'users.create');
 
+        $normalizedEmail = trim($this->email);
         if (config('fortify.lowercase_usernames')) {
-            $this->email = Str::lower(trim($this->email));
-        } else {
-            $this->email = trim($this->email);
+            $normalizedEmail = Str::lower($normalizedEmail);
         }
+        $this->email = $normalizedEmail;
 
         $user = $isEditing ? User::with('roles')->findOrFail($this->editingUserId) : new User();
         $currentRoleName = $user->roles->first()?->name;
 
-        $wantsStatusChange = $isEditing ? ((bool) $user->is_active !== (bool) $this->is_active) : false;
+        $wantsStatusChange = $isEditing && ((bool) $user->is_active !== (bool) $this->is_active);
         if ($wantsStatusChange) {
             $this->authorize('users.deactivate');
         }
@@ -250,7 +250,7 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
             $this->authorize('users.assign-roles');
         }
 
-        $departmentId = $this->department_id !== null && $this->department_id !== '' ? (int) $this->department_id : null;
+        $departmentId = $this->department_id !== null ? (int) $this->department_id : null;
         $this->department_id = $departmentId;
 
         $effectiveDepartmentId = $this->canAssignDepartment ? $departmentId : $user->department_id;
@@ -270,7 +270,12 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
         }
 
         // Prevent a Super Admin from removing their own Super Admin role
-        if ($isEditing && Auth::id() === $user->id && $this->isSuperAdminRole($currentRoleName) && ! $this->isSuperAdminRole($effectiveRole)) {
+        if (
+            $isEditing
+            && Auth::id() === $user->id
+            && $this->isSuperAdminRole($currentRoleName)
+            && ! $this->isSuperAdminRole($effectiveRole)
+        ) {
             $this->addError('role', __('You cannot remove your own Super Admin role.'));
 
             return;
@@ -291,15 +296,19 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
             'role' => $roleRules,
-            'department_id' => ['nullable', 'integer', Rule::exists('departments', 'id')],
+            'department_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('departments', 'id')->where(fn ($query) => $query->where('is_active', true)),
+            ],
             'is_active' => ['boolean'],
             'password' => $isEditing
                 ? ['nullable', 'string', 'confirmed', Password::defaults()]
                 : ['required', 'string', 'confirmed', Password::defaults()],
         ]);
 
-        $department = ! empty($effectiveDepartmentId)
-            ? Department::find($effectiveDepartmentId)
+        $department = $effectiveDepartmentId !== null
+            ? Department::query()->where('is_active', true)->find($effectiveDepartmentId)
             : null;
 
         $user->name = $validated['name'];
@@ -307,7 +316,6 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
 
         if ($this->canAssignDepartment || ! $isEditing) {
             $user->department_id = $department?->id;
-            $user->department = $department?->name;
         }
 
         if ($this->canDeactivateUsers || ! $isEditing) {
@@ -325,16 +333,14 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
         $user->save();
 
         if ($this->canAssignRoles) {
-            if (! empty($validated['role'])) {
-                $user->syncRoles([$validated['role']]);
-            } else {
-                $user->syncRoles([]);
-            }
+            $user->syncRoles(! empty($validated['role']) ? [$validated['role']] : []);
         }
 
         $this->showAccountModal = false;
         $this->reset(['editingUserId', 'name', 'email', 'department_id', 'password', 'password_confirmation', 'is_active']);
         $this->role = $this->defaultRoleName();
+
+        unset($this->users, $this->totalCount, $this->activeCount, $this->inactiveCount);
 
         Flux::toast(
             variant: 'success',
@@ -359,6 +365,8 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
 
         $user->is_active = ! $user->is_active;
         $user->save();
+
+        unset($this->users, $this->totalCount, $this->activeCount, $this->inactiveCount);
 
         Flux::toast(
             variant: 'success',
@@ -415,7 +423,7 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
     {
         return in_array(Str::lower((string) $roleName), ['super-admin', 'super_admin', 'super admin'], true);
     }
-}; 
+};
 ?>
 
 <!-- Bandari Maritime Academy User Account Management -->

@@ -19,7 +19,6 @@ class Complaint extends Model
         'submitter_phone',
         'student_or_staff_id',
         'category',
-        'department',
         'department_id',
         'subject',
         'description',
@@ -72,28 +71,20 @@ class Complaint extends Model
     {
         return $this->belongsTo(Department::class, 'department_id');
     }
-    public function scopeVisibleTo(Builder $query, User $user): Builder
+    public function scopeVisibleTo(Builder $query, ?User $user): Builder
     {
-        if (! $user->is_active) {
-            return $query->whereRaw('1=0');
-        }
-        // Super Admin and Administrator view complaints across all departments
-        if ($user->canViewAllComplaints()) {
-            return $query;
-        }
-        // Departmental officer sees only complaints routed to their department
-        if (blank($user->department_id) && blank($user->department)) {
+        if (! $user) {
             return $query->whereRaw('1 = 0');
         }
-        return $query->where(function (Builder $q) use ($user): void {
-            if (filled($user->department_id)) {
-                $q->where('department_id', $user->department_id);
-            }
 
-            if (filled($user->department)) {
-                $method = filled($user->department_id) ? 'orWhere' : 'where';
-                $q->{$method}('department', $user->department);
-            }
-        });
+        if ($user->can('complaints.view-all') || (method_exists($user, 'canViewAllComplaints') && $user->canViewAllComplaints())) {
+            return $query;
+        }
+
+        if (blank($user->department_id)) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where('department_id', (int) $user->department_id);
     }
 }

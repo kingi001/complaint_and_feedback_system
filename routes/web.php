@@ -84,158 +84,163 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('reports');
 
         Route::get('/reports/export', function (Request $request): StreamedResponse {
-            $type = $request->query('type', 'complaints') === 'feedback' ? 'feedback' : 'complaints';
-            $from = $request->query('from');
-            $to = $request->query('to');
-            $status = $request->query('status');
-            $category = $request->query('category');
-            $rating = $request->query('rating');
+    $user = $request->user();
+    $type = $request->query('type', 'complaints') === 'feedback' ? 'feedback' : 'complaints';
+    $from = $request->query('from');
+    $to = $request->query('to');
+    $status = $request->query('status');
+    $category = $request->query('category');
+    $rating = $request->query('rating');
 
-            $filename = sprintf(
-                'bma-%s-report-%s.csv',
-                $type,
-                now()->format('Y-m-d-His')
-            );
+    $filename = sprintf(
+        'bma-%s-report-%s.csv',
+        $type,
+        now()->format('Y-m-d-His')
+    );
 
-            return response()->streamDownload(function () use ($type, $from, $to, $status, $category, $rating): void {
-                $handle = fopen('php://output', 'w');
+    return response()->streamDownload(function () use ($user, $type, $from, $to, $status, $category, $rating): void {
+        $handle = fopen('php://output', 'w');
 
-                // UTF-8 BOM so Microsoft Excel opens special characters properly
-                fwrite($handle, "\xEF\xBB\xBF");
+        // UTF-8 BOM so Microsoft Excel opens special characters properly
+        fwrite($handle, "\xEF\xBB\xBF");
 
-                if ($type === 'feedback') {
-                    fputcsv($handle, [
-                        'Reference Number',
-                        'Submitted At',
-                        'Status',
-                        'Feedback Type',
-                        'Rating (1-5)',
-                        'Department',
-                        'Subject',
-                        'Message',
-                        'Anonymous',
-                        'Role',
-                        'Submitter Name',
-                        'Submitter Email',
-                        'Admin Notes',
-                    ]);
-
-                    Feedback::query()
-                        ->select([
-                            'id',
-                            'reference_number',
-                            'created_at',
-                            'status',
-                            'feedback_type',
-                            'rating',
-                            'department',
-                            'subject',
-                            'message',
-                            'is_anonymous',
-                            'role_type',
-                            'submitter_name',
-                            'submitter_email',
-                            'admin_notes',
-                        ])
-                        ->when($from, fn($q) => $q->whereDate('created_at', '>=', $from))
-                        ->when($to, fn($q) => $q->whereDate('created_at', '<=', $to))
-                        ->when($status, fn($q) => $q->where('status', $status))
-                        ->when($category, fn($q) => $q->where('feedback_type', $category))
-                        ->when($rating, fn($q) => $q->where('rating', (int) $rating))
-                        ->orderBy('id')
-                        ->chunkById(200, function ($rows) use ($handle): void {
-                            foreach ($rows as $row) {
-                                fputcsv($handle, [
-                                    $row->reference_number,
-                                    optional($row->created_at)->format('Y-m-d H:i:s'),
-                                    $row->status,
-                                    $row->feedback_type,
-                                    $row->rating ?? '',
-                                    $row->department ?? '',
-                                    $row->subject ?? '',
-                                    $row->message,
-                                    $row->is_anonymous ? 'Yes' : 'No',
-                                    $row->role_type ?? '',
-                                    $row->is_anonymous ? 'Anonymous' : ($row->submitter_name ?? ''),
-                                    $row->is_anonymous ? '' : ($row->submitter_email ?? ''),
-                                    $row->admin_notes ?? '',
-                                ]);
-                            }
-                        });
-                } else {
-                    fputcsv($handle, [
-                        'Reference Number',
-                        'Submitted At',
-                        'Status',
-                        'Category',
-                        'Department',
-                        'Incident Date',
-                        'Subject',
-                        'Description',
-                        'Anonymous',
-                        'Role',
-                        'Submitter Name',
-                        'Submitter Email',
-                        'Submitter Phone',
-                        'Student / Staff ID',
-                        'Resolution Notes',
-                        'Resolved At',
-                    ]);
-
-                    Complaint::query()
-                        ->select([
-                            'id',
-                            'reference_number',
-                            'created_at',
-                            'status',
-                            'category',
-                            'department',
-                            'incident_date',
-                            'subject',
-                            'description',
-                            'is_anonymous',
-                            'role_type',
-                            'submitter_name',
-                            'submitter_email',
-                            'submitter_phone',
-                            'student_or_staff_id',
-                            'resolution_notes',
-                            'resolved_at',
-                        ])
-                        ->when($from, fn($q) => $q->whereDate('created_at', '>=', $from))
-                        ->when($to, fn($q) => $q->whereDate('created_at', '<=', $to))
-                        ->when($status, fn($q) => $q->where('status', $status))
-                        ->when($category, fn($q) => $q->where('category', $category))
-                        ->orderBy('id')
-                        ->chunkById(200, function ($rows) use ($handle): void {
-                            foreach ($rows as $row) {
-                                fputcsv($handle, [
-                                    $row->reference_number,
-                                    optional($row->created_at)->format('Y-m-d H:i:s'),
-                                    $row->status,
-                                    $row->category,
-                                    $row->department ?? '',
-                                    optional($row->incident_date)->format('Y-m-d') ?? '',
-                                    $row->subject,
-                                    $row->description,
-                                    $row->is_anonymous ? 'Yes' : 'No',
-                                    $row->role_type ?? '',
-                                    $row->is_anonymous ? 'Anonymous' : ($row->submitter_name ?? ''),
-                                    $row->is_anonymous ? '' : ($row->submitter_email ?? ''),
-                                    $row->is_anonymous ? '' : ($row->submitter_phone ?? ''),
-                                    $row->is_anonymous ? '' : ($row->student_or_staff_id ?? ''),
-                                    $row->resolution_notes ?? '',
-                                    optional($row->resolved_at)->format('Y-m-d H:i:s') ?? '',
-                                ]);
-                            }
-                        });
-                }
-
-                fclose($handle);
-            }, $filename, [
-                'Content-Type' => 'text/csv; charset=UTF-8',
+        if ($type === 'feedback') {
+            fputcsv($handle, [
+                'Reference Number',
+                'Submitted At',
+                'Status',
+                'Feedback Type',
+                'Rating (1-5)',
+                'Department',
+                'Subject',
+                'Message',
+                'Anonymous',
+                'Role',
+                'Submitter Name',
+                'Submitter Email',
+                'Admin Notes',
             ]);
-        })
+
+            Feedback::query()
+                ->when($user, fn ($q) => $q->visibleTo($user))
+                ->with('departmentRelation:id,name')
+                ->select([
+                    'id',
+                    'reference_number',
+                    'created_at',
+                    'status',
+                    'feedback_type',
+                    'rating',
+                    'department_id',
+                    'subject',
+                    'message',
+                    'is_anonymous',
+                    'role_type',
+                    'submitter_name',
+                    'submitter_email',
+                    'admin_notes',
+                ])
+                ->when($from, fn ($q) => $q->whereDate('created_at', '>=', $from))
+                ->when($to, fn ($q) => $q->whereDate('created_at', '<=', $to))
+                ->when($status, fn ($q) => $q->where('status', $status))
+                ->when($category, fn ($q) => $q->where('feedback_type', $category))
+                ->when($rating, fn ($q) => $q->where('rating', (int) $rating))
+                ->orderBy('id')
+                ->chunkById(200, function ($rows) use ($handle): void {
+                    foreach ($rows as $row) {
+                        fputcsv($handle, [
+                            $row->reference_number,
+                            optional($row->created_at)->format('Y-m-d H:i:s'),
+                            $row->status,
+                            $row->feedback_type,
+                            $row->rating ?? '',
+                            $row->departmentRelation?->name ?? '',
+                            $row->subject ?? '',
+                            $row->message,
+                            $row->is_anonymous ? 'Yes' : 'No',
+                            $row->role_type ?? '',
+                            $row->is_anonymous ? 'Anonymous' : ($row->submitter_name ?? ''),
+                            $row->is_anonymous ? '' : ($row->submitter_email ?? ''),
+                            $row->admin_notes ?? '',
+                        ]);
+                    }
+                });
+        } else {
+            fputcsv($handle, [
+                'Reference Number',
+                'Submitted At',
+                'Status',
+                'Category',
+                'Department',
+                'Incident Date',
+                'Subject',
+                'Description',
+                'Anonymous',
+                'Role',
+                'Submitter Name',
+                'Submitter Email',
+                'Submitter Phone',
+                'Student / Staff ID',
+                'Resolution Notes',
+                'Resolved At',
+            ]);
+
+            Complaint::query()
+                ->when($user, fn ($q) => $q->visibleTo($user))
+                ->with('departmentRelation:id,name')
+                ->select([
+                    'id',
+                    'reference_number',
+                    'created_at',
+                    'status',
+                    'category',
+                    'department_id',
+                    'incident_date',
+                    'subject',
+                    'description',
+                    'is_anonymous',
+                    'role_type',
+                    'submitter_name',
+                    'submitter_email',
+                    'submitter_phone',
+                    'student_or_staff_id',
+                    'resolution_notes',
+                    'resolved_at',
+                ])
+                ->when($from, fn ($q) => $q->whereDate('created_at', '>=', $from))
+                ->when($to, fn ($q) => $q->whereDate('created_at', '<=', $to))
+                ->when($status, fn ($q) => $q->where('status', $status))
+                ->when($category, fn ($q) => $q->where('category', $category))
+                ->orderBy('id')
+                ->chunkById(200, function ($rows) use ($handle): void {
+                    foreach ($rows as $row) {
+                        fputcsv($handle, [
+                            $row->reference_number,
+                            optional($row->created_at)->format('Y-m-d H:i:s'),
+                            $row->status,
+                            $row->category,
+                            $row->departmentRelation?->name ?? '',
+                            optional($row->incident_date)->format('Y-m-d') ?? '',
+                            $row->subject,
+                            $row->description,
+                            $row->is_anonymous ? 'Yes' : 'No',
+                            $row->role_type ?? '',
+                            $row->is_anonymous ? 'Anonymous' : ($row->submitter_name ?? ''),
+                            $row->is_anonymous ? '' : ($row->submitter_email ?? ''),
+                            $row->is_anonymous ? '' : ($row->submitter_phone ?? ''),
+                            $row->is_anonymous ? '' : ($row->student_or_staff_id ?? ''),
+                            $row->resolution_notes ?? '',
+                            optional($row->resolved_at)->format('Y-m-d H:i:s') ?? '',
+                        ]);
+                    }
+                });
+        }
+
+        fclose($handle);
+    }, $filename, [
+        'Content-Type' => 'text/csv; charset=UTF-8',
+    ]);
+})
             ->middleware('permission:reports.export')
             ->name('reports.export');
     });

@@ -74,19 +74,19 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
     #[Computed]
     public function canViewAllFeedback(): bool
     {
-        return Auth::user()?->can('feedback.view-all')??false;
+        return Auth::user()?->can('feedback.view-all') ?? false;
     }
 
     #[Computed]
     public function canInspectFeedback(): bool
     {
-        return Auth::user()?->can('feedback.inspect')??false;
+        return Auth::user()?->can('feedback.inspect') ?? false;
     }
 
     #[Computed]
     public function canUpdateStatus(): bool
     {
-        return Auth::user()->can('feedback.update-status') ?? false;
+        return Auth::user()?->can('feedback.update-status') ?? false;
     }
 
     #[Computed]
@@ -98,7 +98,7 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
             ->get();
     }
 
-   protected function scopedFeedbackQuery()
+    protected function scopedFeedbackQuery()
     {
         return Feedback::query()->visibleTo(Auth::user());
     }
@@ -109,14 +109,14 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
         return $this->scopedFeedbackQuery()
             ->with('departmentRelation')
             ->when(filled($this->search), function ($query) {
-                $term = '%'.trim($this->search).'%';
+                $term = '%' . trim($this->search) . '%';
                 $query->where(function ($q) use ($term) {
                     $q->where('reference_number', 'like', $term)
                         ->orWhere('subject', 'like', $term)
                         ->orWhere('message', 'like', $term)
-                        ->orWhere('department', 'like', $term)
                         ->orWhere('submitter_name', 'like', $term)
-                        ->orWhere('submitter_email', 'like', $term);
+                        ->orWhere('submitter_email', 'like', $term)
+                        ->orWhereHas('departmentRelation', fn ($dq) => $dq->where('name', 'like', $term));
                 });
             })
             ->when(filled($this->typeFilter), fn ($q) => $q->where('feedback_type', $this->typeFilter))
@@ -126,20 +126,9 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
                 $this->canViewAllFeedback && filled($this->departmentFilter),
                 function ($q) {
                     if ($this->departmentFilter === 'unassigned') {
-                        $q->whereNull('department_id')
-                            ->where(function ($sub) {
-                                $sub->whereNull('department')->orWhere('department', '');
-                            });
+                        $q->whereNull('department_id');
                     } else {
-                        $deptId = (int) $this->departmentFilter;
-                        $deptName = Department::find($deptId)?->name;
-
-                        $q->where(function ($sub) use ($deptId, $deptName) {
-                            $sub->where('department_id', $deptId);
-                            if (filled($deptName)) {
-                                $sub->orWhere('department', $deptName);
-                            }
-                        });
+                        $q->where('department_id', (int) $this->departmentFilter);
                     }
                 }
             )
@@ -154,7 +143,9 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
             return null;
         }
 
-        return $this->scopedFeedbackQuery()->find($this->selectedFeedbackId);
+        return $this->scopedFeedbackQuery()
+            ->with('departmentRelation')
+            ->find($this->selectedFeedbackId);
     }
 
     public function openFeedback(int $id): void
@@ -242,7 +233,6 @@ new #[Layout('layouts.app')] #[Title('Feedback Inbox — Bandari Maritime Academ
     }
 };
 ?>
-
 <div class="mx-auto w-full">
     <header
         class="sticky top-0 z-50 w-full overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#073B65] via-[#075985] to-[#019ed5] shadow-md">

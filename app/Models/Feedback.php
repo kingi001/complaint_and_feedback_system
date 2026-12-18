@@ -19,7 +19,6 @@ class Feedback extends Model
         'submitter_name',
         'submitter_email',
         'feedback_type',
-        'department',
         'department_id',
         'rating',
         'subject',
@@ -74,22 +73,10 @@ class Feedback extends Model
             return $query;
         }
 
-        $deptId = $user->department_id;
-        $deptName = $user->departmentRelation?->name ?? $user->department;
-
-        if (! $deptId && blank($deptName)) {
+        if (blank($user->department_id)) {
             return $query->whereRaw('1 = 0');
         }
 
-        return $query->where(function (Builder $q) use ($deptId, $deptName) {
-            if ($deptId) {
-                $q->where('department_id', $deptId);
-            }
-
-            if (filled($deptName)) {
-                $method = $deptId ? 'orWhere' : 'where';
-                $q->{$method}('department', $deptName);
-            }
-        });
+        return $query->where('department_id', (int) $user->department_id);
     }
 }

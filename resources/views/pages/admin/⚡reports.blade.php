@@ -137,15 +137,7 @@ new #[Layout('layouts.app')] #[Title('Reports & Exports — Bandari Maritime Aca
             if (method_exists(Feedback::class, 'scopeVisibleTo')) {
                 $query->visibleTo($user);
             } else {
-                $deptName = $user->departmentRelation?->name ?? $user->department;
-                $query->where(function ($q) use ($user, $deptName) {
-                    if (filled($user->department_id)) {
-                        $q->where('department_id', $user->department_id);
-                    }
-                    if (filled($deptName)) {
-                        $q->orWhere('department', $deptName);
-                    }
-                });
+                $query->where('department_id', $user->department_id);
             }
         }
 
@@ -161,11 +153,19 @@ new #[Layout('layouts.app')] #[Title('Reports & Exports — Bandari Maritime Aca
     public function summary(): array
     {
         if ($this->reportType === 'feedback') {
-            $base = $this->filteredFeedbackQuery();
-            $total = (clone $base)->count();
-            $newCount = (clone $base)->where('status', 'new')->count();
-            $reviewedCount = (clone $base)->where('status', 'reviewed')->count();
-            $avgRating = (clone $base)->whereNotNull('rating')->avg('rating');
+            $counts = $this->filteredFeedbackQuery()
+                ->selectRaw("
+                    COUNT(*) as total,
+                    SUM(CASE WHEN status = 'new' THEN 1 ELSE 0 END) as new_count,
+                    SUM(CASE WHEN status = 'reviewed' THEN 1 ELSE 0 END) as reviewed_count,
+                    AVG(rating) as avg_rating
+                ")
+                ->first();
+
+            $total = (int) ($counts?->total ?? 0);
+            $newCount = (int) ($counts?->new_count ?? 0);
+            $reviewedCount = (int) ($counts?->reviewed_count ?? 0);
+            $avgRating = $counts?->avg_rating;
 
             return [
                 'primary_label'    => 'Matching Feedback',
@@ -175,14 +175,21 @@ new #[Layout('layouts.app')] #[Title('Reports & Exports — Bandari Maritime Aca
                 'tertiary_label'   => 'Reviewed',
                 'tertiary_value'   => $reviewedCount,
                 'quaternary_label' => 'Average Rating',
-                'quaternary_value' => $avgRating ? number_format((float) $avgRating, 1) . ' / 5' : 'N/A',
+                'quaternary_value' => $avgRating !== null ? number_format((float) $avgRating, 1) . ' / 5' : 'N/A',
             ];
         }
 
-        $base = $this->filteredComplaintQuery();
-        $total = (clone $base)->count();
-        $openCount = (clone $base)->whereIn('status', ['submitted', 'under_review', 'in_progress'])->count();
-        $resolvedCount = (clone $base)->whereIn('status', ['resolved', 'closed'])->count();
+        $counts = $this->filteredComplaintQuery()
+            ->selectRaw("
+                COUNT(*) as total,
+                SUM(CASE WHEN status IN ('submitted', 'under_review', 'in_progress') THEN 1 ELSE 0 END) as open_count,
+                SUM(CASE WHEN status IN ('resolved', 'closed') THEN 1 ELSE 0 END) as resolved_count
+            ")
+            ->first();
+
+        $total = (int) ($counts?->total ?? 0);
+        $openCount = (int) ($counts?->open_count ?? 0);
+        $resolvedCount = (int) ($counts?->resolved_count ?? 0);
         $rate = $total > 0 ? round(($resolvedCount / $total) * 100) . '%' : '0%';
 
         return [
@@ -202,11 +209,13 @@ new #[Layout('layouts.app')] #[Title('Reports & Exports — Bandari Maritime Aca
     {
         if ($this->reportType === 'feedback') {
             return $this->filteredFeedbackQuery()
+                ->with('departmentRelation')
                 ->latest()
                 ->paginate(15);
         }
 
         return $this->filteredComplaintQuery()
+            ->with('departmentRelation')
             ->latest()
             ->paginate(15);
     }

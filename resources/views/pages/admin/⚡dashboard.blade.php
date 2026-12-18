@@ -20,15 +20,33 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
     {
         $user = Auth::user();
 
-        $totalComplaints = Complaint::query()->visibleTo($user)->count();
-        $openComplaints = Complaint::query()->visibleTo($user)->whereIn('status', ['submitted', 'under_review', 'in_progress'])->count();
-        $resolvedComplaints = Complaint::query()->visibleTo($user)->whereIn('status', ['resolved', 'closed'])->count();
-        $newSubmitted = Complaint::query()->visibleTo($user)->where('status', 'submitted')->count();
+        $complaintCounts = Complaint::query()
+            ->visibleTo($user)
+            ->selectRaw("
+                COUNT(*) as total_complaints,
+                SUM(CASE WHEN status IN ('submitted', 'under_review', 'in_progress') THEN 1 ELSE 0 END) as open_complaints,
+                SUM(CASE WHEN status IN ('resolved', 'closed') THEN 1 ELSE 0 END) as resolved_complaints,
+                SUM(CASE WHEN status = 'submitted' THEN 1 ELSE 0 END) as new_submitted
+            ")
+            ->first();
 
-        $feedbackBase = Feedback::query()->visibleTo($user);
-        $totalFeedback = (clone $feedbackBase)->count();
-        $newFeedback = (clone $feedbackBase)->where('status', 'new')->count();
-        $avgRating = (clone $feedbackBase)->whereNotNull('rating')->avg('rating');
+        $totalComplaints = (int) ($complaintCounts?->total_complaints ?? 0);
+        $openComplaints = (int) ($complaintCounts?->open_complaints ?? 0);
+        $resolvedComplaints = (int) ($complaintCounts?->resolved_complaints ?? 0);
+        $newSubmitted = (int) ($complaintCounts?->new_submitted ?? 0);
+
+        $feedbackCounts = Feedback::query()
+            ->visibleTo($user)
+            ->selectRaw("
+                COUNT(*) as total_feedback,
+                SUM(CASE WHEN status = 'new' THEN 1 ELSE 0 END) as new_feedback,
+                AVG(rating) as avg_rating
+            ")
+            ->first();
+
+        $totalFeedback = (int) ($feedbackCounts?->total_feedback ?? 0);
+        $newFeedback = (int) ($feedbackCounts?->new_feedback ?? 0);
+        $avgRating = $feedbackCounts?->avg_rating;
 
         return [
             'total_complaints'    => $totalComplaints,
@@ -38,7 +56,7 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
             'resolution_rate'     => $totalComplaints > 0 ? round(($resolvedComplaints / $totalComplaints) * 100) : 0,
             'total_feedback'      => $totalFeedback,
             'new_feedback'        => $newFeedback,
-            'avg_rating'          => $avgRating ? number_format((float) $avgRating, 1) : 'N/A',
+            'avg_rating'          => $avgRating !== null ? number_format((float) $avgRating, 1) : 'N/A',
         ];
     }
 
@@ -68,6 +86,8 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
 
     public function advanceComplaintStatus(int $complaintId, string $nextStatus): void
     {
+        $this->authorize('complaints.update-status');
+
         if (! in_array($nextStatus, ['under_review', 'in_progress', 'resolved'], true)) {
             return;
         }
@@ -78,8 +98,11 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
 
         $complaint->update([
             'status'      => $nextStatus,
-            'resolved_at' => $nextStatus === 'resolved' ? now() : $complaint->resolved_at,
+            'resolved_at' => $nextStatus === 'resolved'
+                ? ($complaint->resolved_at ?? now())
+                : null,
         ]);
+
         $complaint->refresh();
 
         if (! $complaint->is_anonymous && filled($complaint->submitter_email)) {
@@ -96,15 +119,17 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
         }
 
         unset($this->stats, $this->activeComplaints);
-        $this->flashMessage = "{$complaint->reference_number} updated to ".ucfirst(str_replace('_', ' ', $nextStatus)).'.';
+        $this->flashMessage = "{$complaint->reference_number} updated to " . ucfirst(str_replace('_', ' ', $nextStatus)) . '.';
     }
 
     public function markFeedbackReviewed(int $feedbackId): void
     {
+        $this->authorize('feedback.view');
+
         $feedback = Feedback::query()
             ->visibleTo(Auth::user())
             ->findOrFail($feedbackId);
-            
+
         $feedback->update(['status' => 'reviewed']);
 
         unset($this->stats, $this->recentFeedback);
@@ -128,6 +153,7 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
             default                    => 'General',
         };
     }
+
     public function getStatusBadge(string $status): array
     {
         return match ($status) {

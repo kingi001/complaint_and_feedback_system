@@ -128,14 +128,13 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
             ->with(['attachments', 'departmentRelation'])
             ->withCount('attachments')
             ->when(filled($this->search), function ($query) {
-                $term = '%'.trim($this->search).'%';
+                $term = '%' . trim($this->search) . '%';
                 $query->where(function ($q) use ($term) {
                     $q->where('reference_number', 'like', $term)
                         ->orWhere('subject', 'like', $term)
                         ->orWhere('submitter_name', 'like', $term)
                         ->orWhere('submitter_email', 'like', $term)
                         ->orWhere('student_or_staff_id', 'like', $term)
-                        ->orWhere('department', 'like', $term)
                         ->orWhereHas('departmentRelation', fn ($dq) => $dq->where('name', 'like', $term));
                 });
             })
@@ -145,18 +144,9 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
                 $this->canViewAllDepartments && filled($this->departmentFilter),
                 function ($q) {
                     if ($this->departmentFilter === 'unassigned') {
-                        $q->whereNull('department_id')->where(function ($sub) {
-                            $sub->whereNull('department')->orWhere('department', '');
-                        });
+                        $q->whereNull('department_id');
                     } else {
-                        $deptId = (int) $this->departmentFilter;
-                        $q->where(function ($sub) use ($deptId) {
-                            $sub->where('department_id', $deptId);
-                            $deptName = Department::find($deptId)?->name;
-                            if ($deptName) {
-                                $sub->orWhere('department', $deptName);
-                            }
-                        });
+                        $q->where('department_id', (int) $this->departmentFilter);
                     }
                 }
             )
@@ -176,6 +166,7 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
             ->with(['attachments', 'departmentRelation'])
             ->find($this->selectedComplaintId);
     }
+
     public function openComplaint(int $id): void
     {
         $this->authorize('complaints.inspect');
@@ -190,6 +181,7 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
         $this->savedNotice = null;
         $this->resetValidation();
     }
+
     public function closeInspector(): void
     {
         $this->reset(['selectedComplaintId', 'editStatus', 'resolutionNotes', 'savedNotice']);
@@ -230,7 +222,7 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
 
         if (! $complaint->is_anonymous && filled($complaint->submitter_email)) {
             try {
-                Mail::to($complaint->submitter_email)->send(
+                Mail::to($complaint->submitter_email)->queue(
                     new ComplaintStatusMail($complaint, 'updated')
                 );
             } catch (\Throwable $e) {
@@ -239,14 +231,13 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
                     'error'            => $e->getMessage(),
                 ]);
             }
-
-            session()->flash('status', "Complaint {$complaint->reference_number} updated successfully.");
-            $this->selectedComplaintId = null;
         }
 
+        session()->flash('status', "Complaint {$complaint->reference_number} updated successfully.");
         unset($this->complaints, $this->selectedComplaint);
         $this->savedNotice = 'Status and official response saved. Updates are now visible on the public tracking page.';
     }
+
     public function getCategoriesProperty(): array
     {
         return [
@@ -260,6 +251,7 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
             'other'                    => 'Other General Concern',
         ];
     }
+
     public function getStatusesProperty(): array
     {
         return [
@@ -270,6 +262,7 @@ new #[Layout('layouts.app')] #[Title('Manage Complaints — Bandari Maritime Aca
             'closed'       => 'Closed',
         ];
     }
+
     public function getStatusBadge(string $status): array
     {
         return match ($status) {

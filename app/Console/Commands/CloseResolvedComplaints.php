@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use Illuminate\Console\Attributes\{Description, Signature};
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 use App\Models\Complaint;
 
@@ -23,6 +24,7 @@ class CloseResolvedComplaints extends Command
         $closedRows = [];
 
         Complaint::query()
+            ->with('departmentRelation:id,name')
             ->where('status', 'resolved')
             ->whereNotNull($dateColumn)
             ->where($dateColumn, '<=', $cutoff)
@@ -38,6 +40,7 @@ class CloseResolvedComplaints extends Command
 
                     Log::info('Auto-closed resolved complaint.', [
                         'reference_number' => $complaint->reference_number,
+                        'department_id'    => $complaint->department_id,
                         'previous_status'  => $previousStatus,
                         'new_status'       => 'closed',
                         'resolved_at'      => optional($resolvedAtValue)->toDateTimeString() ?? (string) $resolvedAtValue,
@@ -48,9 +51,10 @@ class CloseResolvedComplaints extends Command
 
                     $closedRows[] = [
                         $complaint->reference_number,
-                        $complaint->department,
+                        $complaint->departmentRelation?->name ?? 'Unassigned',
                         $complaint->subject,
-                        $complaint->description
+                        Str::limit((string) $complaint->description, 80),
+                        $complaint->resolution_notes,
                     ];
                 }
             });
@@ -59,7 +63,7 @@ class CloseResolvedComplaints extends Command
 
         if ($count > 0) {
             $this->table(
-                ['Reference #', 'Department', 'Subject', 'Description'],
+                ['Reference #', 'Department', 'Subject', 'Description', 'Resolution Notes'],
                 $closedRows
             );
         }

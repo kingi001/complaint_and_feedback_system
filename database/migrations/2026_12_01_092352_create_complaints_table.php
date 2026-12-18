@@ -24,7 +24,10 @@ return new class extends Migration
 
             // Classification & Details
             $table->string('category', 100); // academics_exams, facilities_accommodation, finance_fees, customer_service_staff, ict_portal, other
-            $table->string('department', 120)->nullable();
+            $table->foreignId('department_id')
+                ->nullable()
+                ->constrained('departments')
+                ->nullOnDelete();
             $table->string('subject', 200);
             $table->text('description');
             $table->date('incident_date')->nullable();

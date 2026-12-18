@@ -216,10 +216,17 @@ new #[Title('Security settings')] class extends Component {
                             <h2 class="text-base font-extrabold leading-tight tracking-tight text-white">
                                 {{ __('Account Security & Access Protection') }}
                             </h2>
-                            <span
-                                class="inline-flex items-center rounded-full bg-[#F4C542]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider leading-none text-[#F4C542] ring-1 ring-[#F4C542]/30">
-                                {{ auth()->user()->role?->label() ?? 'Staff Officer' }}
-                            </span>
+                            @php
+                            $user = auth()->user();
+                            $role = $user?->role;
+                            $roleLabel = match (true) {
+                            is_object($role) && method_exists($role, 'label') => $role->label(),
+                            is_string($role) && filled($role) => \Illuminate\Support\Str::headline($role),
+                            method_exists($user, 'getRoleNames') && $user->getRoleNames()->isNotEmpty()
+                            => \Illuminate\Support\Str::headline($user->getRoleNames()->first()),
+                            default => 'Staff Officer',
+                            };
+                            @endphp
                         </div>
                         <p class="mt-0.5 text-xs leading-snug text-sky-100/85">
                             {{ __('Protect sensitive complaint dossiers, resolution notes, and institutional reports.')
@@ -227,7 +234,6 @@ new #[Title('Security settings')] class extends Component {
                         </p>
                     </div>
                 </div>
-
                 @if ($canManageTwoFactor)
                 <div
                     class="flex flex-row items-center justify-between gap-2 border-t border-white/10 pt-2 sm:flex-col sm:items-end sm:justify-center sm:gap-1 sm:border-t-0 sm:pt-0">

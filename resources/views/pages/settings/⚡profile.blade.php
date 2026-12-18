@@ -201,10 +201,17 @@ new #[Title('Profile Settings — Bandari Maritime Academy')] class extends Comp
                             <h2 class="truncate text-base font-extrabold leading-tight text-white">
                                 {{ auth()->user()->name }}
                             </h2>
-                            <span
-                                class="inline-flex items-center rounded-full bg-[#F4C542]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider leading-none text-[#F4C542] ring-1 ring-[#F4C542]/30">
-                                {{ auth()->user()->role?->label() ?? 'Staff Officer' }}
-                            </span>
+                            @php
+                            $user = auth()->user();
+                            $role = $user?->role;
+                            $roleLabel = match (true) {
+                            is_object($role) && method_exists($role, 'label') => $role->label(),
+                            is_string($role) && filled($role) => \Illuminate\Support\Str::headline($role),
+                            method_exists($user, 'getRoleNames') && $user->getRoleNames()->isNotEmpty()
+                            => \Illuminate\Support\Str::headline($user->getRoleNames()->first()),
+                            default => 'Staff Officer',
+                            };
+                            @endphp
                         </div>
                         <p class="mt-0.5 truncate text-xs leading-tight text-sky-200/90">
                             {{ auth()->user()->email }}

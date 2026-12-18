@@ -449,34 +449,35 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
         <!-- CONFIRMATION RECEIPT SCREEN                               -->
         <!-- ========================================================= -->
         <div
-            class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xl shadow-slate-200/60 transition-all duration-300">
-            <div class="h-1.5 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
+            class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-lg shadow-slate-200/50 transition-all duration-200">
+            <!-- Brand Accent Bar -->
+            <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
 
-            <div class="p-6 text-center sm:p-10">
+            <div class="p-5 text-center sm:p-7">
                 <!-- Success Icon -->
                 <div
-                    class="relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/25 ring-4 ring-emerald-50">
-                    <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                    class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/20 ring-4 ring-emerald-50">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.6">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
                 </div>
 
                 <!-- Status Pill -->
-                <div class="mt-5">
+                <div class="mt-3.5">
                     <span
-                        class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/90 px-3.5 py-1 text-xs font-bold text-emerald-700">
+                        class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-0.5 text-[11px] font-bold text-emerald-700">
                         <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                         Status: Submitted &amp; Logged
                     </span>
                 </div>
 
-                <h2 class="mt-3.5 text-2xl font-extrabold tracking-tight text-[#073B65] sm:text-3xl">
+                <h2 class="mt-2.5 text-xl font-extrabold tracking-tight text-[#073B65] sm:text-2xl">
                     Complaint Received
                 </h2>
 
-                <p class="mx-auto mt-2.5 max-w-lg text-xs leading-relaxed text-slate-500 sm:text-sm">
-                    Thank you for bringing this to our attention. Your submission has been assigned a unique tracking
-                    reference and routed to the appropriate department for review.
+                <p class="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-500">
+                    Your submission has been assigned a tracking reference and routed to the appropriate department for
+                    review.
                 </p>
 
                 <!-- Reference Number Box -->
@@ -503,14 +504,14 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                         this.copied = false;
                     }
                 }
-            }" class="mx-auto mt-7 max-w-md overflow-hidden rounded-2xl border border-sky-200/90 bg-gradient-to-b from-sky-50/80 via-white to-slate-50/60 shadow-sm">
-                    <div class="p-5 sm:p-6">
-                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#075985]">
+            }" class="mx-auto mt-5 max-w-md overflow-hidden rounded-xl border border-sky-200/90 bg-gradient-to-b from-sky-50/75 via-white to-slate-50/70 shadow-xs">
+                    <div class="px-4 py-4 sm:px-5">
+                        <p class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#075985]">
                             Your Complaint Reference Number
                         </p>
-                        <div class="mt-3 flex flex-wrap items-center justify-center gap-2.5">
+                        <div class="mt-2.5 flex flex-wrap items-center justify-center gap-2">
                             <span
-                                class="select-all rounded-xl border border-sky-200/80 bg-white px-4 py-2 font-mono text-lg font-extrabold tracking-wider text-[#073B65] shadow-sm sm:text-2xl">
+                                class="select-all rounded-lg border border-sky-200/80 bg-white px-3.5 py-1.5 font-mono text-base font-extrabold tracking-wider text-[#073B65] shadow-xs sm:text-xl">
                                 {{ $submittedReference }}
                             </span>
 
@@ -518,7 +519,7 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                                 :class="copied
                             ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                             : 'border-slate-200 bg-white text-[#073B65] hover:border-[#073B65] hover:bg-[#073B65] hover:text-white'"
-                                class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-bold shadow-sm transition-all duration-150 focus:outline-none focus:ring-4 focus:ring-[#019ed5]/15">
+                                class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold shadow-xs transition-all duration-150 focus:outline-none focus:ring-3 focus:ring-[#019ed5]/20">
                                 <svg x-show="!copied" class="h-3.5 w-3.5" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -534,7 +535,7 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                     </div>
 
                     <div
-                        class="border-t border-dashed border-sky-200/90 bg-sky-50/40 px-5 py-3 text-xs leading-relaxed text-slate-600">
+                        class="border-t border-dashed border-sky-200/90 bg-sky-50/45 px-4 py-2 text-[11px] leading-relaxed text-slate-600">
                         @if ($submittedAnonymously)
                         <span class="font-semibold text-[#073B65]">Anonymous Submission:</span>
                         Save this code now&mdash;it is the only way to check your progress.
@@ -545,17 +546,18 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                 </div>
 
                 <!-- Actions -->
-                <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <div class="mt-5 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
                     <a href="/complaints/track?ref={{ urlencode($submittedReference) }}" wire:navigate
-                        class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-6 py-3.5 text-xs font-bold text-white shadow-md shadow-[#073B65]/20 transition-all duration-150 hover:from-[#052e50] hover:to-[#073B65] sm:w-auto sm:text-sm">
+                        class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-5 py-2.5 text-xs font-bold text-white shadow-sm shadow-[#073B65]/20 transition hover:from-[#052e50] hover:to-[#073B65] sm:w-auto sm:text-sm">
                         <span>Track Complaint Progress</span>
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            stroke-width="2.2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                         </svg>
                     </a>
 
                     <button type="button" wire:click="submitAnother"
-                        class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-5 py-3.5 text-xs font-bold text-[#073B65] transition-all duration-150 hover:border-slate-300 hover:bg-slate-100 sm:w-auto sm:text-sm">
+                        class="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-xs font-bold text-[#073B65] transition hover:border-slate-300 hover:bg-slate-100 sm:w-auto sm:text-sm">
                         <span>Submit Another Complaint</span>
                     </button>
                 </div>

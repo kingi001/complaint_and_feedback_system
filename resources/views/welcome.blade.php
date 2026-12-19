@@ -221,30 +221,35 @@
                 </div>
 
                 <!-- SERVICE CARDS -->
-                <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <!-- SERVICE CARDS -->
+                <div class="grid grid-cols-1 gap-5 md:grid-cols-3 lg:gap-6">
 
                     <!-- COMPLAINT CARD -->
                     <article
-                        class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-[#073B65]/30 hover:shadow-xl hover:shadow-[#073B65]/10">
+                        class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm ring-1 ring-slate-900/[0.02] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#073B65]/35 hover:shadow-xl hover:shadow-[#073B65]/10">
 
                         <!-- Subtle Decorative Corner Glow -->
                         <div
-                            class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#073B65]/[0.03] transition-transform duration-500 group-hover:scale-150">
+                            class="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-[#073B65]/[0.04] transition-transform duration-500 group-hover:scale-150">
                         </div>
 
                         <!-- Top Accent Bar -->
-                        <div class="h-1.5 w-full bg-gradient-to-r from-[#073B65] to-[#075985]"></div>
+                        <div class="h-1.5 w-full bg-gradient-to-r from-[#073B65] via-[#0a4d82] to-[#075985]"></div>
 
                         <div class="relative flex flex-1 flex-col p-6 sm:p-7">
 
                             <!-- Icon & Eyebrow Pill -->
                             <div class="flex items-center justify-between gap-2">
-                                <div
-                                    class="flex h-12 w-12 items-center justify-center rounded-xl bg-sky-50 text-[#073B65] shadow-sm ring-1 ring-sky-100 transition-all duration-300 group-hover:scale-105 group-hover:bg-[#073B65] group-hover:text-white group-hover:ring-[#073B65]">
-                                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                    </svg>
+                                <div class="flex items-center gap-3">
+                                    <div
+                                        class="flex h-12 w-12 items-center justify-center rounded-xl bg-sky-50 text-[#073B65] shadow-sm ring-1 ring-sky-100 transition-all duration-300 group-hover:scale-105 group-hover:bg-[#073B65] group-hover:text-white group-hover:ring-[#073B65]">
+                                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                            aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                        </svg>
+                                    </div>
+                                    <span class="text-[11px] font-extrabold tracking-widest text-slate-300">01</span>
                                 </div>
 
                                 <span
@@ -266,32 +271,38 @@
 
                             <!-- Feature Checklist -->
                             <ul
-                                class="mt-4 space-y-1.5 border-t border-slate-100 pt-4 text-xs font-medium text-slate-500">
+                                class="mt-5 space-y-2 border-t border-slate-100 pt-4 text-xs font-medium text-slate-600">
                                 <li class="flex items-center gap-2">
-                                    <svg class="h-3.5 w-3.5 shrink-0 text-[#073B65]" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                            d="M5 13l4 4L19 7" />
-                                    </svg>
+                                    <span
+                                        class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-sky-50 text-[#073B65]">
+                                        <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                            aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                                                d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    </span>
                                     <span>Generates instant tracking reference</span>
                                 </li>
                                 <li class="flex items-center gap-2">
-                                    <svg class="h-3.5 w-3.5 shrink-0 text-[#073B65]" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                            d="M5 13l4 4L19 7" />
-                                    </svg>
+                                    <span
+                                        class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-sky-50 text-[#073B65]">
+                                        <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                            aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                                                d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    </span>
                                     <span>Anonymous submission supported</span>
                                 </li>
                             </ul>
 
                             <!-- CTA Button -->
-                            <a href="/complaints/create"
-                                class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#073B65] px-5 py-3 text-sm font-bold text-white shadow-sm transition-all duration-200 hover:bg-[#052e50] hover:shadow focus:outline-none focus:ring-4 focus:ring-sky-100">
+                            <a href="{{ url('/complaints/create') }}" wire:navigate
+                                class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-5 py-3 text-sm font-bold text-white shadow-sm transition-all duration-200 hover:from-[#052e50] hover:to-[#073B65] hover:shadow-md focus:outline-none focus-visible:ring-4 focus-visible:ring-sky-200">
                                 <span>Submit a Complaint</span>
-                                <svg class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                <svg class="h-4 w-4 text-[#F4C542] transition-transform duration-200 group-hover:translate-x-1"
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
                                         d="M13 7l5 5m0 0l-5 5m5-5H6" />
                                 </svg>
                             </a>
@@ -301,11 +312,11 @@
 
                     <!-- FEEDBACK CARD -->
                     <article
-                        class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-[#019ed5]/40 hover:shadow-xl hover:shadow-[#019ed5]/10">
+                        class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm ring-1 ring-slate-900/[0.02] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#019ed5]/45 hover:shadow-xl hover:shadow-[#019ed5]/10">
 
                         <!-- Subtle Decorative Corner Glow -->
                         <div
-                            class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#019ed5]/[0.05] transition-transform duration-500 group-hover:scale-150">
+                            class="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-[#019ed5]/[0.06] transition-transform duration-500 group-hover:scale-150">
                         </div>
 
                         <!-- Top Accent Bar -->
@@ -315,12 +326,16 @@
 
                             <!-- Icon & Eyebrow Pill -->
                             <div class="flex items-center justify-between gap-2">
-                                <div
-                                    class="flex h-12 w-12 items-center justify-center rounded-xl bg-sky-50 text-[#019ed5] shadow-sm ring-1 ring-sky-100 transition-all duration-300 group-hover:scale-105 group-hover:bg-[#019ed5] group-hover:text-white group-hover:ring-[#019ed5]">
-                                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                            d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                                    </svg>
+                                <div class="flex items-center gap-3">
+                                    <div
+                                        class="flex h-12 w-12 items-center justify-center rounded-xl bg-sky-50 text-[#019ed5] shadow-sm ring-1 ring-sky-100 transition-all duration-300 group-hover:scale-105 group-hover:bg-[#019ed5] group-hover:text-white group-hover:ring-[#019ed5]">
+                                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                            aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                                        </svg>
+                                    </div>
+                                    <span class="text-[11px] font-extrabold tracking-widest text-slate-300">02</span>
                                 </div>
 
                                 <span
@@ -342,32 +357,38 @@
 
                             <!-- Feature Checklist -->
                             <ul
-                                class="mt-4 space-y-1.5 border-t border-slate-100 pt-4 text-xs font-medium text-slate-500">
+                                class="mt-5 space-y-2 border-t border-slate-100 pt-4 text-xs font-medium text-slate-600">
                                 <li class="flex items-center gap-2">
-                                    <svg class="h-3.5 w-3.5 shrink-0 text-[#019ed5]" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                            d="M5 13l4 4L19 7" />
-                                    </svg>
-                                    <span>Compliments, suggestions & ratings</span>
+                                    <span
+                                        class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-sky-50 text-[#019ed5]">
+                                        <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                            aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                                                d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    </span>
+                                    <span>Compliments, suggestions &amp; ratings</span>
                                 </li>
                                 <li class="flex items-center gap-2">
-                                    <svg class="h-3.5 w-3.5 shrink-0 text-[#019ed5]" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                            d="M5 13l4 4L19 7" />
-                                    </svg>
+                                    <span
+                                        class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-sky-50 text-[#019ed5]">
+                                        <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                            aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                                                d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    </span>
                                     <span>Quick 1-minute submission</span>
                                 </li>
                             </ul>
 
                             <!-- CTA Button -->
-                            <a href="/feedback/create"
-                                class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-[#019ed5] bg-white px-5 py-2.5 text-sm font-bold text-[#075985] transition-all duration-200 hover:bg-[#019ed5] hover:text-white hover:shadow focus:outline-none focus:ring-4 focus:ring-sky-100">
+                            <a href="{{ url('/feedback/create') }}" wire:navigate
+                                class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#019ed5]/40 bg-sky-50/70 px-5 py-3 text-sm font-bold text-[#073B65] shadow-xs transition-all duration-200 hover:border-[#019ed5] hover:bg-[#019ed5] hover:text-white hover:shadow-md focus:outline-none focus-visible:ring-4 focus-visible:ring-sky-200">
                                 <span>Give Feedback</span>
                                 <svg class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
                                         d="M13 7l5 5m0 0l-5 5m5-5H6" />
                                 </svg>
                             </a>
@@ -377,11 +398,11 @@
 
                     <!-- TRACK COMPLAINT CARD -->
                     <article
-                        class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-300/70 hover:shadow-xl hover:shadow-amber-500/10">
+                        class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm ring-1 ring-slate-900/[0.02] transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-300/80 hover:shadow-xl hover:shadow-amber-500/10">
 
                         <!-- Subtle Decorative Corner Glow -->
                         <div
-                            class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-amber-400/[0.06] transition-transform duration-500 group-hover:scale-150">
+                            class="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-amber-400/[0.07] transition-transform duration-500 group-hover:scale-150">
                         </div>
 
                         <!-- Top Accent Bar -->
@@ -391,12 +412,16 @@
 
                             <!-- Icon & Eyebrow Pill -->
                             <div class="flex items-center justify-between gap-2">
-                                <div
-                                    class="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-600 shadow-sm ring-1 ring-amber-200/70 transition-all duration-300 group-hover:scale-105 group-hover:bg-amber-500 group-hover:text-white group-hover:ring-amber-500">
-                                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                    </svg>
+                                <div class="flex items-center gap-3">
+                                    <div
+                                        class="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-600 shadow-sm ring-1 ring-amber-200/70 transition-all duration-300 group-hover:scale-105 group-hover:bg-amber-500 group-hover:text-white group-hover:ring-amber-500">
+                                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                            aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                    </div>
+                                    <span class="text-[11px] font-extrabold tracking-widest text-slate-300">03</span>
                                 </div>
 
                                 <span
@@ -418,32 +443,38 @@
 
                             <!-- Feature Checklist -->
                             <ul
-                                class="mt-4 space-y-1.5 border-t border-slate-100 pt-4 text-xs font-medium text-slate-500">
+                                class="mt-5 space-y-2 border-t border-slate-100 pt-4 text-xs font-medium text-slate-600">
                                 <li class="flex items-center gap-2">
-                                    <svg class="h-3.5 w-3.5 shrink-0 text-amber-500" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                            d="M5 13l4 4L19 7" />
-                                    </svg>
+                                    <span
+                                        class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-600">
+                                        <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                            aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                                                d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    </span>
                                     <span>Real-time resolution status updates</span>
                                 </li>
                                 <li class="flex items-center gap-2">
-                                    <svg class="h-3.5 w-3.5 shrink-0 text-amber-500" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                            d="M5 13l4 4L19 7" />
-                                    </svg>
+                                    <span
+                                        class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-600">
+                                        <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                            aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                                                d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    </span>
                                     <span>Requires your reference number</span>
                                 </li>
                             </ul>
 
                             <!-- CTA Button -->
-                            <a href="/complaints/track"
-                                class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F4C542] to-amber-400 px-5 py-3 text-sm font-bold text-[#073B65] shadow-sm transition-all duration-200 hover:from-amber-400 hover:to-amber-500 hover:shadow focus:outline-none focus:ring-4 focus:ring-amber-100">
+                            <a href="{{ url('/complaints/track') }}" wire:navigate
+                                class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F4C542] to-amber-400 px-5 py-3 text-sm font-bold text-[#073B65] shadow-sm transition-all duration-200 hover:from-amber-400 hover:to-amber-500 hover:shadow-md focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-200">
                                 <span>Track Complaint</span>
                                 <svg class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
                                         d="M13 7l5 5m0 0l-5 5m5-5H6" />
                                 </svg>
                             </a>
@@ -455,31 +486,31 @@
 
             </section>
 
-            <!-- PRIVACY & TRUST SECTION -->
-            <section aria-label="Confidentiality and Privacy Assurance" class="mt-12 sm:mt-12">
+            {{--
+            <!-- PRIVACY & TRUST SECTION --> --}}
+            <section aria-label="Confidentiality and Privacy Assurance" class="mt-10 sm:mt-12">
                 <div
-                    class="group relative overflow-hidden rounded-xl border border-sky-200/85 bg-gradient-to-br from-white via-sky-50/60 to-slate-50 shadow-2xs transition-all duration-200 hover:border-[#019ed5]/45 hover:shadow-xs">
+                    class="group relative overflow-hidden rounded-2xl border border-sky-200/90 bg-gradient-to-br from-white via-sky-50/70 to-slate-50 shadow-sm ring-1 ring-slate-900/[0.03] transition-all duration-200 hover:border-[#019ed5]/50 hover:shadow-md hover:shadow-[#073B65]/[0.06]">
 
                     <!-- Top Tri-Color Accent Strip -->
                     <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
 
                     <!-- Subtle Decorative Corner Glow -->
-                    <div
-                        class="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-[#019ed5]/[0.08] blur-xl transition-transform duration-300 group-hover:scale-125">
-                    </div>
+                    <div class="pointer-events-none absolute -bottom-12 -right-12 h-36 w-36 rounded-full bg-[#019ed5]/[0.08] blur-2xl transition-transform duration-300 group-hover:scale-125"
+                        aria-hidden="true"></div>
 
                     <div
-                        class="relative flex flex-col items-center gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-3.5">
+                        class="relative flex flex-col items-center gap-3.5 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
 
                         <!-- Left Content: Shield Icon + Copy -->
                         <div
-                            class="flex flex-col items-center gap-3 text-center sm:flex-row sm:items-start sm:text-left">
+                            class="flex flex-col items-center gap-3.5 text-center sm:flex-row sm:items-start sm:text-left">
 
                             <!-- Shield Icon Badge -->
                             <div
-                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#073B65] to-[#0a4d82] text-white shadow-2xs ring-2 ring-sky-100 transition-transform duration-200 group-hover:scale-105">
+                                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#073B65] to-[#0a4d82] text-white shadow-sm ring-2 ring-sky-100 transition-transform duration-200 group-hover:scale-105">
                                 <svg class="h-5 w-5 text-[#F4C542] transition-transform duration-200 group-hover:scale-110"
-                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
                                         d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                                 </svg>
@@ -488,59 +519,59 @@
                             <div class="min-w-0">
                                 <!-- Eyebrow Badge -->
                                 <div
-                                    class="inline-flex items-center gap-1 rounded-full border border-sky-200/80 bg-sky-100/70 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider leading-none text-[#075985]">
-                                    <span class="relative flex h-1.5 w-1.5">
+                                    class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/90 bg-sky-100/75 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider leading-none text-[#075985]">
+                                    <span class="relative flex h-1.5 w-1.5" aria-hidden="true">
                                         <span
                                             class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#019ed5] opacity-75"></span>
                                         <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#019ed5]"></span>
                                     </span>
-                                    <span>Confidentiality &amp; Assurance</span>
+                                    <span>{{ __('Confidentiality & Assurance') }}</span>
                                 </div>
 
                                 <h3
-                                    class="mt-1 text-sm font-extrabold leading-tight tracking-tight text-[#073B65] sm:text-base">
-                                    Your Privacy &amp; Voice Matter
+                                    class="mt-1.5 text-sm font-extrabold leading-tight tracking-tight text-[#073B65] sm:text-base">
+                                    {{ __('Your Privacy & Voice Matter') }}
                                 </h3>
 
-                                <p class="mt-0.5 max-w-2xl text-xs leading-snug text-slate-600">
-                                    Submit a complaint or feedback anonymously. Every entry is treated with strict
-                                    confidentiality and routed directly to the responsible office.
+                                <p class="mt-0.5 max-w-2xl text-xs leading-relaxed text-slate-600">
+                                    {{ __('Submit a complaint or feedback anonymously. Every entry is treated with
+                                    strict confidentiality and routed directly to the responsible office.') }}
                                 </p>
                             </div>
 
                         </div>
 
                         <!-- Right Content: Structured Trust Pills -->
-                        <div class="flex shrink-0 flex-wrap items-center justify-center gap-1.5 sm:justify-end">
+                        <div class="flex shrink-0 flex-wrap items-center justify-center gap-2 sm:justify-end">
 
                             <span
-                                class="inline-flex items-center gap-1 rounded-full border border-sky-200/90 bg-white px-2.5 py-1 text-[11px] font-bold leading-none text-[#073B65] shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:border-[#019ed5] hover:bg-sky-50/50">
-                                <svg class="h-3 w-3 text-[#019ed5]" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
+                                class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/90 bg-white px-3 py-1 text-[11px] font-bold leading-none text-[#073B65] shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:border-[#019ed5] hover:bg-sky-50/60">
+                                <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                         d="M5 13l4 4L19 7" />
                                 </svg>
-                                <span>Anonymous Option</span>
+                                <span>{{ __('Anonymous Option') }}</span>
                             </span>
 
                             <span
-                                class="inline-flex items-center gap-1 rounded-full border border-sky-200/90 bg-white px-2.5 py-1 text-[11px] font-bold leading-none text-[#073B65] shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:border-[#019ed5] hover:bg-sky-50/50">
-                                <svg class="h-3 w-3 text-[#019ed5]" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
+                                class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/90 bg-white px-3 py-1 text-[11px] font-bold leading-none text-[#073B65] shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:border-[#019ed5] hover:bg-sky-50/60">
+                                <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                         d="M5 13l4 4L19 7" />
                                 </svg>
-                                <span>Responsible Handling</span>
+                                <span>{{ __('Responsible Handling') }}</span>
                             </span>
 
                             <span
-                                class="inline-flex items-center gap-1 rounded-full border border-sky-200/90 bg-white px-2.5 py-1 text-[11px] font-bold leading-none text-[#073B65] shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:border-[#019ed5] hover:bg-sky-50/50">
-                                <svg class="h-3 w-3 text-emerald-600" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
+                                class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/90 bg-white px-3 py-1 text-[11px] font-bold leading-none text-[#073B65] shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-emerald-50/50">
+                                <svg class="h-3.5 w-3.5 text-emerald-600" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                         d="M5 13l4 4L19 7" />
                                 </svg>
-                                <span>Service Improvement</span>
+                                <span>{{ __('Service Improvement') }}</span>
                             </span>
                         </div>
                     </div>

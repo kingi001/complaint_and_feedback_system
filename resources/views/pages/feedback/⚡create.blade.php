@@ -381,17 +381,29 @@ new class extends Component
         </div>
         @else
         <form wire:submit="submit" class="space-y-6" novalidate>
+            @php
+            $ratingLabels = [
+            1 => 'Poor',
+            2 => 'Fair',
+            3 => 'Good',
+            4 => 'Very Good',
+            5 => 'Excellent',
+            ];
+            $stepOneComplete = filled($feedback_type) && filled(trim((string) ($message ?? '')));
+            $stepTwoComplete = $is_anonymous || (filled(trim((string) ($submitter_name ?? ''))) && filled(trim((string)
+            ($submitter_email ?? ''))));
+            @endphp
 
             <!-- 1. COMPACT FEEDBACK TYPE & EXPERIENCE RATING -->
             <div
-                class="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:border-slate-300/80">
-                <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#0a4d82] to-[#019ed5]"></div>
+                class="group overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm ring-1 ring-slate-900/[0.02] transition-all duration-200 hover:border-[#019ed5]/40 hover:shadow-md hover:shadow-slate-900/[0.04]">
+                <div class="h-1.5 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
 
-                <div class="p-4 sm:p-5">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
-                        <div class="flex items-center gap-2.5">
+                <div class="p-4 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div class="flex items-center gap-3">
                             <div
-                                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#073B65] to-[#0b4f85] text-xs font-extrabold tracking-wider text-white shadow-xs">
+                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#073B65] to-[#019ed5] text-xs font-extrabold tracking-wider text-white shadow-sm shadow-[#073B65]/20">
                                 01
                             </div>
                             <div>
@@ -399,54 +411,68 @@ new class extends Component
                                     <h3 class="text-sm font-extrabold tracking-tight text-[#073B65] sm:text-base">
                                         Feedback Type &amp; Rating
                                     </h3>
+                                    @if ($stepOneComplete)
                                     <span
-                                        class="hidden rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 sm:inline-block">
+                                        class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200/80">
+                                        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                            stroke-width="2.5">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="m4.5 12.75 6 6 9-13.5" />
+                                        </svg>
+                                        Ready
+                                    </span>
+                                    @else
+                                    <span
+                                        class="rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-[#075985] ring-1 ring-sky-200/70">
                                         Step 1
                                     </span>
+                                    @endif
                                 </div>
                                 <p class="mt-0.5 text-[11px] text-slate-500">
-                                    Select feedback type and optionally rate your experience.
+                                    Choose a category, optionally rate your experience, and share details.
                                 </p>
                             </div>
                         </div>
 
                         <span
-                            class="inline-flex items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                            class="inline-flex items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-[10px] font-semibold text-slate-600">
                             <span class="text-rose-600">*</span> Required fields
                         </span>
                     </div>
 
                     <!-- Feedback Category -->
-                    <div class="mt-3.5">
+                    <div class="mt-4">
                         <div class="mb-2 flex items-center justify-between">
-                            <span class="text-[11px] font-bold text-[#073B65]">
+                            <span class="text-[11px] font-bold uppercase tracking-wide text-[#073B65]">
                                 Feedback Category <span class="text-rose-600">*</span>
                             </span>
                             <span class="text-[10px] font-medium text-slate-400">
-                                Choose one option
+                                Select one option
                             </span>
                         </div>
 
                         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup"
                             aria-label="Feedback category">
                             @foreach ($this->feedbackTypes as $value => $label)
+                            @php $isSelected = $feedback_type === $value; @endphp
                             <label
-                                class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition-all duration-150 focus-within:ring-3 focus-within:ring-[#019ed5]/15 {{ $feedback_type === $value ? 'border-[#019ed5] bg-sky-50/80 text-[#073B65] ring-2 ring-[#019ed5]/15' : 'border-slate-200 bg-slate-50/50 text-slate-600 hover:border-slate-300 hover:bg-white' }}">
+                                class="flex cursor-pointer items-center justify-between gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-bold transition-all duration-150 focus-within:ring-3 focus-within:ring-[#019ed5]/20 {{ $isSelected ? 'border-[#019ed5] bg-gradient-to-r from-sky-50/90 to-white text-[#073B65] shadow-2xs ring-2 ring-[#019ed5]/15' : 'border-slate-200 bg-slate-50/50 text-slate-600 hover:border-slate-300 hover:bg-white' }}">
                                 <span class="flex min-w-0 items-center gap-2.5">
                                     <input type="radio" wire:model.live="feedback_type" value="{{ $value }}"
                                         class="sr-only" />
                                     <span
-                                        class="h-2 w-2 shrink-0 rounded-full transition {{ $feedback_type === $value ? 'bg-[#019ed5] ring-3 ring-[#019ed5]/20' : 'bg-slate-300' }}"></span>
+                                        class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition {{ $isSelected ? 'border-[#019ed5] bg-[#019ed5]' : 'border-slate-300 bg-white' }}">
+                                        @if ($isSelected)
+                                        <span class="h-1.5 w-1.5 rounded-full bg-white"></span>
+                                        @endif
+                                    </span>
                                     <span class="truncate">{{ $label }}</span>
                                 </span>
 
-                                @if ($feedback_type === $value)
+                                @if ($isSelected)
                                 <span
-                                    class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#019ed5] text-white">
-                                    <svg class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                                        stroke-width="3">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                                    </svg>
+                                    class="rounded-md bg-[#073B65] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#F4C542]">
+                                    Selected
                                 </span>
                                 @endif
                             </label>
@@ -465,34 +491,29 @@ new class extends Component
                         @enderror
                     </div>
 
-                    <!-- Compact Star Rating Strip -->
-                    @php
-                    $ratingLabels = [
-                    1 => 'Poor',
-                    2 => 'Fair',
-                    3 => 'Good',
-                    4 => 'Very Good',
-                    5 => 'Excellent',
-                    ];
-                    @endphp
-                    <div
-                        class="mt-3.5 flex flex-col gap-2 rounded-xl border border-slate-200/70 bg-slate-50/60 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                    <!-- Star Rating Strip with Hover Preview -->
+                    <div x-data="{ hoverRating: 0, currentRating: @entangle('rating').live }"
+                        x-on:mouseleave="hoverRating = 0"
+                        class="mt-4 flex flex-col gap-2.5 rounded-xl border border-slate-200/80 bg-gradient-to-r from-slate-50/90 via-white to-amber-50/30 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                         <div class="flex items-center gap-2">
-                            <span class="text-[11px] font-bold text-[#073B65]">
+                            <span class="text-[11px] font-bold uppercase tracking-wide text-[#073B65]">
                                 Overall Experience Rating
                             </span>
                             <span
-                                class="rounded bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-500 ring-1 ring-slate-200/80">
+                                class="rounded-md bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 ring-1 ring-slate-200/80">
                                 Optional
                             </span>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-1.5">
                             @for ($star = 1; $star <= 5; $star++) <button type="button"
-                                wire:click="setRating({{ $star }})"
+                                wire:click="setRating({{ $star }})" x-on:mouseenter="hoverRating = {{ $star }}"
                                 aria-label="Rate {{ $star }} out of 5 ({{ $ratingLabels[$star] }})"
                                 aria-pressed="{{ ($rating ?? 0) >= $star ? 'true' : 'false' }}"
-                                class="group/star flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border transition-all duration-150 focus:outline-none focus-visible:ring-3 focus-visible:ring-amber-300/40 {{ ($rating ?? 0) >= $star ? 'border-amber-300 bg-amber-50 text-[#F4C542] shadow-2xs' : 'border-slate-200 bg-white text-slate-300 hover:border-amber-200 hover:bg-amber-50/50 hover:text-amber-300' }}">
+                                class="group/star flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border transition-all duration-150 focus:outline-none focus-visible:ring-3 focus-visible:ring-amber-300/50"
+                                :class="(hoverRating || currentRating || 0) >= {{ $star }}
+                                ? 'border-amber-300 bg-amber-50 text-[#F4C542] shadow-2xs scale-[1.03]'
+                                : 'border-slate-200 bg-white text-slate-300 hover:border-amber-200 hover:bg-amber-50/50 hover:text-amber-300'">
                                 <svg class="h-4 w-4 fill-current transition-transform duration-150 group-hover/star:scale-110"
                                     viewBox="0 0 20 20">
                                     <path
@@ -501,34 +522,39 @@ new class extends Component
                                 </button>
                                 @endfor
 
-                                @if ($rating)
-                                <span
-                                    class="ml-1 inline-flex items-center gap-1 rounded-full border border-amber-200/90 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
-                                    <span>{{ $rating }}/5</span>
-                                    <span class="text-amber-400">&bull;</span>
-                                    <span>{{ $ratingLabels[$rating] ?? '' }}</span>
-                                </span>
-                                <button type="button" wire:click="$set('rating', null)"
-                                    class="cursor-pointer px-1 text-[11px] font-semibold text-slate-400 transition hover:text-slate-700 hover:underline">
-                                    Clear
-                                </button>
-                                @else
-                                <span class="ml-1 text-[11px] font-medium text-slate-400">Tap a star</span>
-                                @endif
+                                <template x-if="hoverRating > 0 || currentRating">
+                                    <div class="ml-1 flex items-center gap-1.5">
+                                        <span
+                                            class="inline-flex items-center gap-1 rounded-full border border-amber-200/90 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                                            <span x-text="`${hoverRating || currentRating}/5`"></span>
+                                            <span class="text-amber-400">&bull;</span>
+                                            <span
+                                                x-text="{1:'Poor',2:'Fair',3:'Good',4:'Very Good',5:'Excellent'}[hoverRating || currentRating] || ''"></span>
+                                        </span>
+                                        @if ($rating)
+                                        <button type="button" wire:click="$set('rating', null)"
+                                            class="cursor-pointer px-1 text-[11px] font-semibold text-slate-400 transition hover:text-slate-700 hover:underline">
+                                            Clear
+                                        </button>
+                                        @endif
+                                    </div>
+                                </template>
+                                <template x-if="!hoverRating && !currentRating">
+                                    <span class="ml-1 text-[11px] font-medium text-slate-400">Tap a star</span>
+                                </template>
                         </div>
                     </div>
 
                     <!-- Department, Subject & Message -->
-                    <div class="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div class="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                         <div>
                             <label for="department_id"
                                 class="flex items-center justify-between text-[11px] font-bold text-[#073B65]">
                                 <span>Department / Service Area</span>
-                                <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
-                                    Optional
-                                </span>
+                                <span
+                                    class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">Optional</span>
                             </label>
-                            <div class="relative mt-1">
+                            <div class="relative mt-1.5">
                                 <div
                                     class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
@@ -538,7 +564,7 @@ new class extends Component
                                     </svg>
                                 </div>
                                 <select id="department_id" wire:model="department_id"
-                                    class="block w-full appearance-none rounded-xl border @error('department_id') border-rose-400 bg-rose-50/40 @else border-slate-200 bg-slate-50/60 hover:border-slate-300 @enderror py-2 pl-9 pr-8 text-xs text-slate-800 transition-all duration-150 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm">
+                                    class="block w-full appearance-none rounded-xl border @error('department_id') border-rose-400 bg-rose-50/40 @else border-slate-200 bg-slate-50/60 hover:border-slate-300 @enderror py-2.5 pl-9 pr-8 text-xs text-slate-800 transition-all duration-150 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm">
                                     <option value="">Select department...</option>
                                     @foreach ($this->departments as $dept)
                                     <option value="{{ $dept->id }}">{{ $dept->name }}</option>
@@ -554,11 +580,6 @@ new class extends Component
                             </div>
                             @error('department_id')
                             <p class="mt-1 flex items-center gap-1 text-[11px] font-semibold text-rose-600">
-                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fill-rule="evenodd"
-                                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                                        clip-rule="evenodd" />
-                                </svg>
                                 {{ $message }}
                             </p>
                             @enderror
@@ -568,11 +589,10 @@ new class extends Component
                             <label for="subject"
                                 class="flex items-center justify-between text-[11px] font-bold text-[#073B65]">
                                 <span>Topic / Short Title</span>
-                                <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
-                                    Optional
-                                </span>
+                                <span
+                                    class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">Optional</span>
                             </label>
-                            <div class="relative mt-1">
+                            <div class="relative mt-1.5">
                                 <div
                                     class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
@@ -583,42 +603,31 @@ new class extends Component
                                 </div>
                                 <input id="subject" type="text" wire:model="subject" maxlength="200"
                                     placeholder="e.g. Extended study room hours"
-                                    class="block w-full rounded-xl border @error('subject') border-rose-400 bg-rose-50/40 @else border-slate-200 bg-slate-50/60 hover:border-slate-300 @enderror py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 transition-all duration-150 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm" />
+                                    class="block w-full rounded-xl border @error('subject') border-rose-400 bg-rose-50/40 @else border-slate-200 bg-slate-50/60 hover:border-slate-300 @enderror py-2.5 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 transition-all duration-150 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm" />
                             </div>
                             @error('subject')
                             <p class="mt-1 flex items-center gap-1 text-[11px] font-semibold text-rose-600">
-                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fill-rule="evenodd"
-                                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                                        clip-rule="evenodd" />
-                                </svg>
                                 {{ $message }}
                             </p>
                             @enderror
                         </div>
 
-                        <div class="sm:col-span-2" x-data="{ count: $wire.message ? $wire.message.length : 0 }">
+                        <div class="sm:col-span-2" x-data="{ text: @entangle('message').live }">
                             <div class="flex items-center justify-between">
                                 <label for="message" class="block text-[11px] font-bold text-[#073B65]">
                                     Your Feedback <span class="text-rose-600">*</span>
                                 </label>
                                 <span
-                                    class="rounded px-2 py-0.5 text-[10px] font-semibold tabular-nums transition-colors"
-                                    :class="count >= 2850 ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200' : 'bg-slate-100 text-slate-500'">
-                                    <span x-text="count.toLocaleString()">0</span> / 3,000 chars
+                                    class="rounded-md px-2 py-0.5 text-[10px] font-semibold tabular-nums transition-colors"
+                                    :class="(text?.length || 0) >= 2850 ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200' : 'bg-slate-100 text-slate-500'">
+                                    <span x-text="(text?.length || 0).toLocaleString()">0</span> / 3,000 chars
                                 </span>
                             </div>
-                            <textarea id="message" rows="3" maxlength="3000" wire:model="message"
-                                x-on:input="count = $event.target.value.length"
+                            <textarea id="message" rows="4" maxlength="3000" wire:model.live.debounce.150ms="message"
                                 placeholder="Share your idea, appreciation, or observation..."
-                                class="mt-1 block w-full rounded-xl border @error('message') border-rose-400 bg-rose-50/40 @else border-slate-200 bg-slate-50/60 hover:border-slate-300 @enderror px-3 py-2 text-xs leading-relaxed text-slate-800 placeholder:text-slate-400 transition-all duration-150 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm"></textarea>
+                                class="mt-1.5 block w-full rounded-xl border @error('message') border-rose-400 bg-rose-50/40 @else border-slate-200 bg-slate-50/60 hover:border-slate-300 @enderror px-3.5 py-2.5 text-xs leading-relaxed text-slate-800 placeholder:text-slate-400 transition-all duration-150 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm"></textarea>
                             @error('message')
                             <p class="mt-1 flex items-center gap-1 text-[11px] font-semibold text-rose-600">
-                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fill-rule="evenodd"
-                                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                                        clip-rule="evenodd" />
-                                </svg>
                                 {{ $message }}
                             </p>
                             @enderror
@@ -629,14 +638,14 @@ new class extends Component
 
             <!-- 2. COMPACT SUBMITTER & PRIVACY -->
             <div
-                class="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:border-slate-300/80">
-                <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#0a4d82] to-[#019ed5]"></div>
+                class="group overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm ring-1 ring-slate-900/[0.02] transition-all duration-200 hover:border-[#019ed5]/40 hover:shadow-md hover:shadow-slate-900/[0.04]">
+                <div class="h-1.5 w-full bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#F4C542]"></div>
 
-                <div class="p-4 sm:p-5">
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
-                        <div class="flex items-center gap-2.5">
+                <div class="p-4 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div class="flex items-center gap-3">
                             <div
-                                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#073B65] to-[#0b4f85] text-xs font-extrabold tracking-wider text-white shadow-xs">
+                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#073B65] to-[#019ed5] text-xs font-extrabold tracking-wider text-white shadow-sm shadow-[#073B65]/20">
                                 02
                             </div>
                             <div>
@@ -644,14 +653,21 @@ new class extends Component
                                     <h3 class="text-sm font-extrabold tracking-tight text-[#073B65] sm:text-base">
                                         Submitter &amp; Privacy
                                     </h3>
+                                    @if ($stepTwoComplete)
                                     <span
-                                        class="hidden rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 sm:inline-block">
+                                        class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200/80">
+                                        Ready
+                                    </span>
+                                    @else
+                                    <span
+                                        class="rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-[#075985] ring-1 ring-sky-200/70">
                                         Step 2
                                     </span>
+                                    @endif
                                     @if ($is_anonymous)
                                     <span
-                                        class="inline-flex items-center gap-1 rounded-full bg-[#073B65]/10 px-2 py-0.5 text-[10px] font-bold text-[#073B65]">
-                                        <span class="h-1.5 w-1.5 rounded-full bg-[#019ed5]"></span>
+                                        class="inline-flex items-center gap-1 rounded-full bg-[#073B65] px-2 py-0.5 text-[10px] font-bold text-[#F4C542]">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-[#38bdf8]"></span>
                                         Anonymous Active
                                     </span>
                                     @endif
@@ -665,10 +681,10 @@ new class extends Component
                         </div>
 
                         <div role="group" aria-label="Feedback privacy mode"
-                            class="flex items-center rounded-xl border border-slate-200/90 bg-slate-100/80 p-0.5">
+                            class="flex items-center rounded-xl border border-slate-200/90 bg-slate-100/90 p-0.5">
                             <button type="button" wire:click="$set('is_anonymous', false)"
                                 aria-pressed="{{ ! $is_anonymous ? 'true' : 'false' }}"
-                                class="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all duration-150 {{ ! $is_anonymous ? 'bg-white text-[#073B65] shadow-2xs ring-1 ring-slate-200/60' : 'text-slate-500 hover:text-slate-700' }}">
+                                class="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all duration-150 {{ ! $is_anonymous ? 'bg-white text-[#073B65] shadow-2xs ring-1 ring-slate-200/70' : 'text-slate-500 hover:text-slate-700' }}">
                                 <svg class="h-3.5 w-3.5 {{ ! $is_anonymous ? 'text-[#019ed5]' : 'text-slate-400' }}"
                                     fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -680,7 +696,7 @@ new class extends Component
                             <button type="button" wire:click="$set('is_anonymous', true)"
                                 aria-pressed="{{ $is_anonymous ? 'true' : 'false' }}"
                                 class="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all duration-150 {{ $is_anonymous ? 'bg-[#073B65] text-white shadow-2xs' : 'text-slate-500 hover:text-slate-700' }}">
-                                <svg class="h-3.5 w-3.5 {{ $is_anonymous ? 'text-[#019ed5]' : 'text-slate-400' }}"
+                                <svg class="h-3.5 w-3.5 {{ $is_anonymous ? 'text-[#F4C542]' : 'text-slate-400' }}"
                                     fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
@@ -692,20 +708,19 @@ new class extends Component
 
                     @if ($is_anonymous)
                     <div
-                        class="mt-3 flex items-start gap-2.5 rounded-xl border border-[#019ed5]/25 bg-gradient-to-r from-[#073B65]/[0.04] via-[#019ed5]/[0.06] to-slate-50 px-3.5 py-2.5">
+                        class="mt-4 flex items-start gap-3 rounded-xl border border-[#019ed5]/30 bg-gradient-to-r from-[#073B65]/[0.05] via-[#019ed5]/[0.07] to-amber-50/40 px-4 py-3">
                         <div
-                            class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#073B65] text-white">
-                            <svg class="h-4 w-4 text-[#38bdf8]" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                            class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#073B65] text-white">
+                            <svg class="h-4 w-4 text-[#F4C542]" fill="none" viewBox="0 0 24 24" stroke-width="2"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
                             </svg>
                         </div>
                         <div class="min-w-0 flex-1 text-xs text-slate-600">
-                            <span class="font-extrabold uppercase tracking-wide text-[#073B65]">Anonymous Feedback
-                                Protection Enabled:</span>
-                            Your name and email address are not collected or stored. Any general role selected below is
-                            used only for aggregate service insights.
+                            <span class="font-extrabold uppercase tracking-wide text-[#073B65]">Anonymous Protection
+                                Active:</span>
+                            Your name and email address are not collected or stored.
                             <div class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-medium text-slate-500">
                                 <span class="inline-flex items-center gap-1">
                                     <svg class="h-3.5 w-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24"
@@ -728,16 +743,15 @@ new class extends Component
                     </div>
                     @endif
 
-                    <div class="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <div class="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                         <div class="{{ $is_anonymous ? 'sm:col-span-2 lg:col-span-3' : '' }}">
                             <label for="role_type"
                                 class="flex items-center justify-between text-[11px] font-bold text-[#073B65]">
                                 <span>Your Relationship with BMA</span>
-                                <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
-                                    Optional
-                                </span>
+                                <span
+                                    class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">Optional</span>
                             </label>
-                            <div class="relative mt-1">
+                            <div class="relative mt-1.5">
                                 <div
                                     class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
@@ -747,7 +761,7 @@ new class extends Component
                                     </svg>
                                 </div>
                                 <select id="role_type" wire:model="role_type"
-                                    class="block w-full appearance-none rounded-xl border @error('role_type') border-rose-400 bg-rose-50/40 @else border-slate-200 bg-slate-50/60 hover:border-slate-300 @enderror py-2 pl-9 pr-8 text-xs text-slate-800 transition-all duration-150 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm">
+                                    class="block w-full appearance-none rounded-xl border @error('role_type') border-rose-400 bg-rose-50/40 @else border-slate-200 bg-slate-50/60 hover:border-slate-300 @enderror py-2.5 pl-9 pr-8 text-xs text-slate-800 transition-all duration-150 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm">
                                     <option value="">Select role...</option>
                                     @foreach ($this->roles as $value => $label)
                                     <option value="{{ $value }}">{{ $label }}</option>
@@ -761,20 +775,8 @@ new class extends Component
                                     </svg>
                                 </div>
                             </div>
-                            @if ($is_anonymous)
-                            <p class="mt-1 text-[11px] text-slate-500">
-                                Helps contextualize your feedback without identifying you.
-                            </p>
-                            @endif
                             @error('role_type')
-                            <p class="mt-1 flex items-center gap-1 text-[11px] font-semibold text-rose-600">
-                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fill-rule="evenodd"
-                                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                                        clip-rule="evenodd" />
-                                </svg>
-                                {{ $message }}
-                            </p>
+                            <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                             @enderror
                         </div>
 
@@ -783,7 +785,7 @@ new class extends Component
                             <label for="submitter_name" class="block text-[11px] font-bold text-[#073B65]">
                                 Full Name <span class="text-rose-600">*</span>
                             </label>
-                            <div class="relative mt-1">
+                            <div class="relative mt-1.5">
                                 <div
                                     class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
@@ -794,17 +796,10 @@ new class extends Component
                                 </div>
                                 <input id="submitter_name" type="text" wire:model="submitter_name"
                                     placeholder="Your full name"
-                                    class="block w-full rounded-xl border @error('submitter_name') border-rose-400 bg-rose-50/40 @else border-slate-200 bg-slate-50/60 hover:border-slate-300 @enderror py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 transition-all duration-150 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm" />
+                                    class="block w-full rounded-xl border @error('submitter_name') border-rose-400 bg-rose-50/40 @else border-slate-200 bg-slate-50/60 hover:border-slate-300 @enderror py-2.5 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 transition-all duration-150 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm" />
                             </div>
                             @error('submitter_name')
-                            <p class="mt-1 flex items-center gap-1 text-[11px] font-semibold text-rose-600">
-                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fill-rule="evenodd"
-                                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                                        clip-rule="evenodd" />
-                                </svg>
-                                {{ $message }}
-                            </p>
+                            <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                             @enderror
                         </div>
 
@@ -812,28 +807,21 @@ new class extends Component
                             <label for="submitter_email" class="block text-[11px] font-bold text-[#073B65]">
                                 Email Address <span class="text-rose-600">*</span>
                             </label>
-                            <div class="relative mt-1">
+                            <div class="relative mt-1.5">
                                 <div
                                     class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                                         stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                            d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
                                     </svg>
                                 </div>
                                 <input id="submitter_email" type="email" wire:model="submitter_email"
-                                    placeholder="you@example.com"
-                                    class="block w-full rounded-xl border @error('submitter_email') border-rose-400 bg-rose-50/40 @else border-slate-200 bg-slate-50/60 hover:border-slate-300 @enderror py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 transition-all duration-150 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm" />
+                                    placeholder="name@bma.ac.ke"
+                                    class="block w-full rounded-xl border @error('submitter_email') border-rose-400 bg-rose-50/40 @else border-slate-200 bg-slate-50/60 hover:border-slate-300 @enderror py-2.5 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 transition-all duration-150 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#019ed5]/15 sm:text-sm" />
                             </div>
                             @error('submitter_email')
-                            <p class="mt-1 flex items-center gap-1 text-[11px] font-semibold text-rose-600">
-                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fill-rule="evenodd"
-                                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                                        clip-rule="evenodd" />
-                                </svg>
-                                {{ $message }}
-                            </p>
+                            <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
                             @enderror
                         </div>
                         @endif
@@ -841,68 +829,22 @@ new class extends Component
                 </div>
             </div>
 
-            <!-- 3. COMPACT SUBMIT FEEDBACK -->
+            <!-- SUBMIT ACTION BAR -->
             <div
-                class="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:border-slate-300/80">
-                <div class="h-1 w-full bg-gradient-to-r from-[#073B65] via-[#0a4d82] to-[#019ed5]"></div>
+                class="flex flex-col-reverse items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/90 px-4 py-3.5 sm:flex-row sm:px-6">
+                <p class="text-[11px] text-slate-500">
+                    Reviewed by the Bandari Maritime Academy
+                     {{-- ICT &amp; Quality Assurance desk. --}}
+                </p>
 
-                <div class="p-4 sm:p-5">
-                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div class="flex items-center gap-2.5">
-                            <div
-                                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#073B65] to-[#0b4f85] text-xs font-extrabold tracking-wider text-white shadow-xs">
-                                03
-                            </div>
-                            <div>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <h3 class="text-sm font-extrabold tracking-tight text-[#073B65] sm:text-base">
-                                        Review &amp; Submit
-                                    </h3>
-                                    <span
-                                        class="hidden rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 sm:inline-block">
-                                        Step 3
-                                    </span>
-                                </div>
-                                <p class="mt-0.5 text-[11px] text-slate-500">
-                                    <span wire:loading.remove wire:target="submit">
-                                        Confirm your feedback details to receive a tracking reference.
-                                    </span>
-                                    <span wire:loading.inline-flex wire:target="submit"
-                                        class="items-center gap-1.5 font-semibold text-[#073B65]">
-                                        <span class="h-2 w-2 animate-pulse rounded-full bg-[#019ed5]"></span>
-                                        <span>Recording your feedback...</span>
-                                    </span>
-                                </p>
-                            </div>
-                        </div>
-
-                        <button type="submit" wire:loading.attr="disabled" wire:target="submit" aria-live="polite"
-                            class="group/btn inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition-all duration-150 hover:from-[#052e50] hover:to-[#073B65] focus:outline-none focus:ring-3 focus:ring-[#019ed5]/25 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto sm:text-sm">
-                            <span wire:loading.remove wire:target="submit" class="inline-flex items-center gap-2">
-                                <span>Submit Feedback</span>
-                                <svg class="h-4 w-4 text-[#F4C542] transition-transform duration-150 group-hover/btn:translate-x-0.5"
-                                    fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                                </svg>
-                            </span>
-
-                            <span wire:loading.inline-flex wire:target="submit" class="items-center gap-2">
-                                <svg class="h-4 w-4 animate-spin text-[#F4C542]" xmlns="http://www.w3.org/2000/svg"
-                                    fill="none" viewBox="0 0 24 24" aria-hidden="true">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                                        stroke-width="3">
-                                    </circle>
-                                    <path class="opacity-90" fill="currentColor"
-                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                                    </path>
-                                </svg>
-                                <span>Submitting Feedback...</span>
-                            </span>
-                        </button>
-                    </div>
-                </div>
+                <button type="submit" wire:loading.attr="disabled" wire:target="submit"
+                    class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#073B65] to-[#019ed5] px-6 py-3 text-xs font-extrabold tracking-wide text-white shadow-md shadow-[#073B65]/20 transition-all duration-150 hover:from-[#052c4d] hover:to-[#0284c7] focus:outline-none focus:ring-4 focus:ring-[#019ed5]/25 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:text-sm">
+                    <span wire:loading wire:target="submit"
+                        class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-[#F4C542]"></span>
+                    <span wire:loading.remove wire:target="submit">Submit Feedback</span>
+                    <span wire:loading wire:target="submit">Submitting...</span>
+                </button>
             </div>
-
         </form>
         @endif
     </div>

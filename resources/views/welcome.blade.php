@@ -580,6 +580,8 @@
         </div>
     </main>
 
+    <livewire:portal-assistant />
+
     <!-- Footer -->
     <footer class="relative overflow-hidden bg-[#009ED8] text-white">
 

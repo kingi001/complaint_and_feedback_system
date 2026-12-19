@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Ai\Tools;
-
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
@@ -15,15 +14,12 @@ class LookupComplaintStatus implements Tool
     {
         return 'Look up the public status of a Bandari Maritime Academy complaint using its reference number (format: BMA-CMP-YYYY-LLNN).';
     }
-
     public function handle(Request $request): Stringable|string
     {
         $reference = strtoupper(trim((string) $request['reference_number']));
-
         if ($reference === '') {
             return 'Please provide a valid complaint reference number (e.g. BMA-CMP-2026-AB12).';
         }
-
         $complaint = Complaint::query()
             ->with('departmentRelation:id,name')
             ->whereRaw('UPPER(reference_number) = ?', [$reference])

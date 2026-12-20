@@ -1,39 +1,77 @@
 <?php
 
+// ============================================================================
+// Imports & Dependencies
+// ============================================================================
+
 use App\Ai\Agents\BmaPortalAssistant;
 use Illuminate\Support\Facades\RateLimiter;
 use Laravel\Ai\Exceptions\ProviderOverloadedException;
 use Livewire\Component;
 
+// ============================================================================
+// Anonymous Class Component: BMA Portal AI Assistant Drawer/Widget
+// ============================================================================
+
 new class extends Component
 {
+    // ------------------------------------------------------------------------
+    // UI & Conversation State
+    // ------------------------------------------------------------------------
+
+    /** Maximum number of chat entries retained in Livewire state. */
+    private const MAX_STORED_MESSAGES = 30;
+
     public bool $isOpen = false;
     public string $prompt = '';
+
+    /** @var array<int, array{role: string, content: string}> */
     public array $messages = [];
+
     public ?string $errorMessage = null;
 
+    // ------------------------------------------------------------------------
+    // Lifecycle Hooks
+    // ------------------------------------------------------------------------
+
+    /**
+     * Seed the initial welcome greeting shown when the assistant opens.
+     */
     public function mount(): void
     {
         $this->messages = [
             [
-                'role' => 'assistant',
+                'role'    => 'assistant',
                 'content' => 'Welcome to the Bandari Maritime Academy Portal Assistant. Ask me how to submit a complaint, give feedback, or paste your reference code (e.g. BMA-CMP-2026-AB12) to check status.',
             ],
         ];
     }
 
+    // ------------------------------------------------------------------------
+    // Drawer & Session Actions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Toggle assistant drawer visibility and clear any prior error banner.
+     */
     public function toggle(): void
     {
         $this->isOpen = ! $this->isOpen;
         $this->errorMessage = null;
     }
 
+    /**
+     * Populate the prompt from a quick-action chip and immediately send it.
+     */
     public function useQuickPrompt(string $text): void
     {
         $this->prompt = $text;
         $this->send();
     }
 
+    /**
+     * Reset conversation history back to the initial greeting.
+     */
     public function clearChat(): void
     {
         $this->errorMessage = null;
@@ -41,10 +79,18 @@ new class extends Component
         $this->mount();
     }
 
+    // ------------------------------------------------------------------------
+    // Messaging & AI Invocation
+    // ------------------------------------------------------------------------
+
+    /**
+     * Sanitize, rate-limit, and send the user's prompt to BmaPortalAssistant.
+     */
     public function send(): void
     {
         $this->errorMessage = null;
 
+        // Strip ASCII control characters (preserving \t, \n, \r) and trim input.
         $text = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', trim($this->prompt)) ?? '';
 
         if ($text === '') {
@@ -56,9 +102,8 @@ new class extends Component
             return;
         }
 
-        // Scope rate limiting by IP + session ID to reduce shared-network collisions
-        // Scope rate limiting by IP + session ID to reduce shared-network collisions
-    $sessionPart = (request()->hasSession() && session()->isStarted())
+        // Scope rate limiting by IP + session ID to reduce shared-network collisions.
+        $sessionPart = (request()->hasSession() && session()->isStarted())
             ? session()->getId()
             : (session()->getId() ?: 'stateless');
 
@@ -72,36 +117,57 @@ new class extends Component
 
         RateLimiter::hit($key, 60);
 
-        $this->messages[] = [
-            'role' => 'user',
-            'content' => $text,
-        ];
-
+        $this->appendMessage('user', $text);
         $this->prompt = '';
 
         $contextualPrompt = $this->buildContextualPrompt($text);
 
         try {
             $response = $this->callAssistantWithFallback($contextualPrompt);
-
             $reply = trim((string) $response);
-            $this->messages[] = [
-                'role' => 'assistant',
-                'content' => $reply !== '' ? $reply : 'I could not generate a response right now. Please try rephrasing your question.',
-            ];
+
+            $this->appendMessage(
+                'assistant',
+                $reply !== ''
+                    ? $reply
+                    : 'I could not generate a response right now. Please try rephrasing your question.'
+            );
         } catch (\Throwable $e) {
             report($e);
 
-            $this->messages[] = [
-                'role' => 'assistant',
-                'content' => 'I am temporarily unavailable right now. You can still submit a complaint directly or check your status using the Track Complaint page.',
-            ];
+            $this->appendMessage(
+                'assistant',
+                'I am temporarily unavailable right now. You can still submit a complaint directly or check your status using the Track Complaint page.'
+            );
         }
     }
 
+    // ------------------------------------------------------------------------
+    // Prompt Context & Provider Fallback Helpers
+    // ------------------------------------------------------------------------
+
+    /**
+     * Append a message and trim old history so Livewire state stays bounded.
+     */
+    protected function appendMessage(string $role, string $content): void
+    {
+        $this->messages[] = [
+            'role'    => $role,
+            'content' => $content,
+        ];
+
+        if (count($this->messages) > self::MAX_STORED_MESSAGES) {
+            $greeting = $this->messages[0];
+            $tail = array_slice($this->messages, -(self::MAX_STORED_MESSAGES - 1));
+            $this->messages = [$greeting, ...$tail];
+        }
+    }
+
+    /**
+     * Include up to the last 6 prior turns (excluding greeting and current turn).
+     */
     protected function buildContextualPrompt(string $latestMessage): string
     {
-        // Exclude the initial greeting and the message we just appended, keeping last 6 turns
         $history = array_slice($this->messages, 1, -1);
         $history = array_slice($history, -6);
 
@@ -116,42 +182,50 @@ new class extends Component
         return "Recent conversation:\n{$formatted}\n\nUSER: {$latestMessage}";
     }
 
+    /**
+     * Call Gemini via BmaPortalAssistant, retrying once on a lightweight fallback model.
+     */
     protected function callAssistantWithFallback(string $input): mixed
-{
-    $agent = new BmaPortalAssistant;
+    {
+        $agent = new BmaPortalAssistant;
 
-    try {
-        return $agent->prompt($input, provider: 'gemini');
-    } catch (ProviderOverloadedException) {
-        usleep(250_000);
+        try {
+            return $agent->prompt($input, provider: 'gemini');
+        } catch (ProviderOverloadedException) {
+            usleep(250_000);
 
-        return (new BmaPortalAssistant)->prompt(
-            $input,
-            provider: 'gemini',
-            model: 'gemini-3.5-flash-lite',
-        );
+            return (new BmaPortalAssistant)->prompt(
+                $input,
+                provider: 'gemini',
+                model: 'gemini-3.5-flash-lite',
+            );
+        }
     }
-}
 };
 ?>
 
+{{-- ========================================================================
+Floating BMA Portal AI Assistant Widget
+- Alpine handles auto-scrolling when the drawer opens or new turns arrive
+- Livewire manages drawer state, message history, and AI calls
+======================================================================== --}}
 <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3" x-data="{
-         scrollToBottom() {
-             this.$nextTick(() => {
-                 if (this.$refs.chatBody) {
-                     this.$refs.chatBody.scrollTop = this.$refs.chatBody.scrollHeight;
-                 }
-             });
-         }
-     }"
+        scrollToBottom() {
+            this.$nextTick(() => {
+                if (this.$refs.chatBody) {
+                    this.$refs.chatBody.scrollTop = this.$refs.chatBody.scrollHeight;
+                }
+            });
+        }
+    }"
     x-init="$watch('$wire.messages.length', () => scrollToBottom()); $watch('$wire.isOpen', (open) => { if (open) scrollToBottom(); })">
-
-    {{-- Floating Chat Panel --}}
+    {{-- ====================================================================
+    Expandable Chat Drawer
+    ==================================================================== --}}
     @if ($isOpen)
     <div role="dialog" aria-modal="false" aria-label="{{ __('BMA Portal AI Assistant') }}"
         class="flex h-[500px] w-[calc(100vw-2.5rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xl shadow-[#073B65]/20 ring-1 ring-slate-900/[0.04]">
-
-        {{-- Header --}}
+        {{-- Drawer Header: Brand Identity, Reset & Close Controls --}}
         <div
             class="relative overflow-hidden bg-gradient-to-r from-[#073B65] via-[#075985] to-[#019ed5] px-4 py-3 text-white">
             <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#073B65] via-[#38bdf8] to-[#F4C542]"></div>
@@ -159,7 +233,7 @@ new class extends Component
             <div class="flex items-center justify-between gap-2">
                 <div class="flex min-w-0 items-center gap-2.5">
                     <div
-                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-white p-1 shadow-2xs">
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-white p-1 shadow-sm">
                         <img src="{{ asset('images/BMA_Logo.png') }}" alt="{{ __('Bandari Maritime Academy Logo') }}"
                             class="h-full w-full object-contain" />
                     </div>
@@ -175,15 +249,17 @@ new class extends Component
                 </div>
 
                 <div class="flex items-center gap-1">
-                    <button type="button" wire:click="clearChat" title="{{ __('Reset conversation') }}"
+                    <button type="button" wire:click="clearChat" wire:loading.attr="disabled"
+                        wire:target="send, useQuickPrompt, clearChat" title="{{ __('Reset conversation') }}"
                         aria-label="{{ __('Reset conversation') }}"
-                        class="cursor-pointer rounded-lg p-1.5 text-sky-100 transition hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+                        class="cursor-pointer rounded-lg p-1.5 text-sky-100 transition hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-50">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
                             aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                         </svg>
                     </button>
+
                     <button type="button" wire:click="toggle" title="{{ __('Close assistant') }}"
                         aria-label="{{ __('Close assistant') }}"
                         class="cursor-pointer rounded-lg p-1.5 text-sky-100 transition hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
@@ -196,11 +272,11 @@ new class extends Component
             </div>
         </div>
 
-        {{-- Messages Area --}}
+        {{-- Conversation Transcript & Typing Indicator --}}
         <div x-ref="chatBody" aria-live="polite" class="flex-1 space-y-3 overflow-y-auto bg-slate-50/70 p-3.5 text-xs">
             @foreach ($messages as $idx => $msg)
             <div wire:key="msg-{{ $idx }}" class="flex {{ $msg['role'] === 'user' ? 'justify-end' : 'justify-start' }}">
-                <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 leading-relaxed shadow-2xs {{ $msg['role'] === 'user'
+                <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 leading-relaxed shadow-sm {{ $msg['role'] === 'user'
                             ? 'rounded-br-sm bg-[#073B65] text-white'
                             : 'rounded-bl-sm border border-slate-200/80 bg-white text-slate-700' }}">
                     <p class="whitespace-pre-line">{{ $msg['content'] }}</p>
@@ -208,10 +284,9 @@ new class extends Component
             </div>
             @endforeach
 
-            {{-- Loading / Typing Indicator --}}
             <div wire:loading wire:target="send, useQuickPrompt" class="flex justify-start">
                 <div
-                    class="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-slate-200/80 bg-white px-3.5 py-2.5 text-slate-500 shadow-2xs">
+                    class="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-slate-200/80 bg-white px-3.5 py-2.5 text-slate-500 shadow-sm">
                     <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#019ed5]/30 border-t-[#073B65]"
                         aria-hidden="true"></span>
                     <span>{{ __('Checking...') }}</span>
@@ -219,50 +294,54 @@ new class extends Component
             </div>
         </div>
 
-        {{-- Quick Prompts (shown on fresh chat) --}}
+        {{-- Starter Quick-Prompt Chips (Initial Greeting Only) --}}
         @if (count($messages) <= 1) <div class="flex flex-wrap gap-1.5 border-t border-slate-100 bg-white px-3 py-2">
             <button type="button" wire:click="useQuickPrompt('How do I submit an anonymous complaint?')"
-                class="cursor-pointer rounded-full border border-sky-200 bg-sky-50/70 px-2.5 py-1 text-[11px] font-semibold text-[#075985] transition hover:border-[#019ed5] hover:bg-sky-100">
+                wire:loading.attr="disabled" wire:target="send, useQuickPrompt"
+                class="cursor-pointer rounded-full border border-sky-200 bg-sky-50/70 px-2.5 py-1 text-[11px] font-semibold text-[#075985] transition hover:border-[#019ed5] hover:bg-sky-100 disabled:cursor-not-allowed disabled:opacity-50">
                 {{ __('Anonymous complaint?') }}
             </button>
+
             <button type="button" wire:click="useQuickPrompt('How do I track my complaint?')"
-                class="cursor-pointer rounded-full border border-sky-200 bg-sky-50/70 px-2.5 py-1 text-[11px] font-semibold text-[#075985] transition hover:border-[#019ed5] hover:bg-sky-100">
+                wire:loading.attr="disabled" wire:target="send, useQuickPrompt"
+                class="cursor-pointer rounded-full border border-sky-200 bg-sky-50/70 px-2.5 py-1 text-[11px] font-semibold text-[#075985] transition hover:border-[#019ed5] hover:bg-sky-100 disabled:cursor-not-allowed disabled:opacity-50">
                 {{ __('Track status') }}
             </button>
     </div>
     @endif
 
-    {{-- Human Fallback Strip --}}
+    {{-- Direct Portal Navigation Strip --}}
     <div
         class="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-3 py-1.5 text-[10px] font-semibold text-slate-500">
         <span>{{ __('Need direct action?') }}</span>
         <div class="flex items-center gap-2.5">
-            <a href="{{ url('/complaints/create') }}" wire:navigate
-                class="text-[#073B65] hover:text-[#019ed5] hover:underline">
+            <a href="{{ url('/complaints/create') }}" class="text-[#073B65] hover:text-[#019ed5] hover:underline">
                 {{ __('New Complaint') }}
             </a>
             <span class="text-slate-300" aria-hidden="true">|</span>
-            <a href="{{ url('/complaints/track') }}" wire:navigate
-                class="text-[#073B65] hover:text-[#019ed5] hover:underline">
+            <a href="{{ url('/complaints/track') }}" class="text-[#073B65] hover:text-[#019ed5] hover:underline">
                 {{ __('Track Page') }}
             </a>
         </div>
     </div>
 
-    {{-- Input Form --}}
+    {{-- Prompt Input Form & Error Feedback --}}
     <form wire:submit="send" class="border-t border-slate-200/80 bg-white p-2.5">
         @if ($errorMessage)
-        <p role="alert" class="mb-1.5 px-1 text-[11px] font-semibold text-rose-600">{{ $errorMessage }}</p>
+        <p role="alert" class="mb-1.5 px-1 text-[11px] font-semibold text-rose-600">
+            {{ $errorMessage }}
+        </p>
         @endif
 
-        <div class="flex items-center gap-2">
-            <input type="text" wire:model.live.debounce.150ms="prompt" maxlength="600"
+        <div class="flex items-center gap-2" x-data="{ chars: @js(mb_strlen($prompt)) }">
+            <input type="text" wire:model="prompt" x-on:input="chars = $event.target.value.length" maxlength="600"
                 aria-label="{{ __('Ask the BMA Portal Assistant') }}"
                 placeholder="{{ __('Ask a question or paste BMA-CMP-...') }}"
                 class="block w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 transition focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#019ed5]/20" />
+
             <button type="submit" wire:loading.attr="disabled" wire:target="send, useQuickPrompt"
                 aria-label="{{ __('Send message') }}"
-                class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] text-white shadow-2xs transition hover:from-[#052e50] hover:to-[#073B65] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#019ed5] disabled:cursor-not-allowed disabled:opacity-50">
+                class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-gradient-to-r from-[#073B65] to-[#0a4d82] text-white shadow-sm transition hover:from-[#052e50] hover:to-[#073B65] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#019ed5] disabled:cursor-not-allowed disabled:opacity-50">
                 <svg class="h-4 w-4 text-[#F4C542]" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                     stroke-width="2.2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -271,16 +350,16 @@ new class extends Component
             </button>
         </div>
 
-        @if (mb_strlen($prompt) >= 520)
-        <p class="mt-1 px-1 text-right text-[10px] text-slate-400 tabular-nums">
-            {{ mb_strlen($prompt) }} / 600
+        <p x-show="chars >= 520" x-cloak class="mt-1 px-1 text-right text-[10px] text-slate-400 tabular-nums">
+            <span x-text="chars"></span> / 600
         </p>
-        @endif
     </form>
 </div>
 @endif
 
-{{-- Floating Launcher Button --}}
+{{-- ====================================================================
+Floating Launcher Button
+==================================================================== --}}
 <button type="button" wire:click="toggle" aria-expanded="{{ $isOpen ? 'true' : 'false' }}"
     aria-label="{{ $isOpen ? __('Close portal assistant') : __('Open portal assistant') }}"
     class="group relative inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-[#F4C542]/60 bg-gradient-to-r from-[#073B65] to-[#075985] px-4 py-3 text-xs font-extrabold text-white shadow-lg shadow-[#073B65]/30 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[#019ed5]/35">

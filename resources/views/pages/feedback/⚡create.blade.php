@@ -1,45 +1,79 @@
 <?php
 
+// ============================================================================
+// Imports & Dependencies
+// ============================================================================
+
 use App\Mail\FeedbackSubmittedMail;
 use App\Mail\SendFeedbackNotificationInternally;
 use App\Models\Department;
 use App\Models\Feedback;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
+// ============================================================================
+// Anonymous Class Component: Public Feedback & Rating Submission
+// ============================================================================
+
 new class extends Component
 {
-    // Submitter & Privacy
+    // ------------------------------------------------------------------------
+    // Bot Protection State
+    // ------------------------------------------------------------------------
+
+    /** Honeypot field; real users must leave this empty. */
+    public string $website = '';
+
+    // ------------------------------------------------------------------------
+    // Submitter & Privacy State (`feedback` table)
+    // ------------------------------------------------------------------------
+
     public bool $is_anonymous = false;
     public string $role_type = '';
     public string $submitter_name = '';
     public string $submitter_email = '';
 
-    // Feedback Details
+    // ------------------------------------------------------------------------
+    // Feedback Details State (`feedback` table)
+    // ------------------------------------------------------------------------
+
     public string $feedback_type = 'suggestion';
     public string $department_id = '';
     public ?int $rating = 5;
     public string $subject = '';
     public string $message = '';
 
+    // ------------------------------------------------------------------------
     // Confirmation State
+    // ------------------------------------------------------------------------
+
     public ?string $submittedReference = null;
 
+    // ------------------------------------------------------------------------
+    // Computed Reference Data
+    // ------------------------------------------------------------------------
+
+    /**
+     * Load active departments alphabetically for optional routing.
+     */
     #[Computed]
     public function departments()
     {
         return Department::query()
-            ->when(
-                Schema::hasColumn((new Department)->getTable(), 'is_active'),
-                fn ($query) => $query->where('is_active', true)
-            )
+            ->where('is_active', true)
             ->orderBy('name')
             ->get();
     }
-    public function getFeedbackTypesProperty(): array
+
+    /**
+     * Supported feedback classification options.
+     */
+    #[Computed]
+    public function feedbackTypes(): array
     {
         return [
             'suggestion'         => 'Suggestion / Improvement Idea',
@@ -48,7 +82,12 @@ new class extends Component
             'general_comment'    => 'General Comment',
         ];
     }
-    public function getRolesProperty(): array
+
+    /**
+     * Submitter relationship options with Bandari Maritime Academy.
+     */
+    #[Computed]
+    public function roles(): array
     {
         return [
             'student'         => 'Student / Maritime Cadet',
@@ -59,10 +98,14 @@ new class extends Component
             'other'           => 'Other Member of the Public',
         ];
     }
-    public function setRating(int $value): void
-    {
-        $this->rating = $this->rating === $value ? null : $value;
-    }
+
+    // ------------------------------------------------------------------------
+    // Lifecycle & Field Hooks
+    // ------------------------------------------------------------------------
+
+    /**
+     * Clear contact details and validation errors when switching to anonymous.
+     */
     public function updatedIsAnonymous(bool $value): void
     {
         if ($value) {
@@ -71,6 +114,97 @@ new class extends Component
             $this->resetValidation(['submitter_name', 'submitter_email']);
         }
     }
+
+    // ------------------------------------------------------------------------
+    // Actions & Mutations
+    // ------------------------------------------------------------------------
+
+    /**
+     * Toggle a 1–5 star rating; clicking the active rating clears it to null.
+     */
+    public function setRating(int $value): void
+    {
+        if ($value < 1 || $value > 5) {
+            return;
+        }
+
+        $this->rating = $this->rating === $value ? null : $value;
+    }
+
+    /**
+     * Validate, persist feedback, queue confirmations, and reset form state.
+     */
+    public function submit(): void
+    {
+        // Guard 1: Silent honeypot trap for automated bots.
+        if (filled($this->website)) {
+            return;
+        }
+
+        // Guard 2: Per-IP rate limit (max 8 submissions / 60s).
+        $rateLimitKey = 'feedback-submit:' . request()->ip();
+        if (RateLimiter::tooManyAttempts($rateLimitKey, 8)) {
+            $seconds = RateLimiter::availableIn($rateLimitKey);
+            $this->addError('message', "Too many feedback submissions. Please try again in {$seconds} seconds.");
+            return;
+        }
+
+        if (! $this->is_anonymous && filled($this->submitter_email)) {
+            $this->submitter_email = strtolower(trim($this->submitter_email));
+        }
+
+        $validated = $this->validate();
+        RateLimiter::hit($rateLimitKey, 60);
+
+        $selectedDept = filled($validated['department_id'] ?? null)
+            ? Department::query()->where('is_active', true)->find((int) $validated['department_id'])
+            : null;
+
+        if (filled($validated['department_id'] ?? null) && $selectedDept === null) {
+            $this->addError('department_id', 'Please choose an active department.');
+            return;
+        }
+
+        // Persist feedback record.
+        $feedback = Feedback::create([
+            'is_anonymous'    => $this->is_anonymous,
+            'role_type'       => $validated['role_type'] ?: null,
+            'submitter_name'  => $this->is_anonymous ? null : trim($validated['submitter_name']),
+            'submitter_email' => $this->is_anonymous ? null : trim($validated['submitter_email']),
+            'feedback_type'   => $validated['feedback_type'],
+            'department_id'   => $selectedDept?->id,
+            'department'      => $selectedDept?->name,
+            'rating'          => $validated['rating'] ?? null,
+            'subject'         => filled($validated['subject'] ?? null) ? trim($validated['subject']) : null,
+            'message'         => trim($validated['message']),
+            'status'          => 'new',
+        ]);
+
+        // Queue submitter receipt and internal departmental notifications.
+        $this->dispatchNotifications($feedback, $selectedDept);
+
+        // Reset form state while retaining confirmation reference.
+        $reference = $feedback->reference_number;
+
+        $this->resetFormState();
+        $this->submittedReference = $reference;
+    }
+
+    /**
+     * Reset the form back to its initial defaults for another submission.
+     */
+    public function submitAnother(): void
+    {
+        $this->resetFormState();
+    }
+
+    // ------------------------------------------------------------------------
+    // Validation Rules & Messages
+    // ------------------------------------------------------------------------
+
+    /**
+     * Build dynamic validation rules depending on anonymous vs. identified mode.
+     */
     protected function rules(): array
     {
         $contactRules = $this->is_anonymous
@@ -82,55 +216,64 @@ new class extends Component
                 'submitter_name'  => ['required', 'string', 'min:2', 'max:150'],
                 'submitter_email' => ['required', 'email', 'max:150'],
             ];
+
         return array_merge($contactRules, [
-            'is_anonymous'   => ['boolean'],
-            'role_type'      => ['nullable', 'string', 'in:' . implode(',', array_keys($this->roles))],
-            'feedback_type'  => ['required', 'string', 'in:' . implode(',', array_keys($this->feedbackTypes))],
-            'department_id'  => ['nullable', 'integer', 'exists:departments,id'],
-            'rating'         => ['nullable', 'integer', 'min:1', 'max:5'],
-            'subject'        => ['nullable', 'string', 'max:200'],
-            'message'        => ['required', 'string', 'min:10', 'max:3000'],
+            'is_anonymous'  => ['boolean'],
+            'role_type'     => ['nullable', 'string', Rule::in(array_keys($this->roles))],
+            'feedback_type' => ['required', 'string', Rule::in(array_keys($this->feedbackTypes))],
+            'department_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('departments', 'id')->where(fn ($query) => $query->where('is_active', true)),
+            ],
+            'rating'        => ['nullable', 'integer', 'min:1', 'max:5'],
+            'subject'       => ['nullable', 'string', 'max:200'],
+            'message'       => ['required', 'string', 'min:10', 'max:3000'],
         ]);
     }
+
+    /**
+     * Custom user-facing validation messages.
+     */
     protected function messages(): array
     {
         return [
             'submitter_name.required'  => 'Please enter your name, or toggle "Submit Anonymously".',
             'submitter_email.required' => 'Please enter your email address, or toggle "Submit Anonymously".',
-            'department_id.exists'     => 'Please select a valid department.',
+            'department_id.exists'     => 'Please select an active department.',
             'message.required'         => 'Please share your feedback before submitting.',
             'message.min'              => 'Please enter at least 10 characters.',
         ];
     }
-    public function submit(): void
+
+    // ------------------------------------------------------------------------
+    // Internal Helpers
+    // ------------------------------------------------------------------------
+
+    /**
+     * Reset component properties, clear computed cache, and restore defaults.
+     */
+    protected function resetFormState(): void
     {
-        $validated = $this->validate();
+        $this->reset();
+        unset($this->departments, $this->feedbackTypes, $this->roles);
+        $this->feedback_type = 'suggestion';
+        $this->rating = 5;
+    }
 
-        $selectedDept = filled($validated['department_id'] ?? null)
-            ? Department::find($validated['department_id'])
-            : null;
-
-        $feedback = Feedback::create([
-            'is_anonymous'    => $this->is_anonymous,
-            'role_type'       => $validated['role_type'] ?: null,
-            'submitter_name'  => $this->is_anonymous ? null : ($validated['submitter_name'] ?: null),
-            'submitter_email' => $this->is_anonymous ? null : ($validated['submitter_email'] ?: null),
-            'feedback_type'   => $validated['feedback_type'],
-            'department_id'   => $selectedDept?->id,
-            'department'      => $selectedDept?->name,
-            'rating'          => $validated['rating'] ?? null,
-            'subject'         => $validated['subject'] ?: null,
-            'message'         => $validated['message'],
-            'status'          => 'new',
-        ]);
-
+    /**
+     * Queue submitter confirmation and BCC'd departmental officer notifications.
+     */
+    private function dispatchNotifications(Feedback $feedback, ?Department $selectedDept): void
+    {
+        // 1. Submitter confirmation email (identified submissions only).
         if (! $feedback->is_anonymous && filled($feedback->submitter_email)) {
             try {
                 Mail::to($feedback->submitter_email)->queue(
                     new FeedbackSubmittedMail($feedback)
                 );
             } catch (\Throwable $e) {
-                Log::warning('Failed to send feedback confirmation email.', [
+                Log::warning('Failed to queue feedback confirmation email.', [
                     'reference_number' => $feedback->reference_number,
                     'email'            => $feedback->submitter_email,
                     'error'            => $e->getMessage(),
@@ -138,70 +281,48 @@ new class extends Component
             }
         }
 
-        // Queue notification to active departmental officers
-        if ($selectedDept !== null) {
-            $recipientEmails = $selectedDept->users()
-                ->where('is_active', true)
-                ->whereNotNull('email')
-                ->pluck('email')
-                ->filter()
-                ->unique()
-                ->values();
-
-            Log::info('Resolved department feedback notification recipients.', [
-                'reference_number' => $feedback->reference_number,
-                'department_id'    => $selectedDept->id,
-                'recipient_count'  => $recipientEmails->count(),
-                'recipient_emails' => $recipientEmails->all(),
-            ]);
-
-            if ($recipientEmails->isNotEmpty()) {
-                try {
-                    Mail::to($recipientEmails->all())->queue(
-                        new SendFeedbackNotificationInternally($feedback, $selectedDept)
-                    );
-
-                    Log::info('Queued department user feedback email notification.', [
-                        'reference_number' => $feedback->reference_number,
-                        'department_id'    => $selectedDept->id,
-                        'recipient_emails' => $recipientEmails->all(),
-                    ]);
-                } catch (\Throwable $e) {
-                    Log::error('Failed to queue department user feedback email notification.', [
-                        'reference_number' => $feedback->reference_number,
-                        'department_id'    => $selectedDept->id,
-                        'recipient_emails' => $recipientEmails->all(),
-                        'error'            => $e->getMessage(),
-                        'trace'            => $e->getTraceAsString(),
-                    ]);
-                }
-            } else {
-                Log::warning('No active users with email found for department; skipped feedback notification.', [
-                    'reference_number' => $feedback->reference_number,
-                    'department_id'    => $selectedDept->id,
-                ]);
-            }
-        } else {
+        // 2. Internal departmental notification (BCC avoids exposing peer emails).
+        if ($selectedDept === null) {
             Log::warning('No department selected; skipped department feedback notification.', [
                 'reference_number' => $feedback->reference_number,
             ]);
+            return;
         }
 
-        $reference = $feedback->reference_number;
+        $recipientEmails = $selectedDept->users()
+            ->where('is_active', true)
+            ->whereNotNull('email')
+            ->pluck('email')
+            ->filter()
+            ->map(fn (string $email) => strtolower(trim($email)))
+            ->unique()
+            ->values();
 
-        $this->reset();
-        unset($this->departments);
-        $this->feedback_type = 'suggestion';
-        $this->rating = 5;
-        $this->submittedReference = $reference;
-    }
+        if ($recipientEmails->isEmpty()) {
+            Log::warning('No active users with email found for department; skipped feedback notification.', [
+                'reference_number' => $feedback->reference_number,
+                'department_id'    => $selectedDept->id,
+            ]);
+            return;
+        }
 
-    public function submitAnother(): void
-    {
-        $this->reset();
-        unset($this->departments);
-        $this->feedback_type = 'suggestion';
-        $this->rating = 5;
+        try {
+            Mail::bcc($recipientEmails->all())->queue(
+                new SendFeedbackNotificationInternally($feedback, $selectedDept)
+            );
+
+            Log::info('Queued department user feedback email notification.', [
+                'reference_number' => $feedback->reference_number,
+                'department_id'    => $selectedDept->id,
+                'recipient_count'  => $recipientEmails->count(),
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Failed to queue department user feedback email notification.', [
+                'reference_number' => $feedback->reference_number,
+                'department_id'    => $selectedDept->id,
+                'error'            => $e->getMessage(),
+            ]);
+        }
     }
 };
 ?>
@@ -834,7 +955,7 @@ new class extends Component
                 class="flex flex-col-reverse items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/90 px-4 py-3.5 sm:flex-row sm:px-6">
                 <p class="text-[11px] text-slate-500">
                     Reviewed by the Bandari Maritime Academy
-                     {{-- ICT &amp; Quality Assurance desk. --}}
+                    {{-- ICT &amp; Quality Assurance desk. --}}
                 </p>
 
                 <button type="submit" wire:loading.attr="disabled" wire:target="submit"

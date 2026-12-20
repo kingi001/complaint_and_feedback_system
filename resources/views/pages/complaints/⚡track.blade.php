@@ -1,5 +1,9 @@
 <?php
 
+// ============================================================================
+// Imports & Dependencies
+// ============================================================================
+
 use App\Mail\ComplaintStatusMail;
 use App\Models\Complaint;
 use Illuminate\Support\Facades\DB;
@@ -10,45 +14,92 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
+// ============================================================================
+// Anonymous Class Component: Public Complaint Tracking & Reopening
+// ============================================================================
+
 new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends Component
 {
+    // ------------------------------------------------------------------------
+    // Search & Result State
+    // ------------------------------------------------------------------------
+
+    /** Query-string bound reference number (`?ref=BMA-CMP-2026-XXXX`). */
     #[Url(as: 'ref')]
     public string $reference = '';
 
     public bool $searched = false;
     public ?Complaint $complaint = null;
 
-    // Re-open complaint state
+    // ------------------------------------------------------------------------
+    // Re-open Complaint Form State
+    // ------------------------------------------------------------------------
+
     public bool $showReopenForm = false;
     public string $reopenReason = '';
     public bool $reopenedSuccess = false;
-    
-    // 
+
+    // ------------------------------------------------------------------------
+    // Lifecycle Hooks
+    // ------------------------------------------------------------------------
+
+    /**
+     * Auto-run lookup if the page was opened with a `?ref=` query parameter.
+     */
     public function mount(): void
     {
         if (filled($this->reference)) {
             $this->search();
         }
     }
+
+    /**
+     * Keep the reference input normalized to uppercase without stray whitespace.
+     */
     public function updatedReference(): void
     {
         $this->reference = strtoupper(trim($this->reference));
     }
+
+    // ------------------------------------------------------------------------
+    // Search Actions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Rate-limit, validate, and fetch a complaint by reference number.
+     */
     public function search(): void
     {
         $this->reference = strtoupper(trim($this->reference));
+
+        // Guard against reference-number enumeration (max 15 lookups / 60s per IP).
+        $rateLimitKey = 'complaint-track:' . request()->ip();
+        if (RateLimiter::tooManyAttempts($rateLimitKey, 15)) {
+            $seconds = RateLimiter::availableIn($rateLimitKey);
+            $this->addError('reference', "Too many lookup attempts. Please try again in {$seconds} seconds.");
+            return;
+        }
+
         $this->validate([
             'reference' => ['required', 'string', 'min:4', 'max:40'],
         ], [
             'reference.required' => 'Please enter your complaint reference number (e.g. BMA-CMP-2026-AB12).',
             'reference.min'      => 'Please enter a valid reference number.',
         ]);
+
+        RateLimiter::hit($rateLimitKey, 60);
+
         $this->searched = true;
         $this->showReopenForm = false;
         $this->reopenedSuccess = false;
         $this->reopenReason = '';
+
         $this->loadComplaint();
     }
+
+    /**
+     * Reset search input, results, and validation errors.
+     */
     public function clearSearch(): void
     {
         $this->reset([
@@ -59,36 +110,60 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
             'reopenReason',
             'reopenedSuccess',
         ]);
+
         $this->resetValidation();
     }
+
+    // ------------------------------------------------------------------------
+    // Re-open Actions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Determine whether a complaint is eligible to be re-opened by the submitter.
+     */
     public function canReopen(?Complaint $complaint): bool
     {
         if (! $complaint) {
             return false;
         }
+
         return in_array($complaint->status, ['resolved'], true);
     }
+
+    /**
+     * Show or hide the re-open reason form for resolved complaints.
+     */
     public function toggleReopenForm(): void
     {
         if (! $this->canReopen($this->complaint)) {
             return;
         }
+
         $this->showReopenForm = ! $this->showReopenForm;
         $this->resetErrorBag('reopenReason');
     }
+
+    /**
+     * Validate the reason, re-open a resolved complaint atomically,
+     * and queue a status email notification if non-anonymous.
+     */
     public function reopenComplaint(): void
     {
         $this->loadComplaint();
+
         if (! $this->complaint || ! $this->canReopen($this->complaint)) {
             $this->addError('reopenReason', 'Only resolved complaints can be re-opened.');
             return;
         }
+
+        // Per-complaint + per-IP rate limit (max 3 attempts / 5 minutes).
         $rateLimitKey = 'complaint-reopen:' . $this->complaint->id . ':' . request()->ip();
         if (RateLimiter::tooManyAttempts($rateLimitKey, 3)) {
             $seconds = RateLimiter::availableIn($rateLimitKey);
             $this->addError('reopenReason', "Too many re-open attempts. Please try again in {$seconds} seconds.");
             return;
         }
+
         $this->validate([
             'reopenReason' => ['required', 'string', 'min:15', 'max:2000'],
         ], [
@@ -96,55 +171,100 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
             'reopenReason.min'      => 'Please provide at least 15 characters explaining what still needs attention.',
             'reopenReason.max'      => 'Your reason cannot exceed 2,000 characters.',
         ]);
+
         RateLimiter::hit($rateLimitKey, 300);
+
         $reason = trim($this->reopenReason);
         $timestamp = now()->format('M d, Y \a\t h:i A');
         $reopenEntry = "[Re-opened on {$timestamp}]\n{$reason}";
-        $updatedDescription = filled($this->complaint->description)
-            ? rtrim($this->complaint->description) . "\n\n---\n{$reopenEntry}"
-            : $reopenEntry;
-        DB::transaction(function () use ($reason, $updatedDescription) {
+
+        // Lock row during update to prevent duplicate appends on double-submit.
+        $reopened = DB::transaction(function () use ($reason, $reopenEntry) {
+            $locked = Complaint::query()
+                ->whereKey($this->complaint->id)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $locked || ! $this->canReopen($locked)) {
+                return null;
+            }
+
+            $updatedDescription = filled($locked->description)
+                ? rtrim($locked->description) . "\n\n---\n{$reopenEntry}"
+                : $reopenEntry;
+
             $updates = [
                 'status'      => 'in_progress',
                 'description' => $updatedDescription,
             ];
-            if ($this->complaint->isFillable('reopened_at') || array_key_exists('reopened_at', $this->complaint->getAttributes())) {
+
+            if ($locked->isFillable('reopened_at') || array_key_exists('reopened_at', $locked->getAttributes())) {
                 $updates['reopened_at'] = now();
             }
-            if ($this->complaint->isFillable('reopen_reason') || array_key_exists('reopen_reason', $this->complaint->getAttributes())) {
+
+            if ($locked->isFillable('reopen_reason') || array_key_exists('reopen_reason', $locked->getAttributes())) {
                 $updates['reopen_reason'] = $reason;
             }
-            $this->complaint->update($updates);
+
+            $locked->update($updates);
+
+            return $locked->fresh();
         });
-        if (! $this->complaint->is_anonymous && filled($this->complaint->submitter_email)) {
+
+        if (! $reopened) {
+            $this->addError('reopenReason', 'This complaint is no longer eligible to be re-opened.');
+            return;
+        }
+
+        // Queue status update email after commit (only for identified complaints).
+        if (! $reopened->is_anonymous && filled($reopened->submitter_email)) {
             try {
-                Mail::to($this->complaint->submitter_email)->send(
-                    new ComplaintStatusMail($this->complaint->fresh(), 'reopened')
+                Mail::to($reopened->submitter_email)->queue(
+                    new ComplaintStatusMail($reopened, 'reopened')
                 );
             } catch (\Throwable $e) {
-                Log::warning('Failed to send complaint re-opened notification email.', [
-                    'reference_number' => $this->complaint->reference_number,
+                Log::warning('Failed to queue complaint re-opened notification email.', [
+                    'reference_number' => $reopened->reference_number,
                     'error'            => $e->getMessage(),
                 ]);
             }
         }
+
         $this->loadComplaint();
         $this->showReopenForm = false;
         $this->reopenReason = '';
         $this->reopenedSuccess = true;
         $this->resetErrorBag('reopenReason');
     }
+
+    // ------------------------------------------------------------------------
+    // Data Loader
+    // ------------------------------------------------------------------------
+
+    /**
+     * Load the complaint matching the current reference number.
+     * Uses direct equality so MySQL can leverage the index on `reference_number`.
+     */
     protected function loadComplaint(): void
     {
         if (blank($this->reference)) {
             $this->complaint = null;
             return;
         }
+
         $this->complaint = Complaint::query()
             ->withCount('attachments')
-            ->whereRaw('UPPER(reference_number) = ?', [strtoupper(trim($this->reference))])
+            ->where('reference_number', strtoupper(trim($this->reference)))
             ->first();
     }
+
+    // ------------------------------------------------------------------------
+    // Presentation Helpers
+    // ------------------------------------------------------------------------
+
+    /**
+     * Convert a stored category slug into its human-readable label.
+     */
     public function getCategoryLabel(string $category): string
     {
         return match ($category) {
@@ -159,6 +279,10 @@ new #[Title('Track Your Complaint — Bandari Maritime Academy')] class extends 
             default                    => ucfirst(str_replace('_', ' ', $category)),
         };
     }
+
+    /**
+     * Return UI badge styling, description, and progress step metadata for a status.
+     */
     public function getStatusMeta(string $status): array
     {
         return match ($status) {

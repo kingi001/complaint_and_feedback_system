@@ -1,5 +1,9 @@
 <?php
 
+// ============================================================================
+// Imports & Dependencies
+// ============================================================================
+
 use App\Mail\ComplaintStatusMail;
 use App\Mail\DepartmentComplaintAssignedMail;
 use App\Models\Complaint;
@@ -8,21 +12,35 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
+// ============================================================================
+// Anonymous Class Component: Public Complaint Submission Wizard
+// ============================================================================
+
 new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Component
 {
     use WithFileUploads;
 
-    // Lightweight Bot Protection
+    // ------------------------------------------------------------------------
+    // Bot Protection State
+    // ------------------------------------------------------------------------
+
+    /** Honeypot field; real users must leave this empty. */
     public string $website = '';
+
+    /** Unix timestamp (microtime) recorded when the form mounts. */
     public float $formLoadedAt = 0;
 
-    // Step 1: Privacy & Submitter Details (maps to `complaints` columns)
+    // ------------------------------------------------------------------------
+    // Step 1: Submitter & Privacy State (`complaints` table)
+    // ------------------------------------------------------------------------
+
     public bool $is_anonymous = false;
     public string $role_type = '';
     public string $student_or_staff_id = '';
@@ -30,61 +48,48 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
     public string $submitter_email = '';
     public string $submitter_phone = '';
 
-    // Step 2: Complaint Details (maps to `complaints` columns)
+    // ------------------------------------------------------------------------
+    // Step 2: Complaint Details State (`complaints` table)
+    // ------------------------------------------------------------------------
+
     public string $category = '';
     public string $department_id = '';
     public string $subject = '';
     public string $incident_date = '';
     public string $description = '';
 
-    // Step 3: Supporting Evidence (maps to `complaint_attachments`)
+    // ------------------------------------------------------------------------
+    // Step 3: Evidence Uploads State (`complaint_attachments` table)
+    // ------------------------------------------------------------------------
+
+    /** @var array<int, \Livewire\Features\SupportFileUploads\TemporaryUploadedFile> */
     public array $attachments = [];
+
+    /** @var array<int, \Livewire\Features\SupportFileUploads\TemporaryUploadedFile> */
     public array $newAttachments = [];
 
-    // Confirmation State
+    // ------------------------------------------------------------------------
+    // Submission Confirmation State
+    // ------------------------------------------------------------------------
+
     public ?string $submittedReference = null;
     public bool $submittedAnonymously = false;
 
+    // ------------------------------------------------------------------------
+    // Lifecycle Hooks
+    // ------------------------------------------------------------------------
+
+    /**
+     * Capture initial form load time for minimum-fill-time bot checks.
+     */
     public function mount(): void
     {
         $this->formLoadedAt = microtime(true);
     }
 
-    #[Computed]
-    public function departments()
-    {
-        return Department::query()
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->get();
-    }
-
-    public function getCategoriesProperty(): array
-    {
-        return [
-            'academics_exams'          => 'Academics, Training & Examinations',
-            'facilities_accommodation' => 'Campus Facilities, Hostels & Catering',
-            'finance_fees'             => 'Finance, Billing & Fee Statements',
-            'customer_service_staff'   => 'Customer Service & Staff Conduct',
-            'ict_portal'               => 'ICT Systems, Wi-Fi & Student Portal',
-            'registry_admissions'      => 'Registry, Admissions & Certification',
-            'safety_security'          => 'Health, Safety & Campus Security',
-            'other'                    => 'Other General Concern',
-        ];
-    }
-
-    public function getRolesProperty(): array
-    {
-        return [
-            'student'         => 'Student / Maritime Cadet',
-            'staff'           => 'Faculty / Staff Member',
-            'parent_guardian' => 'Parent / Sponsor / Guardian',
-            'visitor_partner' => 'Visitor / Industry Partner / Supplier',
-            'alumni'          => 'Alumni',
-            'other'           => 'Other Member of the Public',
-        ];
-    }
-
+    /**
+     * Clear PII fields and validation errors when switching to anonymous mode.
+     */
     public function updatedIsAnonymous(bool $value): void
     {
         if ($value) {
@@ -102,6 +107,9 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
         }
     }
 
+    /**
+     * Validate newly selected files and append them up to the 5-file limit.
+     */
     public function updatedNewAttachments(): void
     {
         $this->validate([
@@ -111,16 +119,78 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
             'newAttachments.*.mimes' => 'Only JPG, PNG, PDF, DOC, and DOCX files are permitted.',
             'newAttachments.*.max'   => 'Each attachment must be 5MB or smaller.',
         ]);
-
-        foreach ($this->newAttachments as $file) {
-            if (count($this->attachments) < 5) {
-                $this->attachments[] = $file;
-            }
+        $remainingSlots = 5 - count($this->attachments);
+        if (count($this->newAttachments) > $remainingSlots) {
+            $this->addError(
+                'attachments',
+                "You can attach at most 5 files in total ({$remainingSlots} slot(s) remaining)."
+            );
         }
 
+        foreach (array_slice($this->newAttachments, 0, max(0, $remainingSlots)) as $file) {
+            $this->attachments[] = $file;
+        }
+
+        // Clear staging buffer so re-selecting files works cleanly.
         $this->newAttachments = [];
     }
+    // ------------------------------------------------------------------------
+    // Computed Reference Data
+    // ------------------------------------------------------------------------
 
+    /**
+     * Fetch active BMA departments ordered alphabetically for selection.
+     */
+    #[Computed]
+    public function departments()
+    {
+        return Department::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+    }
+
+    /**
+     * Complaint category options keyed by stored database slug.
+     */
+    #[Computed]
+    public function categories(): array
+    {
+        return [
+            'academics_exams'          => 'Academics, Training & Examinations',
+            'facilities_accommodation' => 'Campus Facilities, Hostels & Catering',
+            'finance_fees'             => 'Finance, Billing & Fee Statements',
+            'customer_service_staff'   => 'Customer Service & Staff Conduct',
+            'ict_portal'               => 'ICT Systems, Wi-Fi & Student Portal',
+            'registry_admissions'      => 'Registry, Admissions & Certification',
+            'safety_security'          => 'Health, Safety & Campus Security',
+            'other'                    => 'Other General Concern',
+        ];
+    }
+
+    /**
+     * Submitter role options keyed by stored database slug.
+     */
+    #[Computed]
+    public function roles(): array
+    {
+        return [
+            'student'         => 'Student / Maritime Cadet',
+            'staff'           => 'Faculty / Staff Member',
+            'parent_guardian' => 'Parent / Sponsor / Guardian',
+            'visitor_partner' => 'Visitor / Industry Partner / Supplier',
+            'alumni'          => 'Alumni',
+            'other'           => 'Other Member of the Public',
+        ];
+    }
+
+    // ------------------------------------------------------------------------
+    // Actions & Mutations
+    // ------------------------------------------------------------------------
+
+    /**
+     * Remove a staged attachment by index and re-index the array.
+     */
     public function removeAttachment(int $index): void
     {
         if (isset($this->attachments[$index])) {
@@ -129,6 +199,127 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
         }
     }
 
+    /**
+     * Validate inputs, persist the complaint + attachments atomically,
+     * and queue confirmation/assignment emails after commit.
+     */
+    public function submit(): void
+    {
+        // Guard 1: Honeypot trap (fake success-free abort for bots).
+        if (filled($this->website)) {
+            return;
+        }
+
+        // Guard 2: Reject instant automated submissions (< 2.5s after mount).
+        if ($this->formLoadedAt > 0 && (microtime(true) - $this->formLoadedAt) < 2.5) {
+            $this->addError('description', 'Please take a moment to review your complaint before submitting.');
+            return;
+        }
+
+        // Guard 3: Per-IP rate limit check (5 attempts / 60s).
+        $rateLimitKey = 'complaint-submit:' . request()->ip();
+        if (RateLimiter::tooManyAttempts($rateLimitKey, 5)) {
+            $seconds = RateLimiter::availableIn($rateLimitKey);
+            $this->addError('description', "Too many submissions. Please try again in {$seconds} seconds.");
+            return;
+        }
+
+        // Normalize email casing/whitespace before validation.
+        if (! $this->is_anonymous && filled($this->submitter_email)) {
+            $this->submitter_email = strtolower(trim($this->submitter_email));
+        }
+
+        $validated = $this->validate();
+        RateLimiter::hit($rateLimitKey, 60);
+
+        // Re-verify the selected department is still active right before persistence.
+        $selectedDepartment = Department::query()
+            ->where('is_active', true)
+            ->find((int) $validated['department_id']);
+
+        if ($selectedDepartment === null) {
+            $this->addError('department_id', 'The selected department is no longer active.');
+            return;
+        }
+
+        $storedPaths = [];
+
+        try {
+            $complaint = DB::transaction(function () use ($validated, $selectedDepartment, &$storedPaths) {
+                $complaint = Complaint::create([
+                    'is_anonymous'        => $this->is_anonymous,
+                    'role_type'           => $validated['role_type'] ?: null,
+                    'submitter_name'      => $this->is_anonymous ? null : trim($validated['submitter_name']),
+                    'submitter_email'     => $this->is_anonymous ? null : trim($validated['submitter_email']),
+                    'submitter_phone'     => $this->is_anonymous ? null : ($validated['submitter_phone'] ?: null),
+                    'student_or_staff_id' => $this->is_anonymous ? null : ($validated['student_or_staff_id'] ?: null),
+                    'category'            => $validated['category'],
+                    'department_id'       => $selectedDepartment->id,
+                    'subject'             => trim($validated['subject']),
+                    'description'         => trim($validated['description']),
+                    'incident_date'       => $validated['incident_date'] ?: null,
+                    'status'              => 'submitted',
+                ]);
+
+                // Store files on the non-public `local` disk and track paths for rollback safety.
+                foreach ($this->attachments as $file) {
+                    $storedPath = $file->store('complaint-attachments', 'local');
+                    $storedPaths[] = $storedPath;
+
+                    $complaint->attachments()->create([
+                        'file_path'     => $storedPath,
+                        'original_name' => basename($file->getClientOriginalName()),
+                        'mime_type'     => $file->getMimeType() ?? 'application/octet-stream',
+                        'file_size'     => (int) ceil(($file->getSize() ?? 0) / 1024),
+                    ]);
+                }
+
+                return $complaint;
+            });
+        } catch (\Throwable $e) {
+            // Clean up any files written to disk if the DB transaction failed.
+            if ($storedPaths !== []) {
+                Storage::disk('local')->delete($storedPaths);
+            }
+
+            Log::error('Failed to persist complaint submission.', [
+                'department_id' => $selectedDepartment->id,
+                'error'         => $e->getMessage(),
+            ]);
+
+            $this->addError('description', 'We could not submit your complaint right now. Please try again.');
+            return;
+        }
+
+        // Dispatch post-commit notifications (submitter receipt + department alert).
+        $this->dispatchNotifications($complaint, $selectedDepartment);
+
+        // Reset form state while preserving confirmation details for the UI.
+        $wasAnonymous = $this->is_anonymous;
+        $reference = $complaint->reference_number;
+
+        $this->reset();
+        $this->formLoadedAt = microtime(true);
+        $this->submittedReference = $reference;
+        $this->submittedAnonymously = $wasAnonymous;
+    }
+
+    /**
+     * Reset the component back to a fresh submission form.
+     */
+    public function submitAnother(): void
+    {
+        $this->reset();
+        $this->formLoadedAt = microtime(true);
+    }
+
+    // ------------------------------------------------------------------------
+    // Validation Rules & Messages
+    // ------------------------------------------------------------------------
+
+    /**
+     * Build dynamic validation rules based on anonymous vs. identified mode.
+     */
     protected function rules(): array
     {
         $identityRules = $this->is_anonymous
@@ -147,8 +338,8 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
 
         return array_merge($identityRules, [
             'is_anonymous'  => ['boolean'],
-            'role_type'     => ['nullable', 'string', 'in:' . implode(',', array_keys($this->roles))],
-            'category'      => ['required', 'string', 'in:' . implode(',', array_keys($this->categories))],
+            'role_type'     => ['nullable', 'string', Rule::in(array_keys($this->roles))],
+            'category'      => ['required', 'string', Rule::in(array_keys($this->categories))],
             'department_id' => [
                 'required',
                 'integer',
@@ -162,6 +353,9 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
         ]);
     }
 
+    /**
+     * Custom user-facing validation messages.
+     */
     protected function messages(): array
     {
         return [
@@ -177,73 +371,16 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
         ];
     }
 
-    public function submit(): void
+    // ------------------------------------------------------------------------
+    // Internal Notification Helpers
+    // ------------------------------------------------------------------------
+
+    /**
+     * Queue submitter confirmation and departmental assignment emails.
+     */
+    private function dispatchNotifications(Complaint $complaint, Department $selectedDepartment): void
     {
-        // 1. Silent honeypot check
-        if (filled($this->website)) {
-            return;
-        }
-
-        // 2. Minimum fill-time check (2.5s)
-        if ($this->formLoadedAt > 0 && (microtime(true) - $this->formLoadedAt) < 2.5) {
-            $this->addError('description', 'Please take a moment to review your complaint before submitting.');
-            return;
-        }
-
-        // 3. IP rate limiting (max 5 submissions per minute)
-        $rateLimitKey = 'complaint-submit:' . request()->ip();
-        if (RateLimiter::tooManyAttempts($rateLimitKey, 5)) {
-            $seconds = RateLimiter::availableIn($rateLimitKey);
-            $this->addError('description', "Too many submissions. Please try again in {$seconds} seconds.");
-            return;
-        }
-
-        RateLimiter::hit($rateLimitKey, 60);
-
-        $validated = $this->validate();
-
-        $selectedDepartment = Department::query()
-            ->where('is_active', true)
-            ->find((int) $validated['department_id']);
-
-        $complaint = DB::transaction(function () use ($validated, $selectedDepartment) {
-            $complaint = Complaint::create([
-                'is_anonymous'        => $this->is_anonymous,
-                'role_type'           => $validated['role_type'] ?: null,
-                'submitter_name'      => $this->is_anonymous ? null : ($validated['submitter_name'] ?: null),
-                'submitter_email'     => $this->is_anonymous ? null : ($validated['submitter_email'] ?: null),
-                'submitter_phone'     => $this->is_anonymous ? null : ($validated['submitter_phone'] ?: null),
-                'student_or_staff_id' => $this->is_anonymous ? null : ($validated['student_or_staff_id'] ?: null),
-                'category'            => $validated['category'],
-                'department_id'       => $selectedDepartment?->id,
-                'subject'             => $validated['subject'],
-                'description'         => $validated['description'],
-                'incident_date'       => $validated['incident_date'] ?: null,
-                'status'              => 'submitted',
-            ]);
-
-            foreach ($this->attachments as $file) {
-                $storedPath = $file->store('complaint-attachments', 'local');
-                $complaint->attachments()->create([
-                    'file_path'     => $storedPath,
-                    'original_name' => $file->getClientOriginalName(),
-                    'mime_type'     => $file->getMimeType(),
-                    'file_size'     => (int) ceil($file->getSize() / 1024),
-                ]);
-            }
-
-            return $complaint;
-        });
-
-        // 4. Queue confirmation email AFTER transaction commits so the record exists in DB
-        Log::info('Evaluating submitter confirmation email.', [
-            'reference_number' => $complaint->reference_number,
-            'is_anonymous'     => (bool) $complaint->is_anonymous,
-            'submitter_email'  => $complaint->submitter_email,
-            'queue_connection' => config('queue.default'),
-            'mail_mailer'      => config('mail.default'),
-        ]);
-
+        // 1. Submitter confirmation email (only for non-anonymous complaints).
         if (! $complaint->is_anonymous && filled($complaint->submitter_email)) {
             try {
                 Mail::to($complaint->submitter_email)->queue(
@@ -259,77 +396,45 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                     'reference_number' => $complaint->reference_number,
                     'email'            => $complaint->submitter_email,
                     'error'            => $e->getMessage(),
-                    'trace'            => $e->getTraceAsString(),
                 ]);
             }
-        } else {
-            Log::info('Skipped submitter confirmation email.', [
-                'reference_number' => $complaint->reference_number,
-                'reason'           => $complaint->is_anonymous ? 'complaint is anonymous' : 'submitter_email is empty',
-            ]);
         }
 
-        // QUEUE NOTIFICATION TO THE ACTIVE DEPARTMENTAL OFFICER
-        if ($selectedDepartment !== null) {
-            $recipientEmails = $selectedDepartment->users()
-                ->where('is_active', true)
-                ->whereNotNull('email')
-                ->pluck('email')
-                ->filter()
-                ->unique()
-                ->values();
+        // 2. Departmental officer assignment email (BCC avoids exposing peer emails).
+        $recipientEmails = $selectedDepartment->users()
+            ->where('is_active', true)
+            ->whereNotNull('email')
+            ->pluck('email')
+            ->filter()
+            ->map(fn (string $email) => strtolower(trim($email)))
+            ->unique()
+            ->values();
 
-            Log::info('Resolved department notification recipients.', [
+        if ($recipientEmails->isEmpty()) {
+            Log::warning('No active users with email found for department; skipped notification.', [
+                'reference_number' => $complaint->reference_number,
+                'department_id'    => $selectedDepartment->id,
+            ]);
+            return;
+        }
+
+        try {
+            Mail::bcc($recipientEmails->all())->queue(
+                new DepartmentComplaintAssignedMail($complaint, $selectedDepartment)
+            );
+
+            Log::info('Queued department user complaint email notification.', [
                 'reference_number' => $complaint->reference_number,
                 'department_id'    => $selectedDepartment->id,
                 'recipient_count'  => $recipientEmails->count(),
-                'recipient_emails' => $recipientEmails->all(),
             ]);
-
-            if ($recipientEmails->isNotEmpty()) {
-                try {
-                    Mail::to($recipientEmails->all())->queue(
-                        new DepartmentComplaintAssignedMail($complaint, $selectedDepartment)
-                    );
-
-                    Log::info('Queued department user complaint email notification.', [
-                        'reference_number' => $complaint->reference_number,
-                        'department_id'    => $selectedDepartment->id,
-                        'recipient_emails' => $recipientEmails->all(),
-                    ]);
-                } catch (\Throwable $e) {
-                    Log::error('Failed to queue department user complaint email notification.', [
-                        'reference_number' => $complaint->reference_number,
-                        'department_id'    => $selectedDepartment->id,
-                        'recipient_emails' => $recipientEmails->all(),
-                        'error'            => $e->getMessage(),
-                        'trace'            => $e->getTraceAsString(),
-                    ]);
-                }
-            } else {
-                Log::warning('No active users with email found for department; skipped notification.', [
-                    'reference_number' => $complaint->reference_number,
-                    'department_id'    => $selectedDepartment->id,
-                ]);
-            }
-        } else {
-            Log::warning('No department selected; skipped department email notification.', [
+        } catch (\Throwable $e) {
+            Log::error('Failed to queue department user complaint email notification.', [
                 'reference_number' => $complaint->reference_number,
+                'department_id'    => $selectedDepartment->id,
+                'error'            => $e->getMessage(),
             ]);
         }
-
-        $wasAnonymous = $this->is_anonymous;
-        $reference = $complaint->reference_number;
-        $this->reset();
-        $this->formLoadedAt = microtime(true);
-        $this->submittedReference = $reference;
-        $this->submittedAnonymously = $wasAnonymous;
-    }
-
-    public function submitAnother(): void
-    {
-        $this->reset();
-        $this->formLoadedAt = microtime(true);
     }
 };
 ?>

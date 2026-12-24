@@ -172,6 +172,37 @@ new #[Layout('layouts.app')] #[Title('Admin Overview — Bandari Maritime Academ
 ?>
 
 <div class="mx-auto w-full">
+    @php
+    $loginToast = session()->pull('toast');
+    @endphp
+
+    @if ($loginToast)
+    <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 4500)" x-show="show"
+        x-transition:enter="transition ease-out duration-200" x-transition:enter-start="-translate-y-2 opacity-0"
+        x-transition:enter-end="translate-y-0 opacity-100" x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" role="status" aria-live="polite"
+        class="fixed top-5 right-5 z-[60] flex max-w-sm items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3 shadow-lg ring-1 ring-[#005f82]/10">
+        <span
+            class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+        </span>
+
+        <div class="min-w-0 flex-1 text-xs">
+            <p class="font-extrabold text-[#005f82]">{{ $loginToast['title'] ?? 'Success' }}</p>
+            <p class="mt-0.5 text-slate-600">{{ $loginToast['message'] ?? 'You are logged in.' }}</p>
+        </div>
+
+        <button type="button" @click="show = false"
+            class="cursor-pointer rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            aria-label="Dismiss notification">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+    </div>
+    @endif
     <header
         class="sticky top-0 z-50 relative w-full overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#073B65] via-[#075985] to-[#019ed5] shadow-md">
         <!-- Decorative background -->

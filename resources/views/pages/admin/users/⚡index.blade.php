@@ -741,13 +741,17 @@ new #[Title('User Account Management — Bandari Maritime Academy')] class exten
                                         @endcan
 
                                         @can('users.deactivate')
-                                        <button type="button" wire:click="toggleActive({{ $account->id }})" @if
-                                            (auth()->id() === $account->id && $account->is_active) disabled @endif
-                                            class="cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-bold
-                                            transition disabled:cursor-not-allowed disabled:opacity-40 {{
-                                            $account->is_active ? 'border-amber-200 bg-amber-50 text-amber-800
-                                            hover:bg-amber-100' : 'border-emerald-200 bg-emerald-50 text-emerald-800
-                                            hover:bg-emerald-100' }}">
+                                        <button type="button" wire:click="toggleActive({{ $account->id }})"
+                                            @disabled(auth()->id() === $account->id && $account->is_active)
+                                            @class([
+                                            'cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-bold
+                                            transition disabled:cursor-not-allowed disabled:opacity-40',
+                                            'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100' =>
+                                            $account->is_active,
+                                            'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100' =>
+                                            ! $account->is_active,
+                                            ])
+                                            >
                                             {{ $account->is_active ? 'Deactivate' : 'Activate' }}
                                         </button>
                                         @endcan

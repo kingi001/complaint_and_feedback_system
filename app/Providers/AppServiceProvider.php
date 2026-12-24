@@ -1,9 +1,10 @@
 <?php
 
 namespace App\Providers;
-use Illuminate\Support\Facades\{DB, Date, Gate};
+use Illuminate\Support\Facades\{DB, Date, Event, Gate};
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Auth\Events\Login;
 use Carbon\CarbonImmutable;
 
 use App\Models\User;
@@ -33,6 +34,16 @@ class AppServiceProvider extends ServiceProvider
             }
 
             return null; // Let Spatie Laravel Permission handle the check
+        });
+        $this->configureDefaults();
+        Event::listen(Login::class, function (Login $event): void {
+            if ($event->guard === 'web' && request()->hasSession()) {
+                request()->session()->flash('toast', [
+                    'type' => 'success',
+                    'title' => 'Signed in',
+                    'message' => 'Welcome back, ' . ($event->user->name ?? 'ICT Staff') . '.',
+                ]);
+            }
         });
     }
 

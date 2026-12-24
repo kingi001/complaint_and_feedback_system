@@ -112,7 +112,6 @@
                     class="mb-3 h-24 w-24 object-contain drop-shadow-sm transition-transform duration-300 hover:scale-105 sm:h-28 sm:w-28" />
 
                 <!-- Main Title -->
-                <!-- Main Title -->
                 <h2 class="mt-2 text-lg font-extrabold leading-tight tracking-tight text-[#073B65] sm:text-2xl">
                     Complaint &amp; Feedback
                     <span
@@ -131,10 +130,7 @@
                 </p>
                 <!-- Pill-Shaped Trust Badges -->
                 <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
-
                     <!-- Badge 1: Secure -->
-                    <!-- Badge 1: Secure -->
-
                     <div
                         class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-white px-2.5 py-1 text-[11px] font-bold leading-none text-[#073B65] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#019ed5]/60 hover:bg-sky-50/70">
                         <svg class="h-3.5 w-3.5 text-[#019ed5]" fill="currentColor" viewBox="0 0 20 20">
@@ -144,7 +140,6 @@
                         </svg>
                         <span>Secure</span>
                     </div>
-
                     <!-- Badge 2: Fast Response -->
                     <div
                         class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-white px-2.5 py-1 text-[11px] font-bold leading-none text-[#073B65] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#019ed5]/60 hover:bg-sky-50/70">
@@ -155,7 +150,6 @@
                         </svg>
                         <span>Fast Response</span>
                     </div>
-
                     <!-- Badge 3: Anonymous & Transparent -->
                     <div
                         class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-white px-2.5 py-1 text-[11px] font-bold leading-none text-[#073B65] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#019ed5]/60 hover:bg-sky-50/70">
@@ -167,7 +161,6 @@
                         </svg>
                         <span>Anonymous &amp; Transparent</span>
                     </div>
-
                     <!-- Badge 4: Mobile Friendly -->
                     <div
                         class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-white px-2.5 py-1 text-[11px] font-bold leading-none text-[#073B65] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#019ed5]/60 hover:bg-sky-50/70">
@@ -178,12 +171,9 @@
                         </svg>
                         <span>Mobile Friendly</span>
                     </div>
-
                 </div>
-
             </div>
         </section>
-
         <!-- CENTERED CONTENT CONTAINER FOR CARDS & PRIVACY SECTION -->
         <div class="mx-auto max-w-6xl px-4 pt-6 pb-6 sm:px-8 sm:pt-8 sm:pb-16 lg:px-10">
             <!-- SERVICES SECTION -->

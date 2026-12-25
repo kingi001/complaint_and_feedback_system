@@ -180,18 +180,19 @@
             <section>
                 <!-- Section heading -->
                 <div class="mb-6 flex flex-col items-center text-center sm:mb-5">
-
                     <!-- Eyebrow Pill -->
                     <span
                         class="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] leading-none text-[#019ed5]">
                         <span class="h-1.5 w-1.5 rounded-full bg-[#019ed5]"></span>
                         Online Services
                     </span>
-
-                    <!-- Main Heading -->
-                    <h2 class="mt-1.5 text-xl font-extrabold leading-tight tracking-tight text-[#073B65] sm:text-2xl">
-                        How Can We Help You?
-                    </h2>
+                    <h3 class="mt-1.2 text-lg font-extrabold leading-tight tracking-tight text-[#073B65] sm:text-2xl">
+                        How Can We
+                        <span
+                            class="bg-gradient-to-r from-[#073B65] via-[#019ed5] to-[#0284c7] bg-clip-text text-transparent">
+                            Help You?
+                        </span>
+                    </h3>
 
                     <!-- Subtitle & Live Status Pill -->
                     <div class="mt-1.5 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
@@ -211,13 +212,10 @@
                 </div>
 
                 <!-- SERVICE CARDS -->
-                <!-- SERVICE CARDS -->
                 <div class="grid grid-cols-1 gap-5 md:grid-cols-3 lg:gap-6">
-
                     <!-- COMPLAINT CARD -->
                     <article
                         class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm ring-1 ring-slate-900/[0.02] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#073B65]/35 hover:shadow-xl hover:shadow-[#073B65]/10">
-
                         <!-- Subtle Decorative Corner Glow -->
                         <div
                             class="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-[#073B65]/[0.04] transition-transform duration-500 group-hover:scale-150">
@@ -581,12 +579,9 @@
         <!-- Subtle Decorative Background Glow -->
         <div class="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-white/15 blur-2xl">
         </div>
-
         <div class="relative mx-auto max-w-6xl px-4 py-4 sm:px-8 sm:py-5 lg:px-10">
-
             <!-- Top Row: Branding & Quick Navigation -->
             <div class="flex flex-col items-center justify-between gap-3.5 sm:flex-row">
-
                 <!-- Academy Branding -->
                 <div class="flex items-center gap-3 text-left">
                     <div
@@ -594,7 +589,6 @@
                         <img src="{{ asset('images/BMA_Logo.png') }}" alt="Bandari Maritime Academy Logo"
                             class="h-full w-full object-contain" />
                     </div>
-
                     <div>
                         <p class="text-xs font-extrabold tracking-wide text-white uppercase sm:text-sm">
                             Bandari Maritime Academy
@@ -607,7 +601,6 @@
                         </div>
                     </div>
                 </div>
-
                 <!-- Quick Portal Links -->
                 <nav aria-label="Footer Navigation"
                     class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs font-semibold text-white">
@@ -621,18 +614,14 @@
                         Track Status
                     </a>
                 </nav>
-
             </div>
-
             <!-- Slim Divider -->
             <div class="my-3 border-t border-white/20"></div>
-
             <!-- Bottom Row: Copyright & Tagline -->
             <div class="flex flex-col items-center justify-between gap-1.5 text-[11px] text-white/90 sm:flex-row">
                 <p class="text-center sm:text-left">
                     &copy; {{ date('Y') }} Bandari Maritime Academy ICT Division. All rights reserved.
                 </p>
-
                 <div class="flex items-center gap-1.5 text-center sm:text-right">
                     <span class="h-1.5 w-1.5 rounded-full bg-[#F4C542]"></span>
                     <p>Your voice matters. We listen &amp; act.</p>

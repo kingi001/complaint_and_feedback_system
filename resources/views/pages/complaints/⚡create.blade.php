@@ -167,7 +167,6 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
             'other'                    => 'Other General Concern',
         ];
     }
-
     /**
      * Submitter role options keyed by stored database slug.
      */
@@ -417,7 +416,6 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
             ]);
             return;
         }
-
         try {
             Mail::bcc($recipientEmails->all())->queue(
                 new DepartmentComplaintAssignedMail($complaint, $selectedDepartment)
@@ -942,60 +940,196 @@ new #[Title('Submit a Complaint — Bandari Maritime Academy')] class extends Co
                         </div>
 
                         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                            <div>
-                                <label for="category" class="block text-[11px] font-bold text-[#073B65]">
+                            <div x-data="{
+        open: false,
+        search: '',
+        selected: @entangle('category'),
+        categories: @js(collect($this->categories)->map(fn($label, $value) => [
+            'value' => $value,
+            'label' => $label
+        ])->values()),
+
+        get filteredCategories() {
+            return this.categories.filter(item =>
+                item.label.toLowerCase().includes(this.search.toLowerCase())
+            );
+        },
+
+        chooseCategory(item) {
+            this.selected = item.value;
+            this.search = item.label;
+            this.open = false;
+        }
+    }" x-init="
+        $watch('selected', value => {
+            if (!value) search = '';
+        });
+
+        $watch('open', value => {
+            if (value && selected) {
+                const item = categories.find(c => c.value == selected);
+                if (item) search = item.label;
+            }
+        });
+    " @click.outside="open = false" class="relative">
+                                <label for="category_search" class="block text-[11px] font-bold text-[#073B65]">
                                     Complaint Category <span class="text-rose-600">*</span>
                                 </label>
+
                                 <div class="relative mt-1">
-                                    <select id="category" wire:model="category" @error('category') aria-invalid="true"
-                                        aria-describedby="category-error" @enderror
-                                        class="block w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-3 pr-8 text-xs text-slate-800 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-[#019ed5]/15 sm:text-sm">
-                                        <option value="">Select a category...</option>
-                                        @foreach ($this->categories as $value => $label)
-                                        <option value="{{ $value }}">{{ $label }}</option>
-                                        @endforeach
-                                    </select>
-                                    <div
-                                        class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5 text-slate-400">
+
+                                    <input id="category_search" type="text" x-model="search" @focus="open = true"
+                                        @input="open = true; selected = ''" @keydown.escape="open = false"
+                                        @keydown.arrow-down.prevent="open = true" autocomplete="off"
+                                        placeholder="Search or select a category..." class="block w-full rounded-xl border border-slate-200
+                   bg-slate-50/60 py-2 pl-3 pr-9 text-xs text-slate-800
+                   transition-colors hover:border-slate-300
+                   focus:border-[#019ed5] focus:bg-white
+                   focus:outline-none focus:ring-[3px]
+                   focus:ring-[#019ed5]/15 sm:text-sm" :aria-expanded="open" aria-controls="category-options"
+                                        role="combobox" />
+
+                                    <div class="pointer-events-none absolute inset-y-0 right-0
+                    flex items-center pr-2.5 text-slate-400">
                                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2"
                                             stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round"
                                                 d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                                         </svg>
                                     </div>
+
                                 </div>
+
+                                {{-- Autocomplete suggestions --}}
+                                <div x-show="open" x-transition id="category-options" role="listbox"
+                                    style="display: none;" class="absolute z-50 mt-1 max-h-52 w-full overflow-y-auto
+               rounded-xl border border-slate-200 bg-white shadow-lg">
+
+                                    <template x-for="item in filteredCategories" :key="item.value">
+
+                                        <button type="button" @click="chooseCategory(item)" role="option"
+                                            :aria-selected="selected == item.value" class="flex w-full items-center justify-between
+                       px-3 py-2.5 text-left text-xs text-slate-700
+                       transition-colors hover:bg-sky-50
+                       hover:text-[#073B65]">
+                                            <span x-text="item.label"></span>
+
+                                            <svg x-show="selected == item.value" class="h-4 w-4 text-[#019ed5]"
+                                                fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="m5 12 4 4L19 6" />
+                                            </svg>
+                                        </button>
+
+                                    </template>
+
+                                    <div x-show="filteredCategories.length === 0"
+                                        class="px-3 py-3 text-xs text-slate-400">
+                                        No matching categories found.
+                                    </div>
+
+                                </div>
+
                                 @error('category')
-                                <p id="category-error" class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message
-                                    }}</p>
+                                <p id="category-error" class="mt-1 text-[11px] font-semibold text-rose-600">
+                                    {{ $message }}
+                                </p>
                                 @enderror
+
                             </div>
 
-                            <div>
-                                <label for="department_id" class="block text-[11px] font-bold text-[#073B65]">
+                            <div x-data="{
+    open: false,
+    search: '',
+    selected: @entangle('department_id'),
+    departments: @js($this->departments->map(fn($department) => [
+        'id' => $department->id,
+        'name' => $department->name
+    ])),
+
+    get filteredDepartments() {
+        return this.departments.filter(department =>
+            department.name.toLowerCase().includes(this.search.toLowerCase())
+        );
+    },
+
+    get selectedName() {
+        const department = this.departments.find(d => d.id == this.selected);
+        return department ? department.name : '';
+    },
+
+    chooseDepartment(department) {
+        this.selected = department.id;
+        this.search = department.name;
+        this.open = false;
+    }
+}" x-init="$watch('selected', value => {
+    if (!value) search = '';
+})" @click.outside="open = false" class="relative">
+
+                                <label for="department_search" class="block text-[11px] font-bold text-[#073B65]">
                                     Relevant Department <span class="text-rose-600">*</span>
                                 </label>
+
                                 <div class="relative mt-1">
-                                    <select id="department_id" wire:model="department_id" @error('department_id')
-                                        aria-invalid="true" aria-describedby="department-error" @enderror
-                                        class="block w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-3 pr-8 text-xs text-slate-800 transition-colors hover:border-slate-300 focus:border-[#019ed5] focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-[#019ed5]/15 sm:text-sm">
-                                        <option value="">Select a department...</option>
-                                        @foreach ($this->departments as $department)
-                                        <option value="{{ $department->id }}">{{ $department->name }}</option>
-                                        @endforeach
-                                    </select>
-                                    <div
-                                        class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5 text-slate-400">
-                                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                                            stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                                        </svg>
-                                    </div>
+
+                                    <input id="department_search" type="text" x-model="search" @focus="open = true"
+                                        @input="open = true; selected = null" @keydown.escape="open = false"
+                                        @keydown.arrow-down.prevent="open = true" autocomplete="off"
+                                        placeholder="Search or select a department..." class="block w-full rounded-xl border border-slate-200
+                   bg-slate-50/60 py-2 pl-3 pr-9 text-xs text-slate-800
+                   transition-colors hover:border-slate-300
+                   focus:border-[#019ed5] focus:bg-white
+                   focus:outline-none focus:ring-[3px]
+                   focus:ring-[#019ed5]/15 sm:text-sm" :aria-expanded="open" aria-controls="department-options"
+                                        role="combobox" />
+
+                                    <svg class="pointer-events-none absolute right-3 top-1/2
+                    h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                    </svg>
+
                                 </div>
+
+                                {{-- Dropdown suggestions --}}
+                                <div x-show="open" x-transition id="department-options" role="listbox" class="absolute z-50 mt-1 max-h-52 w-full overflow-y-auto
+               rounded-xl border border-slate-200 bg-white shadow-lg" style="display: none;">
+
+                                    <template x-for="department in filteredDepartments" :key="department.id">
+
+                                        <button type="button" @click="chooseDepartment(department)" role="option"
+                                            :aria-selected="selected == department.id" class="flex w-full items-center justify-between px-3 py-2.5
+                       text-left text-xs text-slate-700
+                       hover:bg-sky-50 hover:text-[#073B65]
+                       transition-colors">
+
+                                            <span x-text="department.name"></span>
+
+                                            <svg x-show="selected == department.id" class="h-4 w-4 text-[#019ed5]"
+                                                fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="m5 12 4 4L19 6" />
+                                            </svg>
+
+                                        </button>
+
+                                    </template>
+
+                                    <div x-show="filteredDepartments.length === 0"
+                                        class="px-3 py-3 text-xs text-slate-400">
+                                        No matching departments found.
+                                    </div>
+
+                                </div>
+
                                 @error('department_id')
-                                <p id="department-error" class="mt-1 text-[11px] font-semibold text-rose-600">{{
-                                    $message }}</p>
+                                <p class="mt-1 text-[11px] font-semibold text-rose-600">
+                                    {{ $message }}
+                                </p>
                                 @enderror
+
                             </div>
                         </div>
                     </div>
